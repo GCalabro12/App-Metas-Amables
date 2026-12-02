@@ -1687,6 +1687,10 @@ html.ocultar-practi .hablar-bajo{display:none}
 .pf-btn.wa{background:#25D366;border-color:#25D366;color:#fff}.pf-btn:disabled{opacity:.6}
 .pf-actualizar{width:100%;margin:6px 0 20px}.pf-btn:active{background:#6B9362;color:#fff;transform:scale(.98)}.pf-btn.wa:active{background:#1EB257}
 .pf-desplegar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:0;font:inherit;color:#3F6338;cursor:pointer;text-align:left}.pf-desplegar span{display:flex;flex-direction:column;font-weight:800;font-size:15px}.pf-desplegar small{font-weight:400;font-size:12.5px;color:var(--ink-soft)}.pf-desplegar b{font-size:14px}.pf-desplegar[aria-expanded="true"]{margin-bottom:8px}
+.pf-datos-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pf-datos-tab{flex:1 1 auto;padding:9px 10px;border-radius:999px;border:2px solid #C9D8C2;background:#fff;color:#3F6338;font:700 13.5px Karla,sans-serif;cursor:pointer}.pf-datos-tab.on{background:#3F6338;border-color:#3F6338;color:#fff}
+.pf-datos-barra{display:flex;gap:8px;align-items:center;margin:0 0 8px}.pf-datos-barra input[type=search]{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid #D9CFB8;font:15px Karla,sans-serif;background:#fff}.pf-datos-barra .pf-btn{white-space:nowrap}
+.pf-campo{display:block;margin:0 0 12px}.pf-campo>span{display:block;font:700 13.5px Karla,sans-serif;color:#3F6338;margin:0 0 4px}.pf-campo input:not([type=checkbox]),.pf-campo select,.pf-campo textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1.5px solid #D9CFB8;background:#fff;font:15px Karla,sans-serif;color:#2B2B2B}.pf-campo textarea{resize:vertical;min-height:70px}
+.pf-check{display:flex;gap:8px;align-items:center;margin:0 0 12px;font:700 14px Karla,sans-serif;color:#3F6338}.pf-check input{width:20px;height:20px}
 .pf-aviso{font-size:13px;color:var(--ink-soft)}.pf-ok-wa{font-size:13px;color:#3F6338;margin:6px 0 0}.pf-gris{color:var(--ink-soft)}.pf-nota,.pf-vacio{font-size:14px}.pf-vacio{text-align:center}
 .pf-cifras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .pf-cifra{background:#fff;border:1px solid #DCE6D8;border-radius:14px;padding:10px 12px;text-align:center;font:inherit;color:inherit;cursor:pointer}
@@ -2899,7 +2903,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.61';
+  const APP_VERSION = 'V16.62';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5711,6 +5715,332 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return (Array.isArray(g) ? g : [g]).some(x => String(x).toLowerCase().includes('moderador'));
   }
 
+  // ===== Datos (Fase 5 de la migración a D1, 2-12-2026): Facturación, Testers, Frases y Facilitadores =====
+  // Gustavo ve y cambia aquí las tablas que lleva a mano. Los cambios van a D1 a través del Worker (/datos-admin/…),
+  // que solo deja entrar a moderadores y solo escribe los campos de esta lista. Nada de Google Sheets: CSV descargable.
+  const DATOS_TABLAS = [
+    { t: 'facturacion', titulo: 'Facturación', campos: [
+      { k: 'Enlace a Practicantes', tipo: 'enlace', l: 'Practicante' },
+      { k: 'nº', tipo: 'texto', l: 'Número' },
+      { k: 'Estado', tipo: 'sel', ops: ['Activo', 'inactivo'], l: 'Estado' },
+      { k: 'Tipo Plan', tipo: 'sel', ops: ['Libre', 'Guías', 'Guias + Sesiones'], l: 'Plan' },
+      { k: 'Forma de pago', tipo: 'sel', ops: ['Stripe', 'Transferencia'], l: 'Forma de pago' },
+      { k: 'Periodicidad', tipo: 'sel', ops: ['Anual', 'Trimestral'], l: 'Periodicidad' },
+      { k: 'Importe anual', tipo: 'num', l: 'Importe (€)' },
+      { k: 'Pago', tipo: 'fecha', l: 'Pago (fecha)' },
+      { k: 'Vencimiento', tipo: 'fecha', l: 'Vencimiento' },
+      { k: 'Correo electrónico', tipo: 'texto', l: 'Correo electrónico' },
+      { k: 'Cliente Stripe', tipo: 'texto', l: 'Cliente de Stripe' },
+      { k: 'Notas', tipo: 'area', l: 'Notas (para el regalo de tester, escribe «regalo tester»)' },
+      { k: 'Recibo', tipo: 'adjunto', modo: 'varios', l: 'Recibos' } ] },
+    { t: 'testers', titulo: 'Testers', campos: [
+      { k: 'Nombre', tipo: 'texto', l: 'Nombre' },
+      { k: 'Correo Google', tipo: 'texto', l: 'Correo de Google' },
+      { k: 'Fecha apuntado', tipo: 'fecha', l: 'Apuntado el' },
+      { k: 'Estado', tipo: 'texto', l: 'Estado' },
+      { k: 'Regalo trimestre Guías', tipo: 'texto', l: 'Regalo de trimestre de Guías' },
+      { k: 'Cuenta en la app', tipo: 'enlace', l: 'Cuenta en la app' },
+      { k: 'Notas', tipo: 'area', l: 'Notas' } ] },
+    { t: 'frases', titulo: 'Frases', campos: [
+      { k: 'Frase', tipo: 'area', l: 'Frase' },
+      { k: 'Autor', tipo: 'texto', l: 'Autor' },
+      { k: 'Elemento', tipo: 'texto', l: 'Elemento' },
+      { k: 'Activa', tipo: 'bool', l: 'Activa (sale en la app)' } ] },
+    { t: 'facilitadores', titulo: 'Facilitadores', campos: [
+      { k: 'Nombre', tipo: 'texto', l: 'Nombre' },
+      { k: 'WhatsApp', tipo: 'texto', l: 'WhatsApp' },
+      { k: 'Email', tipo: 'texto', l: 'Email' },
+      { k: 'Foto (de WhatsApp)', tipo: 'adjunto', modo: 'uno', l: 'Foto' } ] }
+  ];
+  function datosEstado(){
+    return state.datosAdm || (state.datosAdm = { tabla: 'facturacion', porTabla: {}, error: '', edita: null, borrador: null, filtro: '', aviso: '', copias: null });
+  }
+  function datosSpec(t){ return DATOS_TABLAS.find(x => x.t === t); }
+  function datosTexto(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function datosTituloFila(t, f){
+    const v = f.fields || {};
+    if(t === 'facturacion') return (Array.isArray(v.Nombre) && v.Nombre[0]) || v['Correo electrónico'] || ('Factura ' + (v['nº'] || '')).trim();
+    if(t === 'frases') return String(v.Frase || '(sin texto)').slice(0, 120);
+    return v.Nombre || v['Correo Google'] || v.Email || '(sin nombre)';
+  }
+  function datosSubtituloFila(t, f){
+    const v = f.fields || {};
+    if(t === 'facturacion') return [v['Tipo Plan'], v.Estado, v['Importe anual'] != null ? String(v['Importe anual']).replace('.', ',') + ' €' : ''].filter(Boolean).join(' · ');
+    if(t === 'testers') return [v['Correo Google'], v.Estado].filter(Boolean).join(' · ');
+    if(t === 'frases') return [v.Autor, v.Activa ? 'activa' : 'apagada'].filter(Boolean).join(' · ');
+    return [v.WhatsApp, v.Email].filter(Boolean).join(' · ');
+  }
+  async function cargarDatosAdm(t){
+    const e = datosEstado();
+    e.error = '';
+    try { e.porTabla[t] = await api('/datos-admin/lista?tabla=' + encodeURIComponent(t)); }
+    catch(err){ e.error = mensajeError(err, 'No se han podido cargar los datos. Comprueba la conexión.'); }
+    if(state.view === 'datosAdmin') render();
+  }
+  async function cargarCopiasDatos(){
+    const e = datosEstado();
+    try { e.copias = await api('/datos-admin/copias'); }
+    catch(err){ e.copias = { error: mensajeError(err, 'No se ha podido leer el estado de las copias.') }; }
+    if(state.view === 'datosAdmin') render();
+  }
+  function abrirDatosAdm(){
+    const e = datosEstado();
+    e.edita = null; e.borrador = null; e.aviso = '';
+    state.view = 'datosAdmin'; window.scrollTo(0, 0); render();
+    cargarDatosAdm(e.tabla); cargarCopiasDatos();
+  }
+  function renderDatosAdmin(){
+    const e = datosEstado();
+    renderBackTopbar('<i data-ico=grafico></i>DATOS');
+    const volver = app.querySelector('#btnVolver');
+    const atras = () => {
+      if(e.edita !== null){ e.edita = null; e.borrador = null; e.aviso = ''; }
+      else state.view = 'panelFac';
+      window.scrollTo(0, 0); render();
+    };
+    if(volver) volver.onclick = atras;
+    const dat = e.porTabla[e.tabla];
+    if(e.edita !== null && dat){ renderFormDatos(e, dat); return; }
+    let h = '<nav class="pf-datos-tabs">' + DATOS_TABLAS.map(x => '<button type="button" class="pf-datos-tab' + (x.t === e.tabla ? ' on' : '') + '" data-tabla="' + x.t + '">' + x.titulo + '</button>').join('') + '</nav>';
+    h += '<div class="pf-datos-barra"><input type="search" id="datosBuscar" placeholder="Buscar…" aria-label="Buscar" value="' + escapeAttr(e.filtro) + '"><button type="button" class="pf-btn" id="datosNueva">+ Añadir</button></div>';
+    h += '<p class="pf-gris" style="margin:0 0 8px;font-size:13px">Cambios en la base de datos (D1) · <button type="button" class="link-quiet" id="datosCsv" style="font-size:13px">Descargar CSV</button></p>';
+    if(e.aviso) h += '<div class="card pf-nota" style="margin:8px 0">' + escapeAttr(e.aviso) + '</div>';
+    if(e.error) h += '<div class="card pf-nota" style="margin:8px 0">' + escapeAttr(e.error) + ' <button type="button" class="pf-btn" id="datosReintentar">Reintentar</button></div>';
+    h += '<div id="datosLista"></div>';
+    h += plegable('copias', '<i data-ico=llave></i>Copia de seguridad', pintarCopiasDatos(e));
+    app.appendChild(el(h));
+    app.querySelectorAll('[data-tabla]').forEach(b => b.onclick = () => {
+      e.tabla = b.dataset.tabla; e.filtro = ''; e.aviso = ''; e.error = '';
+      render();
+      if(!e.porTabla[e.tabla]) cargarDatosAdm(e.tabla);
+    });
+    const bus = app.querySelector('#datosBuscar');
+    if(bus) bus.oninput = () => { e.filtro = bus.value; pintarListaDatos(e); };
+    const nueva = app.querySelector('#datosNueva');
+    if(nueva) nueva.onclick = () => { e.edita = 'nueva'; e.borrador = null; e.aviso = ''; window.scrollTo(0, 0); render(); };
+    const csv = app.querySelector('#datosCsv');
+    if(csv) csv.onclick = () => exportarCsvDatos(e);
+    const rein = app.querySelector('#datosReintentar');
+    if(rein) rein.onclick = () => cargarDatosAdm(e.tabla);
+    const cp = app.querySelector('#datosCopiaAhora');
+    if(cp) cp.onclick = () => copiaAhoraDatos(e, cp);
+    pintarListaDatos(e);
+  }
+  function pintarListaDatos(e){
+    const cont = app.querySelector('#datosLista');
+    if(!cont) return;
+    const dat = e.porTabla[e.tabla];
+    if(!dat){ cont.innerHTML = '<div class="card pf-vacio">Cargando…</div>'; return; }
+    const q = datosTexto(e.filtro).trim();
+    const filas = dat.filas.filter(f => !q || datosTexto(JSON.stringify(f.fields)).includes(q));
+    let h = '<p class="pf-gris" style="margin:6px 0 8px;font-size:13px">' + filas.length + (filas.length === 1 ? ' fila' : ' filas') + (q ? ' con «' + escapeAttr(e.filtro) + '»' : '') + '</p>';
+    h += filas.map(f => '<button type="button" class="card pf-pantalla pf-datos-fila" data-id="' + escapeAttr(f.id) + '"><span class="pf-pantalla-tx"><b>' + escapeAttr(datosTituloFila(e.tabla, f)) + '</b><small>' + escapeAttr(datosSubtituloFila(e.tabla, f)) + '</small></span><span class="pf-ir">›</span></button>').join('')
+      || '<div class="card pf-vacio">No hay nada que mostrar.</div>';
+    cont.innerHTML = h;
+    cont.querySelectorAll('.pf-datos-fila').forEach(b => b.onclick = () => { e.edita = b.dataset.id; e.borrador = null; e.aviso = ''; window.scrollTo(0, 0); render(); });
+  }
+  // Valor tal como se pinta en el formulario, y tal como se compara al guardar
+  function valorOriginalDatos(c, f){
+    const v = f ? f.fields[c.k] : undefined;
+    if(c.tipo === 'bool') return !!v;
+    if(c.tipo === 'enlace') return Array.isArray(v) ? v : [];
+    if(c.tipo === 'num') return v == null ? '' : String(v).replace('.', ',');
+    return v == null ? '' : String(v);
+  }
+  function leerCampoDatos(c, input){
+    if(c.tipo === 'bool') return input.checked;
+    if(c.tipo === 'enlace') return input.value ? [input.value] : [];
+    return input.value;
+  }
+  function renderFormDatos(e, dat){
+    const spec = datosSpec(e.tabla), nueva = e.edita === 'nueva';
+    const fila = nueva ? null : dat.filas.find(f => f.id === e.edita);
+    if(!nueva && !fila){ e.edita = null; render(); return; }
+    const campos = spec.campos.filter(c => !dat.campos || dat.campos.includes(c.k));
+    const guardado = e.borrador && e.borrador.id === e.edita ? e.borrador.valores : null;
+    const celda = c => {
+      const l = escapeAttr(c.l), k = escapeAttr(c.k);
+      if(c.tipo === 'adjunto') return adjuntosHtmlDatos(c, fila, nueva);
+      if(c.tipo === 'bool'){
+        const marcado = guardado && c.k in guardado ? guardado[c.k] : valorOriginalDatos(c, fila);
+        return '<label class="pf-check"><input type="checkbox" data-k="' + k + '"' + (marcado ? ' checked' : '') + '> ' + l + '</label>';
+      }
+      const sub = guardado && c.k in guardado ? guardado[c.k] : (nueva ? (c.tipo === 'enlace' ? [] : '') : valorOriginalDatos(c, fila));
+      if(c.tipo === 'sel'){
+        const actual = String(sub == null ? '' : sub), ops = actual === '' || c.ops.includes(actual) ? c.ops : [...c.ops, actual];
+        return '<label class="pf-campo"><span>' + l + '</span><select data-k="' + k + '"><option value="">—</option>' + ops.map(o => '<option' + (o === actual ? ' selected' : '') + '>' + escapeAttr(o) + '</option>').join('') + '</select></label>';
+      }
+      if(c.tipo === 'enlace'){
+        const id = Array.isArray(sub) ? (sub[0] || '') : String(sub || '');
+        return '<label class="pf-campo"><span>' + l + '</span><select data-k="' + k + '"><option value="">— ninguno —</option>' + (dat.practicantes || []).map(p => '<option value="' + escapeAttr(p.id) + '"' + (p.id === id ? ' selected' : '') + '>' + escapeAttr(p.nombre) + '</option>').join('') + '</select></label>';
+      }
+      const texto = Array.isArray(sub) ? '' : String(sub == null ? '' : sub);
+      if(c.tipo === 'area') return '<label class="pf-campo"><span>' + l + '</span><textarea data-k="' + k + '" rows="3">' + escapeAttr(texto) + '</textarea></label>';
+      const tipo = c.tipo === 'fecha' && (texto === '' || /^\d{4}-\d{2}-\d{2}$/.test(texto)) ? 'date' : 'text';
+      return '<label class="pf-campo"><span>' + l + '</span><input type="' + tipo + '" data-k="' + k + '" value="' + escapeAttr(texto) + '"' + (c.tipo === 'num' ? ' inputmode="decimal"' : '') + '></label>';
+    };
+    let h = '<button type="button" class="pf-btn" id="datosVolver" style="margin:0 0 10px">← Volver a la lista</button>';
+    h += '<h3 class="pf-seccion" style="margin:4px 0 10px">' + (nueva ? 'Nueva fila' : escapeAttr(datosTituloFila(e.tabla, fila))) + ' <span class="pf-gris" style="font-size:13px">· ' + escapeAttr(spec.titulo) + '</span></h3>';
+    if(e.aviso) h += '<div class="card pf-nota" style="margin:8px 0">' + escapeAttr(e.aviso) + '</div>';
+    h += '<form id="datosForm" class="card" style="padding:14px" onsubmit="return false">' + campos.map(celda).join('')
+      + '<button type="submit" class="pf-btn wa" id="datosGuardar" style="width:100%;margin-top:6px">' + (nueva ? 'Crear' : 'Guardar cambios') + '</button></form>';
+    app.appendChild(el(h));
+    const form = app.querySelector('#datosForm');
+    app.querySelector('#datosVolver').onclick = () => { e.edita = null; e.borrador = null; e.aviso = ''; window.scrollTo(0, 0); render(); };
+    form.onsubmit = ev => { ev.preventDefault(); guardarFormDatos(e, fila, campos, form, form.querySelector('#datosGuardar')); };
+    form.querySelectorAll('[data-subir]').forEach(b => b.onclick = () => {
+      const input = form.querySelector('[data-up="' + b.dataset.subir + '"]');
+      subirArchivoDatos(e, fila, campos, b.dataset.subir, input, b);
+    });
+    form.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => verAdjuntoDatos(b.dataset.ver, b.dataset.nombre));
+  }
+  function adjuntosHtmlDatos(c, fila, nueva){
+    if(nueva) return '<p class="pf-gris" style="font-size:13px;margin:4px 0 12px">Para ' + (c.modo === 'uno' ? 'poner la foto' : 'subir recibos') + ', guarda primero la fila.</p>';
+    const lista = (fila && fila.fields[c.k]) || [];
+    const bot = c.modo === 'uno' ? 'Cambiar foto' : 'Subir recibo';
+    return '<div class="pf-adj" style="margin:0 0 14px"><p class="pf-sub" style="margin:4px 0 6px">' + escapeAttr(c.l) + '</p>'
+      + (lista.length ? lista.map(a => '<p class="pf-dato" style="margin:0 0 6px;font-size:13.5px">' + escapeAttr(a.filename || 'archivo')
+          + (a.r2 ? ' <button type="button" class="link-quiet" data-ver="' + escapeAttr(a.r2) + '" data-nombre="' + escapeAttr(a.filename || 'archivo') + '">Ver</button>' : ' <span class="pf-gris">(sin copia)</span>') + '</p>').join('')
+        : '<p class="pf-gris" style="font-size:13px;margin:0 0 6px">Todavía no hay ninguno.</p>')
+      + '<input type="file" accept="image/*,application/pdf" data-up="' + escapeAttr(c.k) + '" style="font-size:13px;max-width:100%"><br>'
+      + '<button type="button" class="pf-btn" data-subir="' + escapeAttr(c.k) + '" style="margin-top:6px">' + bot + '</button></div>';
+  }
+  async function guardarFormDatos(e, fila, campos, form, boton){
+    const nueva = !fila, cambios = {};
+    campos.filter(c => c.tipo !== 'adjunto').forEach(c => {
+      const input = form.querySelector('[data-k="' + c.k + '"]');
+      if(!input) return;
+      const ahora = leerCampoDatos(c, input);
+      if(nueva){ if(ahora !== '' && ahora !== false && !(Array.isArray(ahora) && !ahora.length)) cambios[c.k] = ahora; }
+      else if(JSON.stringify(ahora) !== JSON.stringify(valorOriginalDatos(c, fila))) cambios[c.k] = ahora;
+    });
+    if(!nueva && !Object.keys(cambios).length){ e.aviso = 'No has cambiado nada.'; render(); return; }
+    const txt = boton.textContent;
+    boton.disabled = true; boton.textContent = 'Guardando…';
+    try {
+      const r = await api('/datos-admin/guardar', nueva ? { tabla: e.tabla, campos: cambios } : { tabla: e.tabla, id: fila.id, campos: cambios });
+      const dat = e.porTabla[e.tabla];
+      if(nueva) dat.filas.unshift(r.fila);
+      else { const i = dat.filas.findIndex(f => f.id === r.fila.id); if(i >= 0) dat.filas[i] = r.fila; }
+      e.borrador = null;
+      if(r.noGuardados && r.noGuardados.length){
+        e.edita = r.fila.id;   // se queda en el formulario para corregirlo
+        e.aviso = 'Guardado, pero hay datos que no se han guardado: ' + r.noGuardados.map(k => (datosSpec(e.tabla).campos.find(c => c.k === k) || { l: k }).l).join(', ') + '. Revísalos (por ejemplo, un enlace que ya no existe).';
+      } else { e.edita = null; e.aviso = 'Guardado ✓'; }
+      window.scrollTo(0, 0); render();
+    } catch(err){
+      boton.disabled = false; boton.textContent = txt;
+      avisoBreve(mensajeError(err, 'No se ha podido guardar. Inténtalo de nuevo.'));
+    }
+  }
+  // Foto: se reduce en el móvil (lado largo 1400 px, JPG) antes de subirla. PDF: tal cual, hasta 5 MB.
+  function imagenParaSubir(file){
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        ok({ base64: cv.toDataURL('image/jpeg', 0.85).split(',')[1], tipo: 'image/jpeg', nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg' });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('No se ha podido leer la foto. Si es de iPhone, prueba a enviarla como JPG.')); };
+      img.src = url;
+    });
+  }
+  function archivoEnBase64(file){
+    return new Promise((ok, mal) => {
+      const lector = new FileReader();
+      lector.onload = () => ok(String(lector.result).split(',')[1] || '');
+      lector.onerror = () => mal(new Error('No se ha podido leer el archivo.'));
+      lector.readAsDataURL(file);
+    });
+  }
+  async function subirArchivoDatos(e, fila, campos, campo, input, boton){
+    const c = campos.find(x => x.k === campo);
+    const file = input && input.files && input.files[0];
+    if(!file){ avisoBreve('Elige primero una foto o un PDF.'); return; }
+    const esFoto = /^image\//.test(file.type);
+    if(!esFoto && file.type !== 'application/pdf'){ avisoBreve('Solo se admiten fotos (JPG, PNG, WEBP) o PDF.'); return; }
+    // Lo que ya está escrito en el formulario no se pierde al refrescarse
+    const form = app.querySelector('#datosForm');
+    if(form) e.borrador = { id: e.edita, valores: Object.fromEntries([...form.querySelectorAll('[data-k]')].map(i => [i.dataset.k, leerCampoDatos(campos.find(x => x.k === i.dataset.k) || { tipo: 'texto' }, i)])) };
+    const txt = boton.textContent;
+    boton.disabled = true; boton.textContent = 'Subiendo…';
+    try {
+      const datos = esFoto ? await imagenParaSubir(file) : { base64: await archivoEnBase64(file), tipo: 'application/pdf', nombre: file.name };
+      if(datos.base64.length * 0.75 > 5 * 1024 * 1024) throw new Error('El archivo es demasiado grande (máximo 5 MB).');
+      const r = await api('/datos-admin/adjunto', { tabla: e.tabla, id: fila.id, campo, nombre: datos.nombre, tipo: datos.tipo, base64: datos.base64 });
+      const dat = e.porTabla[e.tabla], f = dat.filas.find(x => x.id === fila.id);
+      if(f) f.fields[campo] = c.modo === 'uno' ? [r.adjunto] : [...(f.fields[campo] || []), r.adjunto];
+      e.aviso = 'Archivo subido ✓';
+      render();
+    } catch(err){
+      boton.disabled = false; boton.textContent = txt;
+      avisoBreve(mensajeError(err, 'No se ha podido subir el archivo. Inténtalo de nuevo.'));
+    }
+  }
+  async function verAdjuntoDatos(clave, nombre){
+    try {
+      const res = await apiFetch('/datos-admin/adjunto?clave=' + encodeURIComponent(clave), { headers: { Authorization: 'Bearer ' + (leerSesion() || '') } });
+      if(!res.ok) throw new Error('No se ha podido abrir el archivo (' + res.status + ').');
+      const u = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.download = nombre || 'archivo';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 120000);
+    } catch(err){ avisoBreve(mensajeError(err, 'No se ha podido abrir el archivo.')); }
+  }
+  // CSV para mirar en el ordenador (separador «;» y BOM, para que Excel en español lo abra en columnas).
+  // Los enlaces salen con el nombre de la persona y los archivos con su nombre de archivo.
+  function exportarCsvDatos(e){
+    const dat = e.porTabla[e.tabla];
+    if(!dat) return;
+    const cols = [...dat.campos];
+    if(dat.filas.some(f => f.fields.Nombre !== undefined) && !cols.includes('Nombre') && e.tabla === 'facturacion') cols.unshift('Nombre');
+    const nombres = Object.fromEntries((dat.practicantes || []).map(p => [p.id, p.nombre]));
+    const texto = v => {
+      if(v === null || v === undefined) return '';
+      if(typeof v === 'boolean') return v ? 'sí' : 'no';
+      if(typeof v === 'number') return String(v).replace('.', ',');   // Excel en español: decimal con coma
+      if(Array.isArray(v)) return v.map(x => (x && typeof x === 'object') ? (x.filename || '') : (nombres[x] || x)).join(' | ');
+      return String(v);
+    };
+    const celda = s => /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    const lineas = [['id', ...cols].map(celda).join(';')].concat(dat.filas.map(f => [f.id, ...cols.map(c => texto(f.fields[c]))].map(x => celda(String(x))).join(';')));
+    const archivo = new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const nombre = 'datos-' + e.tabla + '-' + isoLocal(new Date()) + '.csv';
+    const fichero = new File([archivo], nombre, { type: 'text/csv' });
+    if(navigator.canShare && navigator.canShare({ files: [fichero] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+      navigator.share({ files: [fichero], title: nombre }).catch(() => {});
+      return;
+    }
+    const u = URL.createObjectURL(archivo), a = document.createElement('a');
+    a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+    avisoBreve('CSV descargado ✓');
+  }
+  function pintarCopiasDatos(e){
+    const c = e.copias;
+    if(!c) return '<p class="pf-gris" style="font-size:14px;margin:0 0 8px">Cargando…</p>';
+    if(c.error) return '<p class="pf-dato">' + escapeAttr(c.error) + '</p>';
+    const ult = c.copias[0], mb = b => (b / 1048576).toFixed(2).replace('.', ',') + ' MB';
+    const lista = c.copias.slice(0, 7).map(x => '<p class="pf-dato" style="margin:0 0 6px;font-size:13.5px"><b>' + escapeAttr(fechaEnvio(x.fecha)) + '</b> · ' + (x.completa ? 'completa ✓' : '<span style="color:#8E2B2B">incompleta</span>') + ' · ' + mb(x.bytes) + '</p>').join('');
+    return '<div class="card pf-lista"><p class="pf-gris" style="margin:0 0 8px;font-size:13px">Cada noche, entre las 3 y las 5, se guarda una copia de todas las tablas en R2. Se guardan ' + c.dias + ' días. Además, D1 guarda 30 días de cambios («Time Travel»).</p>'
+      + (ult ? '<p class="pf-dato" style="margin:0 0 8px"><b>Última:</b> ' + escapeAttr(fechaEnvio(ult.fecha)) + ' · ' + (ult.completa ? 'completa ✓' : 'incompleta') + '</p>' + lista : '<p class="pf-dato">Todavía no hay copias.</p>')
+      + '<button type="button" class="pf-btn" id="datosCopiaAhora" style="margin-top:8px">Hacer copia ahora</button></div>';
+  }
+  async function copiaAhoraDatos(e, boton){
+    boton.disabled = true; boton.textContent = 'Copiando…';
+    try {
+      const r = await api('/datos-admin/copia-ahora', {});
+      const filas = Object.values(r.tablas || {}).reduce((s, t) => s + t.filas, 0);
+      e.aviso = 'Copia hecha: ' + filas + ' filas. ✓';
+    } catch(err){ e.aviso = mensajeError(err, 'No se ha podido hacer la copia. Inténtalo más tarde.'); }
+    cargarCopiasDatos();
+  }
+
   // ===== Panel de control admin Metas A. (moderador): tareas de hoy y resumen de toda la gente =====
   // Los datos los junta el Worker (GET /panel); las tareas hechas se marcan con POST /panel/hecho.
   const PLAN_CORTO = { gratis: 'Libre', guias: 'Guías', sesiones: 'Guías + Grupo' };
@@ -5994,6 +6324,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     bVer.querySelector('[data-ir-inicio]').onclick = () => irAlPanel();
     bVer.querySelectorAll('.mod-cuenta').forEach(b => b.onclick = () => entrarComoCuenta(b));
     app.appendChild(bVer);
+    // Datos (Fase 5, 2-12-2026): arriba del todo, para que se pueda entrar aunque el resumen no cargue
+    if(!state.pfPersona && !state.pfDetalle){
+      const bDatos = el('<button type="button" class="card pf-pantalla" id="pfDatosBtn" style="margin:0 0 14px;text-align:left">' + mini('#F6F8F3', '#4E7F2A', '<i data-ico=grafico></i>')
+        + '<span class="pf-pantalla-tx"><b>Datos</b><small>Facturación, testers, frases y facilitadores: ver, cambiar, subir fotos o recibos y descargar CSV.</small><em>Abrir ›</em></span></button>').firstElementChild;
+      bDatos.onclick = abrirDatosAdm;
+      app.appendChild(bDatos);
+    }
     const p = state.panelFac || {}, d = p.datos;
     const fichaDe = d && state.pfPersona ? (d.personas || []).find(x => x.nombre === state.pfPersona) : null;
     if(fichaDe){ renderFichaPersona(d, fichaDe); return; }
@@ -6256,6 +6593,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
 
   // ===== Novedades de la app (Utilidades → al final). Añadir arriba cada versión con cambios importantes =====
   const NOVEDADES = [
+    { v: 'V16.62', f: '2 de diciembre de 2026', n: [
+      'Panel de control admin: nueva sección «Datos» para ver y cambiar Facturación, Testers, Frases y Facilitadores, subir fotos y recibos, y descargar un CSV.' ] },
     { v: 'V14.34', f: '27 de octubre de 2026', n: [
       'Tu Perfil, más amplio y limpio: sin recuadro, sobre fondo claro, y con la misma montaña de Progreso.',
       'En la montaña, el botón «▶ Guerrero» sobre la parte roja abre la historia en vídeo.',
@@ -9902,6 +10241,7 @@ lo que haces cada día es lo que vas a ser.`;
 
     if(state.view === 'situacion'){ renderSituacionGrupo(); return; }
     if(state.view === 'panelFac'){ renderPanelFacilitador(); return; }
+    if(state.view === 'datosAdmin'){ renderDatosAdmin(); return; }
     if(state.view === 'group'){
       const nav = document.createElement('nav');
       nav.className = 'tabs';
