@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.61 · App Amable Meta · 2026-11-27 11:12==== -->
+<!-- ==== index V16.63 · App Amable Meta · 2026-12-03 12:13==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2903,7 +2903,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.62';
+  const APP_VERSION = 'V16.63';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5884,8 +5884,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(e.aviso) h += '<div class="card pf-nota" style="margin:8px 0">' + escapeAttr(e.aviso) + '</div>';
     h += '<form id="datosForm" class="card" style="padding:14px" onsubmit="return false">' + campos.map(celda).join('')
       + '<button type="submit" class="pf-btn wa" id="datosGuardar" style="width:100%;margin-top:6px">' + (nueva ? 'Crear' : 'Guardar cambios') + '</button></form>';
+    if(!nueva) h += '<button type="button" class="pf-btn" id="datosBorrar" style="width:100%;margin:14px 0 20px;border-color:#8E2B2B;background:#fff;color:#8E2B2B">Borrar fila</button>';
     app.appendChild(el(h));
     const form = app.querySelector('#datosForm');
+    const borrar = app.querySelector('#datosBorrar');
+    if(borrar) borrar.onclick = () => borrarFilaDatos(e, fila, borrar);
     app.querySelector('#datosVolver').onclick = () => { e.edita = null; e.borrador = null; e.aviso = ''; window.scrollTo(0, 0); render(); };
     form.onsubmit = ev => { ev.preventDefault(); guardarFormDatos(e, fila, campos, form, form.querySelector('#datosGuardar')); };
     form.querySelectorAll('[data-subir]').forEach(b => b.onclick = () => {
@@ -5931,6 +5934,24 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     } catch(err){
       boton.disabled = false; boton.textContent = txt;
       avisoBreve(mensajeError(err, 'No se ha podido guardar. Inténtalo de nuevo.'));
+    }
+  }
+  // Borrar una fila: pregunta antes, nombrándola, y avisa de lo que arrastra. El Worker guarda copia en «papelera».
+  async function borrarFilaDatos(e, fila, boton){
+    const t = e.tabla;
+    const extra = t === 'facturacion' ? '\n\nOjo: esa persona puede quedarse sin su plan.'
+      : t === 'facilitadores' ? '\n\nOjo: se le quitará este facilitador a todas las personas que lo tengan.' : '';
+    if(!confirm('¿Borrar la fila «' + datosTituloFila(t, fila) + '» de ' + datosSpec(t).titulo + '?\n\nDesaparece de la app. Se guarda una copia en la papelera.' + extra)) return;
+    boton.disabled = true; boton.textContent = 'Borrando…';
+    try {
+      await api('/datos-admin/borrar', { tabla: t, id: fila.id });
+      const dat = e.porTabla[t];
+      dat.filas = dat.filas.filter(f => f.id !== fila.id);
+      e.edita = null; e.borrador = null; e.aviso = 'Borrado ✓';
+      window.scrollTo(0, 0); render();
+    } catch(err){
+      boton.disabled = false; boton.textContent = 'Borrar fila';
+      avisoBreve(mensajeError(err, 'No se ha podido borrar. Inténtalo de nuevo.'));
     }
   }
   // Foto: se reduce en el móvil (lado largo 1400 px, JPG) antes de subirla. PDF: tal cual, hasta 5 MB.
@@ -6593,6 +6614,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
 
   // ===== Novedades de la app (Utilidades → al final). Añadir arriba cada versión con cambios importantes =====
   const NOVEDADES = [
+    { v: 'V16.63', f: '3 de diciembre de 2026', n: [
+      'Panel de control admin › Datos: nuevo botón «Borrar fila», que pide confirmación y guarda una copia en la papelera.' ] },
     { v: 'V16.62', f: '2 de diciembre de 2026', n: [
       'Panel de control admin: nueva sección «Datos» para ver y cambiar Facturación, Testers, Frases y Facilitadores, subir fotos y recibos, y descargar un CSV.' ] },
     { v: 'V14.34', f: '27 de octubre de 2026', n: [
