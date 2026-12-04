@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.64 · App Amable Meta · 2026-12-04 10:56==== -->
+<!-- ==== index V16.65 · App Amable Meta · 2026-12-04 10:58==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2904,7 +2904,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.64';
+  const APP_VERSION = 'V16.65';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8440,6 +8440,17 @@ lo que haces cada día es lo que vas a ser.`;
 
   // ===== La guía por capítulos («Hola…», Objetivo, Tu práctica de la semana, Cierre y reflexión) =====
   // Cada título de Markdown (#, ##, ###) empieza un capítulo; se ve uno cada vez con «Anterior / Siguiente».
+  // 4-12-2026 (Gustavo): la guía va de lunes a domingo. Semana 1 = primer lunes del mes; el texto muestra las fechas y, entre paréntesis, el número de semana
+  function rangoSemanaGuia(b){
+    const d = new Date(b.year, b.monthIdx, 1);
+    while(d.getDay() !== 1) d.setDate(d.getDate() + 1);
+    d.setDate(d.getDate() + 7 * (b.weekNum - 1));
+    const fin = new Date(d); fin.setDate(fin.getDate() + 6);
+    const txt = d.getMonth() === fin.getMonth()
+      ? 'del ' + d.getDate() + ' al ' + fin.getDate() + ' de ' + monthNamesEs[fin.getMonth()]
+      : 'del ' + d.getDate() + ' de ' + monthNamesEs[d.getMonth()] + ' al ' + fin.getDate() + ' de ' + monthNamesEs[fin.getMonth()];
+    return txt + ' (semana ' + b.weekNum + ')';
+  }
   function guiaPorCapitulos(texto){
     const lineas = String(texto || '').split('\n'), caps = [];
     let actual = { titulo: '', lineas: [] };
@@ -8519,7 +8530,7 @@ lo que haces cada día es lo que vas a ser.`;
         if(i === idxMeta && i > 0) cuerpo += `<div class="duo-meta-nueva">⬇️ A partir de aquí, tu meta nueva</div>`;
         if(soloLibre && b.weekNum !== 1 && i !== 0){
           // Plan Libre: la primera semana de la guía y la primera de cada mes
-          cuerpo += `<div class="duo-plan-item"><button type="button" class="duo-nodo duo-bloqueada duo-fuera-plan"><span class="duo-icono">👑</span><span class="duo-texto">${b.monthName} · Semana ${b.weekNum}</span><span class="duo-plan-tag"><i data-ico=plan></i>Plan Guías</span></button>
+          cuerpo += `<div class="duo-plan-item"><button type="button" class="duo-nodo duo-bloqueada duo-fuera-plan"><span class="duo-icono">👑</span><span class="duo-texto">${rangoSemanaGuia(b)}</span><span class="duo-plan-tag"><i data-ico=plan></i>Plan Guías</span></button>
             <div class="duo-plan-aviso oculto"><p><b>El Plan Libre incluye una semana de práctica al mes</b> (la primera de cada mes, además de tu semana de inicio).</p><p>Con el Plan Guías tienes tu guía completa, con una práctica nueva cada semana.</p><button type="button" class="panel-link-btn irAPlanesBtn" style="border:none;cursor:pointer;width:100%">Aumentar mi plan →</button></div></div>`;
           return;
         }
@@ -8541,7 +8552,7 @@ lo que haces cada día es lo que vas a ser.`;
               </div>`;
           }
           cuerpo += `<details class="duo-item" ${esActual ? 'open' : ''}>
-            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + b.monthName + ' · Semana ' + b.weekNum + '</small>' : b.monthName + ' · Semana ' + b.weekNum}</span></summary>
+            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b) + '</small>' : rangoSemanaGuia(b)}</span></summary>
             <div class="duo-contenido">
               <div class="guia-lector">
                 <button type="button" class="lector-btn" data-acc="play"><i data-ico=altavoz></i>Oír</button>
@@ -8553,7 +8564,7 @@ lo que haces cada día es lo que vas a ser.`;
               ${(() => { const g = guiaPorCapitulos(b.text); return '<div class="guia-texto" data-sem="' + b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum + '">' + g.html + '</div>' + g.nav; })()}${extra}</div>
           </details>`;
         } else {
-          cuerpo += `<div class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${b.monthName} · Semana ${b.weekNum}</span></div>`;
+          cuerpo += `<div class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${rangoSemanaGuia(b)}</span></div>`;
         }
       });
       if(idxActual >= semanas.length) cuerpo += `</div></details>`;
