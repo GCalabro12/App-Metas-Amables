@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.67 · App Amable Meta · 2026-12-04 12:28==== -->
+<!-- ==== index V16.68 · App Amable Meta · 2026-12-04 20:50==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2736,8 +2736,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return blocks.map(b => {
       const monthIdx = nombreMesAIdx(b.monthName);
       const mIdx = monthIdx === null ? today.getMonth() : monthIdx;
-      let year = today.getFullYear();
-      if(mIdx < today.getMonth() - 6) year += 1;
+      // El año es el que deja el mes más cerca de hoy (de 6 meses atrás a 5 adelante): en enero, octubre a diciembre son del año pasado (4-12-2026, Gustavo)
+      const dif = mIdx - today.getMonth();
+      const year = today.getFullYear() + (dif > 5 ? -1 : dif < -6 ? 1 : 0);
       return {
         weekNum: b.weekNum,
         monthName: monthNamesEs[mIdx],
@@ -2906,7 +2907,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.67';
+  const APP_VERSION = 'V16.68';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
