@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.63 · App Amable Meta · 2026-12-03 12:13==== -->
+<!-- ==== index V16.64 · App Amable Meta · 2026-12-04 10:56==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1034,10 +1034,11 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 .guia-pos{font-size:13px;color:var(--ink-soft);white-space:nowrap}
 .guia-sig{flex:1;max-width:66%;padding:13px 14px;border:0;border-radius:14px;background:#4F7FB5;color:#fff;font:700 15.5px Karla,sans-serif;cursor:pointer;text-align:center}
 .guia-sig.fin{background:#2E9E4F}
-.guia-ancha details.duo-item[open] .guia-lector{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:870;margin:0;padding:8px 10px;justify-content:center;gap:10px;background:#fff;border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -3px 10px rgba(0,0,0,.06)}
-.guia-ancha details.duo-item[open] .guia-lector{flex-wrap:nowrap;gap:6px;padding:8px}
-.guia-ancha details.duo-item[open] .guia-lector .lector-btn{padding:9px 12px;font-size:14.5px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-body:not(.con-tabbar) .guia-ancha details.duo-item[open] .guia-lector{bottom:env(safe-area-inset-bottom)}
+/* 4-12-2026 (Gustavo): los controles de «Oír» van en columna a la derecha, fijos al bajar; el texto ocupa el resto */
+.guia-ancha details.duo-item[open] .guia-lector{position:fixed;right:6px;top:50%;transform:translateY(-50%);left:auto;bottom:auto;z-index:870;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:6px;width:66px;margin:0;padding:6px;background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.08);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.guia-ancha details.duo-item[open] .duo-contenido{padding-right:76px}
+.guia-ancha details.duo-item[open] .guia-lector .lector-btn{padding:8px 2px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;min-width:0;width:100%}
+body:not(.con-tabbar) .guia-ancha details.duo-item[open] .guia-lector{top:50%}
 body.con-tabbar .guia-ancha{padding-bottom:84px}
 body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E24;border-top-color:rgba(255,255,255,.1)}
 .guia-progreso{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 6px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
@@ -2903,7 +2904,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.63';
+  const APP_VERSION = 'V16.64';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4024,7 +4025,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         const grupos = {};
         texto.querySelectorAll('.frase').forEach(sp => { (grupos[sp.dataset.u] = grupos[sp.dataset.u] || { spans: [], bloque: sp.dataset.b }).spans.push(sp); });
         lector.unidades = Object.keys(grupos).sort((a, b) => a - b).map(k => grupos[k]);
-        lector.i = 0; lector.activo = true; lector.pausado = false; lector.caja = caja;
+        // 4-12-2026 (Gustavo): empieza en el capítulo que se está leyendo, no al principio de la guía
+        const capAct = texto.querySelector('.guia-cap.activo');
+        lector.i = capAct ? Math.max(0, lector.unidades.findIndex(g => capAct.contains(g.spans[0]))) : 0;
+        lector.activo = true; lector.pausado = false; lector.caja = caja;
         play.innerHTML = ICO.pausa + ' Pausa'; stop.hidden = false;
         lectorDecir();
       };
