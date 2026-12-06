@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.70 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.71 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1784,6 +1784,7 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-fila .mont-ley{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:5}
 .mont-fila .mont-ley span{position:absolute;left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:800 11px/1.1 Karla,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .mont-fila .mont-ley span.on{font-size:12px}
+.mont-fila .mont-ano{position:absolute;right:9px;transform:translateY(19px);font:800 12px/1 Karla,sans-serif;background:#fff;color:#30273d;border-radius:4px;padding:1px 3px}
 .mont-fila .mont-ley .mont-ins{position:absolute;right:8px;transform:translateY(-50%);width:34px;height:34px;font-size:34px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .esc-interr{display:inline-block;width:1.25em;text-align:center;font:900 1em Karla,sans-serif;color:#5B3FA8;vertical-align:middle}
 .mont-ins.oculta{border-radius:50%;background:rgba(255,255,255,.6);border:2px dashed #6B55B8;filter:none !important}.mont-ins.oculta b{font:900 18px Karla,sans-serif;color:#5B3FA8}.mont-fila .mont-ley span.ml-t{position:static;left:auto;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;transform:none;gap:0;text-shadow:inherit}.mont-ley .ml-t b{font-weight:900}.mont-ley .ml-t em{font-style:normal;font-weight:800}
@@ -2907,7 +2908,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.70';
+  const APP_VERSION = 'V16.71';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12669,6 +12670,15 @@ lo que haces cada día es lo que vas a ser.`;
     });
     return o;
   }
+  function calendarioMontana(primerQ, inicio, hoy){
+    const primerAscenso = inicio + (4 * (inicio + 1) - primerQ >= 2 ? 1 : 2);
+    const anos = [inicio, primerAscenso, primerAscenso + 1, primerAscenso + 2, primerAscenso + 3];
+    const nivel = Math.max(0, Math.min(4, hoy.getFullYear() - primerAscenso + 1));
+    // La primera franja puede durar entre dos y cinco trimestres.
+    // Si dura cinco, los dos primeros comparten la primera posición del dibujo.
+    const posicion = q => Math.max(0, Math.min(19, 4 + q - primerAscenso * 4));
+    return { anos, nivel, posicion, casilla: posicion(Math.max(primerQ, trimDe(hoy))) };
+  }
   function datosMontana(){
     const sem = semanasRegistradas(), claves = Object.keys(sem).sort(), qHoy = trimDe(lunesHoy);
     const primerBancal = (q, k) => { const l = lunesDelTrimestre(q), i = l.findIndex(x => isoLocal(x) === k); return i >= 0 && i < l.length / 2 ? q : q + 1; };
@@ -12686,8 +12696,17 @@ lo que haces cada día es lo que vas a ser.`;
       return { i, qi, semanas, hojas: semanas.filter(s => s.dias > 0).length, flores: semanas.filter(s => s.cumple).length,
         nombre: MESES3[(qi % 4) * 3] + '–' + MESES3[(qi % 4) * 3 + 2] + ' ' + Math.floor(qi / 4) };
     };
-    const nivel = Math.min(4, Math.floor(actual / 4));
-    return { actual, nivel, anio: Math.min(5, Math.floor(actual / 4) + 1), enAnio: actual % 4 + 1, bancal, primerQ };
+    const hoyCivil = new Date();
+    const inicio = claves.length ? sem[claves[0]].lunes.getFullYear() : hoyCivil.getFullYear();
+    const calendario = calendarioMontana(claves.length ? primerQ : trimDe(hoyCivil), inicio, hoyCivil);
+    const historial = Array.from({ length: 20 }, () => ({ hojas: 0, flores: 0 }));
+    for(const semana of Object.values(sem)){
+      const q = Math.max(primerQ, trimDe(semana.lunes));
+      const lugar = historial[calendario.posicion(q)];
+      lugar.hojas++;
+      if(semana.cumple) lugar.flores++;
+    }
+    return { actual, ...calendario, historial, anio: calendario.nivel + 1, bancal, primerQ };
   }
   // Música de la montaña (versión tranquila de la música oficial, hecha en Suno): entra suave al abrir Progreso,
   // se apaga suave al salir, y el botón 🎵 la quita (se recuerda en el móvil)
@@ -12994,7 +13013,7 @@ lo que haces cada día es lo que vas a ser.`;
     const silueta = 'M' + izq.join(' L') + ' L' + der.join(' L') + ' Z';
     const onda = y => { const a = mtMedio(y) + 12, c = a * 0.22; return 'M0 ' + y + ' L' + (200 - a).toFixed(1) + ' ' + y + ' Q200 ' + (y + c).toFixed(1) + ' ' + (200 + a).toFixed(1) + ' ' + y + ' L400 ' + y; };
     const destello = (x, y, r, k, clase) => '<g transform="translate(' + x + ' ' + y + ')"><path class="' + (clase || 'mt-chispa') + '" style="animation-delay:-' + (k * 0.8).toFixed(1) + 's" d="M0 ' + (-r) + ' Q' + (r * 0.16) + ' ' + (-r * 0.16) + ' ' + r + ' 0 Q' + (r * 0.16) + ' ' + (r * 0.16) + ' 0 ' + r + ' Q' + (-r * 0.16) + ' ' + (r * 0.16) + ' ' + (-r) + ' 0 Q' + (-r * 0.16) + ' ' + (-r * 0.16) + ' 0 ' + (-r) + ' Z" fill="#FFFFFF"/></g>';
-    let s = '<svg class="mont-ilus" viewBox="-36 0 436 600" role="img" aria-label="Tu montaña interior: año ' + d.anio + ', bancal ' + (Math.min(d.actual, 19) + 1) + ' de 20"><title>Tu montaña interior</title>'
+    let s = '<svg class="mont-ilus" viewBox="-36 0 436 600" role="img" aria-label="Tu montaña interior: año ' + d.anio + ', bancal ' + (d.casilla + 1) + ' de 20"><title>Tu montaña interior</title>'
       + '<defs><linearGradient id="mtCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5440C9"/><stop offset=".3" stop-color="#8F6CE0"/><stop offset=".55" stop-color="#E79AC6"/><stop offset=".8" stop-color="#FFC6A0"/></linearGradient>'
       + '<radialGradient id="mtResplandor" cx="300" cy="230" r="260" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE3B0" stop-opacity=".75"/><stop offset=".5" stop-color="#FFB3B8" stop-opacity=".25"/><stop offset="1" stop-color="#FFB3B8" stop-opacity="0"/></radialGradient>'
       + '<radialGradient id="mtHalo"><stop offset="0" stop-color="#FFF1C9" stop-opacity=".95"/><stop offset=".45" stop-color="#FFC9A0" stop-opacity=".5"/><stop offset="1" stop-color="#FFB0B8" stop-opacity="0"/></radialGradient>'
@@ -13136,13 +13155,13 @@ s += '<polyline points="' + Array.from({ length: 20 }, (x, i) => posBancal(i).jo
       const brote = k => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><g transform="translate(0 -2.5)"><path d="M0 5 Q-1 1 0 -3" fill="none" stroke="#3E8A3A" stroke-width="1.6" stroke-linecap="round"/>'
         + '<path d="M0 -1 C-2 -6.5 -7.5 -6.5 -8.5 -3 C-6 -0.5 -3 0.2 0 -1 Z" fill="url(#mtBrote)"/><path d="M0 -3 C2 -9.5 7.5 -10.5 8.5 -6.5 C6.5 -3.2 3 -2.2 0 -3 Z" fill="url(#mtBrote2)"/></g>'
         + '<path d="M-4.6 3.4 L4.6 3.4 L3.5 9 L-3.5 9 Z" fill="#E9967A"/><rect x="-5.6" y="1.6" width="11.2" height="2.8" rx="1" fill="#F2A98C"/></g>';
-      if(i < d.actual){
+      if(i < d.casilla && (d.historial[i].hojas || i >= d.posicion(d.primerQ))){
         // Bancal ya trabajado: un círculo blanco, sin reborde, con su brote en la macetita y, si cumplió, una flor
-        const b = d.bancal(i);
+        const b = d.historial[i];
         s += '<ellipse cx="' + x + '" cy="' + (y + 10) + '" rx="9" ry="2.4" fill="#3A2A6E" opacity=".18"/><circle cx="' + x + '" cy="' + y + '" r="10.5" fill="url(#mtMedalla)"/>'
           + (b.hojas ? brote(0.78) : '<ellipse cx="' + x + '" cy="' + (y + 2) + '" rx="3" ry="2.2" fill="#C9A27A"/>')
           + (b.flores ? '<g transform="translate(' + (x + 8) + ' ' + (y - 8) + ')">' + [0, 72, 144, 216, 288].map(g => '<ellipse cx="0" cy="-2.6" rx="1.8" ry="2.8" fill="#FF8FB5" transform="rotate(' + g + ')"/>').join('') + '<circle r="1.5" fill="#FFE27F"/></g>' : '');
-      } else if(i === d.actual){
+      } else if(i === d.casilla){
         // El cartel «Estás aquí», en el primer hueco donde no tape ningún otro bancal
         const huecos = [[0, -27], [0, 27], [-52, 0], [52, 0], [-72, 0], [72, 0], [-60, -24], [60, -24], [-60, 24], [60, 24]].map(([dx, dy]) => [Math.max(38, Math.min(362, x + dx)), y + dy]);
         const libre = ([lx, ly]) => Array.from({ length: 20 }, (z, j) => posBancal(j)).every(([mx, my], j) => j === i || Math.abs(mx - lx) > 45 || Math.abs(my - ly) > 21);
@@ -13172,6 +13191,7 @@ s += '<polyline points="' + Array.from({ length: 20 }, (x, i) => posBancal(i).jo
   function leyendaMontana(d){
   const alto = k => ([0, 1, 2, 3].reduce((t, j) => t + posBancal(k * 4 + j)[1], 0) / 4 / 6 + (k === 4 ? 4.5 : k === 3 ? 2.5 : 0)).toFixed(1);
   return '<div class="mont-ley">' + BADGE_SCALE.map((b, k) => '<span' + (k === d.nivel ? ' class="on"' : '') + ' style="top:' + alto(k) + '%;color:' + NIVELES_MONTANA[k].f + '"><span class="ml-t"><b>Año ' + (k + 1) + '</b><em>' + b.label + '</em></span>→</span>').join('')
+    + d.anos.map((ano, k) => '<strong class="mont-ano" style="top:' + alto(k) + '%">' + ano + '</strong>').join('')
     // Insignias a la derecha (28-11-2026, Gustavo): la ya ganada se ve; las que faltan son una sorpresa con «?» que se descubre al llegar
     + BADGE_SCALE.map((b, k) => '<div class="mont-ins ' + (k <= d.nivel ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (k <= d.nivel ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + alto(k) + '%">' + (k <= d.nivel ? escudoInsignia(k) : '<b>?</b>') + '</div>').join('')
     + '</div>';
@@ -13268,7 +13288,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + (dm ? BOTON_CUENTO : '')   // el cuento, arriba del todo (6-12-2026, Gustavo)
       + (dm ? ''
         + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p><div style="position:relative;display:flex;justify-content:center;padding-bottom:10px"><span class="planta-ley"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg><span style="display:block;width:52px;line-height:1.1">= una semana</span></span>' + plantaSVG(dm.bancal(dm.actual), 30, true) + '<span style="position:absolute;left:calc(50% - 64px);top:16px">' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>') + '</span></div></div>'
-        + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el año ' + dm.anio + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[((dm.primerQ + dm.anio * 4) % 4) * 3] + ' de ' + Math.floor((dm.primerQ + dm.anio * 4) / 4) + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
+        + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el año ' + dm.anio + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
         + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
       + '<div class="progreso-dato"><b>' + racha + '</b><span>' + (racha === 1 ? 'día seguido' : 'días seguidos') + ' practicando</span></div>'
