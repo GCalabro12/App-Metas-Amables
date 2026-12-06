@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.89 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.90 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1790,7 +1790,18 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .anual-podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0;padding:0;list-style:none;margin:16px 0 0;text-align:center;isolation:isolate}
 .anual-podio li{display:flex;flex-direction:column;justify-content:end;grid-row:1;min-width:0}
 .anual-podio li.anual-puesto-1{grid-column:2}.anual-podio li.anual-puesto-2{grid-column:1}.anual-podio li.anual-puesto-3{grid-column:3}
-.anual-podio[data-puestos="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.anual-podio[data-puestos="1"]{grid-template-columns:minmax(0,1fr);max-width:180px;margin-inline:auto}.anual-podio[data-puestos="1"] li{grid-column:1}
+.anual-podio li strong{position:relative;isolation:isolate}
+.anual-numero-uno{position:relative;z-index:1;display:block;animation:anual-podio-subir 2.8s ease-in-out infinite}
+.anual-puesto-1 strong::before,.anual-puesto-1 strong::after{
+  content:'';position:absolute;top:24%;width:13px;height:13px;background:#fff2b6;
+  clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+  animation:anual-podio-destello 2.8s ease-in-out infinite;pointer-events:none;
+}
+.anual-puesto-1 strong::before{left:23%}
+.anual-puesto-1 strong::after{right:22%;top:54%;width:10px;height:10px;animation-delay:-1.3s}
+@keyframes anual-podio-subir{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+@keyframes anual-podio-destello{0%,100%{opacity:.2;transform:translateY(4px) scale(.6)}50%{opacity:1;transform:translateY(-4px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.anual-numero-uno,.anual-puesto-1 strong::before,.anual-puesto-1 strong::after{animation:none}}
 .anual-meta-podio{padding:7px 4px;margin:0 3px 4px;border-radius:8px;background:#e6ede1;color:#314939;overflow-wrap:anywhere;font-size:clamp(11px,3.2vw,15px)}.anual-meta-podio small{display:block;margin-top:3px}
 .anual-podio li strong{display:grid;place-items:center;min-height:48px;background:linear-gradient(to bottom,#edca83,#db9a45);box-shadow:inset 0 4px #f4d18e;color:#543415;font-size:26px}
 .anual-podio li:first-of-type strong{min-height:86px;border-radius:5px 5px 0 0}
@@ -2961,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.89';
+  const APP_VERSION = 'V16.90';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12832,16 +12843,17 @@ lo que haces cada día es lo que vas a ser.`;
       x.font = '32px Karla, Arial, sans-serif';
       partirLineas(x,en ? 'No completed weeks linked to a goal.' : 'Todavía no hay semanas cumplidas asociadas a una meta.',840)
         .forEach((linea,i) => x.fillText(linea,540,920 + i * 40));
-    } else {
-      const ancho = ranking.length === 1 ? 330 : ranking.length === 2 ? 368 : 296;
-      const inicio = (1080 - ancho * ranking.length)/2;
-      const altos = [138,83,60], columnas = ranking.length === 1 ? [0] : [1,0,2];
-      ranking.forEach((meta,i) => {
+    }
+    const ancho = 296, inicio = (1080 - ancho*3)/2;
+    const altos = [138,83,60], columnas = [1,0,2];
+    for(let i=0;i<3;i++){
+        const meta = ranking[i];
         const izq = inicio + ancho * columnas[i], centro = izq + ancho/2, cima = 1136 - altos[i];
         const dorado = x.createLinearGradient(0,cima,0,1136);
         dorado.addColorStop(0,'#edca83'); dorado.addColorStop(1,'#db9a45');
         x.fillStyle = dorado; x.fillRect(izq,cima,ancho,altos[i]);
         x.fillStyle = '#594122'; x.font = 'bold 58px Georgia, serif'; x.fillText(i+1,centro,cima + altos[i]/2 + 19);
+        if(!meta) continue;
         x.font = 'bold 27px Karla, Arial, sans-serif';
         const lineas = partirLineas(x,tituloMetaPodio(meta.texto,en),ancho - 48);
         const alto = Math.min(lineas.length,4)*30 + 51;
@@ -12851,7 +12863,6 @@ lo que haces cada día es lo que vas a ser.`;
         x.font = '22px Karla, Arial, sans-serif';
         x.fillText(meta.cumplidas + (en ? (meta.cumplidas === 1 ? ' completed week' : ' completed weeks')
           : (meta.cumplidas === 1 ? ' semana cumplida' : ' semanas cumplidas')),centro,cima-25,ancho-32);
-      });
     }
     x.fillStyle = '#fff8e4'; x.font = '25px Karla, Arial, sans-serif';
     x.fillText('app.practicaintegral.club',540,1226);
@@ -12917,11 +12928,15 @@ lo que haces cada día es lo que vas a ser.`;
         + '<b>' + periodos[i] + '</b><small>' + (t.hojas ? t.hojas + (en ? (t.hojas===1?' leaf':' leaves') : (t.hojas===1?' hoja':' hojas')) : (en?'No records':'Sin reg.'))
         + '</small></button>').join('') + '</div><div id="anual-metas" aria-live="polite" hidden></div></section>'
       + '<section><h2>' + rotuloRanking + '</h2>'
-      + (ranking.length ? '<ol class="anual-podio" data-puestos="' + ranking.length + '">' + ranking.map((meta,i) =>
-        '<li class="anual-puesto-' + (i+1) + '"><div class="anual-meta-podio"><b>' + escapeAttr(tituloMetaPodio(meta.texto,en)) + '</b><small>'
-        + meta.cumplidas + (en ? (meta.cumplidas === 1 ? ' completed week' : ' completed weeks') : (meta.cumplidas === 1 ? ' semana cumplida' : ' semanas cumplidas'))
-        + '</small></div><strong>' + (i+1) + '</strong></li>').join('') + '</ol>'
-        : '<p>' + (en ? 'There are no completed weeks linked to a goal.' : 'Todavía no hay semanas cumplidas asociadas a una meta.') + '</p>') + '</section>'
+      + (!ranking.length ? '<p>' + (en ? 'There are no completed weeks linked to a goal.' : 'Todavía no hay semanas cumplidas asociadas a una meta.') + '</p>' : '')
+      + '<ol class="anual-podio">' + Array.from({length:3}, (_,i) => {
+        const meta = ranking[i];
+        const tarjetaMeta = meta ? '<div class="anual-meta-podio"><b>' + escapeAttr(tituloMetaPodio(meta.texto,en)) + '</b><small>'
+          + meta.cumplidas + (en ? (meta.cumplidas === 1 ? ' completed week' : ' completed weeks') : (meta.cumplidas === 1 ? ' semana cumplida' : ' semanas cumplidas'))
+          + '</small></div>' : '';
+        const numero = i === 0 ? '<span class="anual-numero-uno">1</span>' : String(i+1);
+        return '<li class="anual-puesto-' + (i+1) + '">' + tarjetaMeta + '<strong>' + numero + '</strong></li>';
+      }).join('') + '</ol></section>'
       + `<section class="anual-felicitacion"><svg viewBox="0 0 260 65" aria-hidden="true">
         <path d="M22 58l16-34 20 18z" fill="#c08034"/><path d="M238 58l-16-34-20 18z" fill="#9475a5"/>
         <g class="anual-estallido anual-estallido-izq" fill="none" stroke-width="3" stroke-linecap="round"><path stroke="#b65551" d="M52 27q20-22 26-9t-6 7 11-22"/><path stroke="#62826b" d="M61 35l28-4m-43-9 4-15"/><circle cx="85" cy="45" r="3" fill="#a96c94"/><circle cx="103" cy="21" r="3" fill="#c08b3b"/></g>
