@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.78 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.79 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2909,7 +2909,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.78';
+  const APP_VERSION = 'V16.79';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5580,7 +5580,6 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       <button type="button" class="mp-viaje" id="mpViaje" style="background-image:url(${typeof VIAJE_BANNER === 'string' ? VIAJE_BANNER : ''})">
         <span class="mp-viaje-tx">${icoMenu('brujula')}Pendientes de tu viaje<small>${pend ? (pend === 1 ? 'Te queda 1 paso por hacer' : 'Te quedan ' + pend + ' pasos por hacer') : '¡Lo tienes todo al día!'}</small></span><b class="mp-pend${pend ? '' : ' cero'}">${pend ? pend : '✓'}</b>
       </button>
-      <button class="menu-item" id="mpCuento">${icoMenu('libro')}El cuento del guerrero jardinero</button>
       <button class="menu-item" id="mpInvitar">${icoMenu('invitar')}Invita a tus amigos</button>
       <div class="menu-divider"></div>
       <button class="menu-item mp-persona" id="miPerfilBtn"><span class="mp-avatar">${avMenu}</span><span class="mp-persona-tx"><b>${escapeAttr(state.me || '')}</b><small>${planMenu}</small></span></button>
@@ -5621,7 +5620,6 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     panel.querySelector('#mpAyuda').onclick = () => { state.menuOpen = false; state.prevView = state.view; state.view = 'ayuda'; window.scrollTo(0,0); render(); };
     panel.querySelector('#mpAcerca').onclick = () => { state.menuOpen = false; state.prevView = 'panel'; state.view = 'acerca'; window.scrollTo(0,0); render(); };
     panel.querySelector('#mpOpinion').onclick = () => { state.menuOpen = false; state.prevView = 'panel'; state.view = 'opinion'; window.scrollTo(0,0); render(); };
-    panel.querySelector('#mpCuento').onclick = () => { state.menuOpen = false; render(); abrirHistoriaNivel(0); };   // el cuento, a mano desde el menú (6-12-2026, Gustavo)
     panel.querySelector('#mpInvitar').onclick = async () => {
       const texto = 'Te recomiendo Amable Meta: una app para crear hábitos con amabilidad, paso a paso, con guías personalizadas y la compañía de Prácti. 🌱';
       const url = 'https://play.google.com/store/apps/details?id=club.practicaintegral.metasamables';
