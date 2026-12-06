@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.80 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.81 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2909,7 +2909,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.80';
+  const APP_VERSION = 'V16.81';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12731,11 +12731,12 @@ lo que haces cada día es lo que vas a ser.`;
     const primerAscenso = inicio + (trimestresIniciales >= 2 ? 1 : 2);
     const anos = [inicio, primerAscenso, primerAscenso + 1, primerAscenso + 2, primerAscenso + 3];
     const nivel = Math.max(0, Math.min(4, hoy.getFullYear() - primerAscenso + 1));
-    const cantidades = [primerAscenso * 4 - primerQ, 4, 4, 4, 4];
+    const primerBancal = primerAscenso === inicio + 2 ? (inicio + 1) * 4 : primerQ;
+    const cantidades = [primerAscenso * 4 - primerBancal, 4, 4, 4, 4];
     const camino = cantidades.flatMap((cantidad, nivel) =>
       Array.from({length:cantidad}, (_, paso) => ({nivel, paso, cantidad})));
-    const posicion = q => Math.max(0, Math.min(camino.length - 1, q - primerQ));
-    return { anos, nivel, camino, trimestresIniciales, posicion, casilla: posicion(trimDe(hoy)) };
+    const posicion = q => Math.max(0, Math.min(camino.length - 1, q - primerBancal));
+    return { anos, nivel, camino, trimestresIniciales, posicion, primerBancal, casilla: posicion(trimDe(hoy)) };
   }
   function datosMontana(){
     const sem = semanasRegistradas(), claves = Object.keys(sem).sort(), qHoy = trimDe(lunesHoy);
@@ -12764,14 +12765,17 @@ lo que haces cada día es lo que vas a ser.`;
     const primerCompleto = trimestreInicio + (isoLocal(comienzo) > isoLocal(primerLunes) ? 1 : 0);
     const calendario = calendarioMontana(trimestreInicio, inicio, hoyCivil, primerCompleto);
     const historial = calendario.camino.map(() => ({ hojas: 0, flores: 0 }));
+    const previos = new Map();
+    const trimestreActual = trimDe(hoyCivil);
     for(const semana of Object.values(sem)){
       const q = trimDe(semana.lunes);
-      if(q >= trimestreInicio + historial.length) continue;
-      const lugar = historial[calendario.posicion(q)];
+      if(q > trimestreActual || q >= calendario.primerBancal + historial.length) continue;
+      if(q < calendario.primerBancal && !previos.has(q)) previos.set(q, { hojas: 0, flores: 0 });
+      const lugar = q < calendario.primerBancal ? previos.get(q) : historial[calendario.posicion(q)];
       lugar.hojas++;
       if(semana.cumple) lugar.flores++;
     }
-    return { actual, ...calendario, historial, anio: calendario.nivel + 1, bancal, primerQ };
+    return { actual, ...calendario, historial, plantasPrevias: [...previos.values()], antesDelPrimerBancal: trimestreActual < calendario.primerBancal, anio: calendario.nivel + 1, bancal, primerQ };
   }
   // Música de la montaña (versión tranquila de la música oficial, hecha en Suno): entra suave al abrir Progreso,
   // se apaga suave al salir, y el botón 🎵 la quita (se recuerda en el móvil)
@@ -13162,6 +13166,13 @@ lo que haces cada día es lo que vas a ser.`;
     // Se quedan en los bordes y entre filas, sin tapar ningún bancal
     const ARBOLES = [['#EE9A9A', '#D27474'], ['#F3C766', '#DAA43F'], ['#F4A673', '#DB844E'], ['#7DBB86', '#5FA078'], ['#BBA6EE', '#9C85DA']];
     const sitios = d.camino.map(posBancal);
+    // Las plantas previas al primer bancal comparten su altura y conservan sus propios registros.
+    const previas = d.plantasPrevias.length;
+    const [primerX, primerY] = sitios[0];
+    const pasoHorizontal = 28;
+    const origen = Math.max(100, primerX - pasoHorizontal * previas / 2);
+    const sitiosPrevios = d.plantasPrevias.map((_, i) => [origen + i * pasoHorizontal, primerY]);
+    sitios[0] = [origen + previas * pasoHorizontal, primerY];
     for(let k = 0; k < 5; k++){
       [[-0.88, 18], [0.86, 30], [-0.8, 60], [0.8, 70], [-0.5, 42], [0.48, 10], [0.1, 76], [-0.2, 4]].forEach(([f, dy]) => {
         const y0 = MT.BY - k * MT.BANDA - dy, x = 200 + f * mtMedio(y0), y = y0 + mtCaida(y0, x);
@@ -13219,27 +13230,29 @@ lo que haces cada día es lo que vas a ser.`;
     // El fondo se repite en espejo a izquierda y derecha (26-11-2026, Gustavo): el borde del dibujo llega hasta el borde de la tarjeta sin hacer más grande la montaña
 { const fondoMt = s.slice(s.indexOf('</defs>') + 7); s += '<g class="mt-espejo" transform="translate(2 0) scale(-1 1)">' + fondoMt + '</g>'; }   // solo a la izquierda; solapa 2 unidades para que no quede una línea blanca en la unión
 s += '<polyline points="' + sitios.map(p => p.join(',')).join(' ') + '" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".75"/>';
-    for(let i = 0; i < sitios.length; i++){
-      const [x, y] = sitios[i];
-      const borde = COL[d.camino[i].nivel][1];
+    const plantas = sitiosPrevios.concat(sitios);
+    const marca = d.antesDelPrimerBancal && previas ? previas - 1 : d.casilla + previas;
+    for(let i = 0; i < plantas.length; i++){
+      const [x, y] = plantas[i];
+      const borde = COL[i < previas ? 0 : d.camino[i - previas].nivel][1];
       // Un brote con dos hojas en su macetita, dibujado alrededor del centro del bancal
       const brote = k => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><g transform="translate(0 -2.5)"><path d="M0 5 Q-1 1 0 -3" fill="none" stroke="#3E8A3A" stroke-width="1.6" stroke-linecap="round"/>'
         + '<path d="M0 -1 C-2 -6.5 -7.5 -6.5 -8.5 -3 C-6 -0.5 -3 0.2 0 -1 Z" fill="url(#mtBrote)"/><path d="M0 -3 C2 -9.5 7.5 -10.5 8.5 -6.5 C6.5 -3.2 3 -2.2 0 -3 Z" fill="url(#mtBrote2)"/></g>'
         + '<path d="M-4.6 3.4 L4.6 3.4 L3.5 9 L-3.5 9 Z" fill="#E9967A"/><rect x="-5.6" y="1.6" width="11.2" height="2.8" rx="1" fill="#F2A98C"/></g>';
-      if(i < d.casilla){
+      if(i < marca){
         // Bancal ya trabajado: un círculo blanco, sin reborde, con su brote en la macetita y, si cumplió, una flor
-        const b = d.historial[i];
+        const b = i < previas ? d.plantasPrevias[i] : d.historial[i - previas];
         s += '<ellipse cx="' + x + '" cy="' + (y + 10) + '" rx="9" ry="2.4" fill="#3A2A6E" opacity=".18"/><circle cx="' + x + '" cy="' + y + '" r="10.5" fill="url(#mtMedalla)"/>'
           + (b.hojas ? brote(0.78) : '<ellipse cx="' + x + '" cy="' + (y + 2) + '" rx="3" ry="2.2" fill="#C9A27A"/>')
           + (b.flores ? '<g transform="translate(' + (x + 8) + ' ' + (y - 8) + ')">' + [0, 72, 144, 216, 288].map(g => '<ellipse cx="0" cy="-2.6" rx="1.8" ry="2.8" fill="#FF8FB5" transform="rotate(' + g + ')"/>').join('') + '<circle r="1.5" fill="#FFE27F"/></g>' : '');
-      } else if(i === d.casilla){
+      } else if(i === marca){
         // El cartel «Estás aquí», en el primer hueco donde no tape ningún otro bancal
         const huecos = [[0, -27], [0, 27], [-52, 0], [52, 0], [-72, 0], [72, 0], [-60, -24], [60, -24], [-60, 24], [60, 24]].map(([dx, dy]) => [Math.max(38, Math.min(362, x + dx)), y + dy]);
-        const libre = ([lx, ly]) => sitios.every(([mx, my], j) => j === i || Math.abs(mx - lx) > 45 || Math.abs(my - ly) > 21);
+        const libre = ([lx, ly]) => plantas.every(([mx, my], j) => j === i || Math.abs(mx - lx) > 45 || Math.abs(my - ly) > 21);
         const [lx, ly] = huecos.find(libre) || huecos[0];
         // La tienda de campaña de Prácti, que acampa a tu lado: en un hueco libre junto a tu bancal, sin tapar otros bancales ni el cartel
         const dentro = (a, b2) => Math.abs(a - 200) < mtMedio(b2) * 0.9, sinCartel = (a, b2) => Math.abs(a - lx) > 52 || Math.abs(b2 - ly) > 26;
-        const sinBancal = (a, b2) => sitios.every(([mx, my], j) => j === i || Math.abs(mx - a) > 28 || Math.abs(my - b2) > 24);
+        const sinBancal = (a, b2) => plantas.every(([mx, my], j) => j === i || Math.abs(mx - a) > 28 || Math.abs(my - b2) > 24);
         const tiendas = [[32, 2], [-32, 2], [0, -32], [28, -24], [-28, -24], [42, -8], [-42, -8], [0, 32]].map(([dx, dy]) => [x + dx, y + dy]);
         const [tx, ty] = tiendas.find(([a, b2]) => dentro(a, b2) && sinCartel(a, b2) && sinBancal(a, b2)) || tiendas[0];
         s += '<g transform="translate(' + tx + ' ' + (ty + 9) + ') scale(1.45)"><ellipse cx="0" cy="1" rx="13" ry="2.6" fill="#3A2A6E" opacity=".18"/><ellipse class="mt-brilla" cx="0" cy="-2" rx="7" ry="3" fill="#FFE7A8" opacity=".7"/>'
@@ -13248,7 +13261,7 @@ s += '<polyline points="' + sitios.map(p => p.join(',')).join(' ') + '" fill="no
         s += '<circle class="mt-aqui" cx="' + x + '" cy="' + y + '" r="18" fill="url(#mtLuz)"/><ellipse cx="' + x + '" cy="' + (y + 12) + '" rx="11" ry="2.8" fill="#3A2A6E" opacity=".18"/>'
           + '<circle cx="' + x + '" cy="' + y + '" r="13" fill="url(#mtMedalla)"/>' + brote(0.98)
           + '<g transform="translate(' + lx + ' ' + ly + ')"><rect x="-34" y="-11" width="68" height="20" rx="10" fill="#FFFFFF" stroke="#E0A526" stroke-width="1.5"/><text x="0" y="3.5" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-size="11" font-weight="800" fill="#7A4F00">Estás aquí</text></g>';
-      } else {
+      } else if(!d.antesDelPrimerBancal || i !== previas){
         // Bancales que faltan: un puntito claro con el color de su nivel
         s += '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#FFFFFF" opacity=".8" stroke="' + borde + '" stroke-width="1.4"/>';
       }
