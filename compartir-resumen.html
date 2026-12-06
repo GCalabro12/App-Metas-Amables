@@ -22,20 +22,22 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const ano = params.get('ano') || '';
+  const frase = params.get('frase') === '1';
   const en = params.get('idioma') === 'en';
   document.documentElement.lang = en ? 'en' : 'es';
   const base64 = location.hash.slice(1);
   try { history.replaceState(null,'',location.pathname + location.search); } catch(e){}
   const titulo = document.getElementById('titulo');
-  titulo.textContent = (en ? 'Year in review ' : 'Resumen del año ') + (/^\d{4}$/.test(ano) ? ano : '');
+  titulo.textContent = frase ? (en ? 'Motivational quote' : 'Frase motivadora')
+    : (en ? 'Year in review ' : 'Resumen del año ') + (/^\d{4}$/.test(ano) ? ano : '');
   const aviso = document.getElementById('aviso');
   const formato = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-  if(!/^\d{4}$/.test(ano) || !/^(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 || base64.length > 390000){
+  if((!frase && !/^\d{4}$/.test(ano)) || !/^(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 || base64.length > 390000){
     aviso.textContent = en ? 'Open the image again from Amable Meta.' : 'Vuelve a abrir la imagen desde Amable Meta.';
     return;
   }
   const bytes = Uint8Array.from(atob(base64), caracter => caracter.charCodeAt(0));
-  const nombre = 'amable-meta-' + ano + (formato === 'image/png' ? '.png' : '.jpg');
+  const nombre = (frase ? 'frase-amable-meta' : 'amable-meta-' + ano) + (formato === 'image/png' ? '.png' : '.jpg');
   const archivo = new File([bytes],nombre,{type:formato});
   const url = URL.createObjectURL(archivo);
   const imagen = document.getElementById('imagen');

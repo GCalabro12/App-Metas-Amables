@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.94 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.95 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.94';
+  const APP_VERSION = 'V16.95';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7278,8 +7278,41 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
   // Dibuja la tarjeta completa: fondo + frase + botón «app.practicaintegral.club»
+  var imagenesFranjaAmable;
+  function altoFranjaAmable(ancho){ return Math.round(ancho*.145); }
+  async function dibujarFranjaAmable(x, ancho, y){
+    if(!imagenesFranjaAmable) imagenesFranjaAmable = Promise.all(
+      ['icon-192.png','distintivo-google-play.png','distintivo-app-store.svg'].map(src => new Promise(ok => {
+        const imagen = new Image();
+        imagen.onload = () => ok(imagen); imagen.onerror = () => ok(null);
+        imagen.src = src;
+      }))).then(imagenes => {
+        if(imagenes.some(imagen => !imagen)) imagenesFranjaAmable = null;
+        return imagenes;
+      });
+    const [logo, google, apple] = await imagenesFranjaAmable;
+    const alto = altoFranjaAmable(ancho), medio = y + alto/2, margen = ancho*.037, altoLogo = alto*.57;
+    const altoBadge = alto*.50, separacion = ancho*.022;
+    x.save();
+    x.fillStyle = '#090909'; x.fillRect(0,y,ancho,alto);
+    if(logo) x.drawImage(logo,margen,medio-altoLogo/2,altoLogo,altoLogo);
+    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.font = 'bold ' + Math.round(ancho*.039) + 'px Karla, Arial, sans-serif';
+    x.fillText('Amable Metas',margen + altoLogo + ancho*.018,medio,ancho*.35);
+    const anchoApple = apple ? altoBadge * apple.naturalWidth / apple.naturalHeight : altoBadge*3;
+    const anchoGoogle = google ? altoBadge * google.naturalWidth / google.naturalHeight : altoBadge*3;
+    const inicioApple = ancho - margen - anchoApple;
+    const inicioGoogle = inicioApple - separacion - anchoGoogle;
+    x.font = 'bold ' + Math.round(ancho*.023) + 'px Karla, Arial, sans-serif';
+    if(google) x.drawImage(google,inicioGoogle,medio-altoBadge/2,anchoGoogle,altoBadge);
+    else x.fillText('Google Play',inicioGoogle,medio,anchoGoogle);
+    if(apple) x.drawImage(apple,inicioApple,medio-altoBadge/2,anchoApple,altoBadge);
+    else x.fillText('App Store',inicioApple,medio,anchoApple);
+    x.restore();
+  }
+
   async function dibujarTarjetaFrase(cv, frase, fondoId){
-    const W = cv.width, H = cv.height, x = cv.getContext('2d');
+    const W = cv.width, H = cv.height - altoFranjaAmable(W), x = cv.getContext('2d');
     const src = FONDOS_FOTOS[fondoId];
     const foto = src ? await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }) : null;
     x.save();
@@ -7300,12 +7333,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(foto){ x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14; } else x.fillStyle = '#101010';
     lineas.forEach((l, i) => x.fillText(l, W/2, y0 + i*tam*1.25));
     x.shadowBlur = 0;
-    // Botón con el enlace a la web
-    const et = 'app.practicaintegral.club'; x.font = '600 ' + Math.round(W/24) + 'px Karla, sans-serif';
-    const ew = x.measureText(et).width + W*0.09, eh = W/12, ex = foto ? (W-ew)/2 : Math.min(W*0.97 - ew, W*0.63 - ew/2), ey = Math.min(H*0.75 - eh, Math.max(H*0.64, y0 + (lineas.length - 1)*tam*1.25 + tam*0.9));
-    x.fillStyle = 'rgba(255,255,255,0.88)'; x.strokeStyle = '#101010'; x.lineWidth = foto ? 0 : Math.max(3, W/220);
-    x.beginPath(); x.roundRect ? x.roundRect(ex, ey, ew, eh, eh/2) : x.rect(ex, ey, ew, eh); x.fill(); if(!foto) x.stroke();
-    x.fillStyle = '#101010'; x.textBaseline = 'middle'; x.fillText(et, ex + ew/2, ey + eh/2); x.textBaseline = 'alphabetic';
+    await dibujarFranjaAmable(x,W,H);
   }
 
   async function cargarFrases(){
@@ -7332,7 +7360,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     caja.innerHTML = '<canvas class="frase-cv" width="900" height="1600"></canvas>'
       + '<p class="frase-elige">Escoge una imagen para compartir la frase motivadora</p>'
       + '<div class="frase-fondos-caja"><button type="button" class="frase-flecha izq" aria-label="Ver las anteriores" hidden>‹</button><button type="button" class="frase-flecha der" aria-label="Ver más imágenes">›</button><div class="frase-fondos">' + FONDOS_FRASE.map(f => '<button type="button" class="frase-fondo' + (f.id === utilEstado.fondo ? ' elegido' : '') + '" data-fondo="' + f.id + '" aria-label="' + f.nombre + '" style="background-image:url(' + miniaturaFondo(f.id) + ')">' + (fondoBloqueado(f.id) ? '<span class="corona">👑</span>' : '') + '</button>').join('') + '</div></div>'
-      + '<div class="frase-botones"><button type="button" class="btn-yes" id="fraseOtra">Otra frase</button><button type="button" class="btn-yes" id="fraseCompartir">Compartir</button></div>';
+      + '<div class="frase-botones"><button type="button" class="btn-yes" id="fraseOtra">Otra frase</button><button type="button" class="btn-yes" id="fraseCompartir">Compartir</button></div><div class="anual-copia" aria-live="polite"></div>';
     app.appendChild(caja);
     const cv = caja.querySelector('canvas');
     // Flechitas de las miniaturas (también se puede deslizar con el dedo)
@@ -7342,23 +7370,29 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     izq.onclick = () => fila.scrollBy({ left: -fila.clientWidth, behavior: 'smooth' });
     fila.addEventListener('scroll', flechas); setTimeout(flechas, 50);
     const lista = await cargarFrases();
-    const pinta = () => dibujarTarjetaFrase(cv, lista[utilEstado.i % lista.length], utilEstado.fondo);
+    let pintada = Promise.resolve();
+    const pinta = () => {
+      const texto = lista[utilEstado.i % lista.length], fondo = utilEstado.fondo;
+      pintada = pintada.catch(() => {}).then(() => dibujarTarjetaFrase(cv,texto,fondo));
+    };
     pinta();
     caja.querySelectorAll('.frase-fondo').forEach(b => b.onclick = () => {
       if(fondoBloqueado(b.getAttribute('data-fondo'))){ avisoCorona('Este fondo es del Plan Guías'); return; }
       utilEstado.fondo = b.getAttribute('data-fondo');
       caja.querySelectorAll('.frase-fondo').forEach(z => z.classList.toggle('elegido', z === b)); pinta(); });
     caja.querySelector('#fraseOtra').onclick = () => { utilEstado.i = (utilEstado.i + 1 + Math.floor(Math.random() * Math.max(1, lista.length - 1))) % lista.length; pinta(); };
-    caja.querySelector('#fraseCompartir').onclick = async () => {
-      const frase = lista[utilEstado.i % lista.length];
-      const texto = WEB_METAS;
+    const compartir = caja.querySelector('#fraseCompartir');
+    const salida = caja.querySelector('.anual-copia');
+    compartir.onclick = async () => {
+      compartir.disabled = true;
+      salida.replaceChildren();
       try {
-        const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-        const archivo = new File([blob], 'frase-amable-meta.png', { type: 'image/png' });
-        if(navigator.canShare && navigator.canShare({ files: [archivo] })){ await navigator.share({ files: [archivo], text: texto }); return; }
-        if(navigator.share){ await navigator.share({ url: WEB_METAS }); return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'frase-amable-meta.png'; a.click();
-      } catch(e){ if(e && e.name === 'AbortError') return; try { await navigator.clipboard.writeText(texto); alert('Enlace copiado. Pégalo donde quieras.'); } catch(_){} }
+        await pintada;
+        const blob = await new Promise(ok => cv.toBlob(ok,'image/png'));
+        await compartirImagenAmable(blob,'frase',salida,IDIOMA === 'en');
+      } catch(e){
+        salida.prepend(IDIOMA === 'en' ? 'The image could not be shared. Try again.' : 'No se pudo compartir la imagen. Inténtalo otra vez.');
+      } finally { compartir.disabled = false; }
     };
   }
 
@@ -12761,7 +12795,7 @@ lo que haces cada día es lo que vas a ser.`;
     const titulo = palabras.slice(0,10).join(' ');
     return titulo.charAt(0).toUpperCase() + titulo.slice(1) + (palabras.length > 10 ? '…' : '');
   }
-  async function imagenResumenAnual(ano, trimestres, periodos, ranking, semanasMostrar, en, nombre, escalaSalida = 1, formato = 'image/png'){
+  async function imagenResumenAnual(ano, trimestres, periodos, ranking, semanasMostrar, en, nombre){
     const plantas = await Promise.all(trimestres.map(t => new Promise((ok, error) => {
       const planta = new Image();
       const svg = plantaSVG(t,18,false,semanasMostrar).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
@@ -12770,9 +12804,8 @@ lo que haces cada día es lo que vas a ser.`;
       planta.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     })));
     const cv = document.createElement('canvas');
-    cv.width = Math.round(1080 * escalaSalida); cv.height = Math.round(1540 * escalaSalida);
+    cv.width = 1080; cv.height = 1540 + altoFranjaAmable(cv.width);
     const x = cv.getContext('2d');
-    x.scale(escalaSalida,escalaSalida);
     const cielo = x.createLinearGradient(0,0,1080,1540);
     cielo.addColorStop(0,'#223b52'); cielo.addColorStop(.36,'#576d85'); cielo.addColorStop(1,'#263f4a');
     x.fillStyle = cielo; x.fillRect(0,0,1080,1540);
@@ -12865,9 +12898,58 @@ lo que haces cada día es lo que vas a ser.`;
         x.fillText(meta.cumplidas + (en ? (meta.cumplidas === 1 ? ' completed week' : ' completed weeks')
           : (meta.cumplidas === 1 ? ' semana cumplida' : ' semanas cumplidas')),centro,cima-25,ancho-32);
     }
-    x.fillStyle = '#fff8e4'; x.font = '25px Karla, Arial, sans-serif';
-    x.fillText('app.practicaintegral.club',540,1226);
-    return new Promise(ok => cv.toBlob(ok,formato,.84));
+    x.setTransform(1,0,0,1,0,0);
+    await dibujarFranjaAmable(x,cv.width,1540);
+    return new Promise(ok => cv.toBlob(ok,'image/png'));
+  }
+  async function compartirImagenAmable(blob, tipo, salida, en){
+    if(!blob) throw new Error('Imagen');
+    const nombreArchivo = (tipo === 'frase' ? 'frase-amable-meta' : 'amable-meta-' + tipo) + '.png';
+    if(navigator.share){
+      const datos = {files:[new File([blob],nombreArchivo,{type:'image/png'})]};
+      if(!navigator.canShare || navigator.canShare(datos)){
+        try { await navigator.share(datos); return; } catch(e){ if(e.name === 'AbortError') return; }
+      }
+    }
+    const enlace = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    setTimeout(() => URL.revokeObjectURL(url),120000);
+    if(APP_ANDROID){
+      // La imagen viaja en el fragmento, que el navegador conserva en el dispositivo.
+      const vista = document.createElement('img');
+      vista.src = url;
+      vista.alt = tipo === 'frase' ? (en ? 'Motivational quote' : 'Frase motivadora') : (en ? 'Your year in review' : 'Tu resumen del año');
+      vista.className = 'anual-vista-previa';
+      salida.append(vista);
+      if(blob.size > 110000){
+        const imagen = await new Promise((ok,error) => {
+          const foto = new Image(); foto.onload = () => ok(foto); foto.onerror = error; foto.src = url;
+        });
+        const compacto = document.createElement('canvas');
+        const escala = Math.min(1,600 / imagen.naturalWidth);
+        compacto.width = Math.round(imagen.naturalWidth*escala);
+        compacto.height = Math.round(imagen.naturalHeight*escala);
+        compacto.getContext('2d').drawImage(imagen,0,0,compacto.width,compacto.height);
+        blob = await new Promise(ok => compacto.toBlob(ok,'image/jpeg',.80));
+        if(blob && blob.size > 110000) blob = await new Promise(ok => compacto.toBlob(ok,'image/jpeg',.59));
+      }
+      if(!blob || blob.size > 110000) throw new Error('Imagen');
+      const datosPng = await new Promise((ok,error) => {
+        const lector = new FileReader();
+        lector.onload = () => ok(String(lector.result).split(',')[1]);
+        lector.onerror = error; lector.readAsDataURL(blob);
+      });
+      const parametro = tipo === 'frase' ? 'frase=1' : 'ano=' + tipo;
+      enlace.href = 'https://app.practicaintegral.club./compartir-resumen.html?' + parametro
+        + '&idioma=' + (en ? 'en' : 'es') + '#' + datosPng;
+      enlace.textContent = en ? 'Open in browser to share' : 'Abrir en el navegador para compartir';
+      salida.prepend(enlace);
+    } else {
+      enlace.href = url; enlace.download = nombreArchivo;
+      enlace.textContent = en ? 'Save image' : 'Guardar imagen';
+      salida.append(enlace,' ',en ? 'Attach the saved image in WhatsApp.' : 'Adjunta la imagen guardada en WhatsApp.');
+    }
+    enlace.click();
   }
   function pantallaResumenAnual(fecha, ano){
     const en = IDIOMA === 'en', anoActual = fecha.getFullYear(), nombre = nombrePila();
@@ -12976,57 +13058,20 @@ lo que haces cada día es lo que vas a ser.`;
     const foto = fotoDePerfil();
     if(foto){ const img = new Image(); img.alt = nombre; img.onload = () => avatar.replaceChildren(img); img.src = foto; }
     const botonesCompartir = Array.from(tarjeta.querySelectorAll('.anual-compartir'));
-    const nombreArchivo = 'amable-meta-' + ano + '.png';
-    let lista, urlVista;
+    let lista;
     let preparando = imagenResumenAnual(ano,trimestres,periodos,ranking,semanasMostrar,en,nombre)
       .then(blob => { lista = blob; return blob; }).catch(() => null);
     const compartirImagen = async ev => {
       const salida = ev.currentTarget.parentElement.querySelector('.anual-copia');
       botonesCompartir.forEach(b => { b.disabled = true; });
       tarjeta.querySelectorAll('.anual-copia').forEach(nodo => nodo.replaceChildren());
-      if(urlVista){ URL.revokeObjectURL(urlVista); urlVista = null; }
       try {
         let blob = lista || await preparando;
         if(!blob){
           preparando = imagenResumenAnual(ano,trimestres,periodos,ranking,semanasMostrar,en,nombre).catch(() => null);
           blob = lista = await preparando;
         }
-        if(!blob) throw new Error('PNG');
-        const datos = { files: [new File([blob],nombreArchivo,{type:'image/png'})] };
-        if(navigator.share && (!navigator.canShare || navigator.canShare(datos))){
-          try { await navigator.share(datos); return; } catch(e){ if(e.name === 'AbortError') return; }
-        }
-        const enlace = document.createElement('a');
-        if(APP_ANDROID){
-          // El host con punto final abre la página directamente en el navegador,
-          // fuera del WebView, sin la redirección del dominio de GitHub Pages.
-          const vista = document.createElement('img');
-          urlVista = URL.createObjectURL(blob);
-          vista.src = urlVista; vista.alt = en ? 'Your year in review' : 'Tu resumen del año';
-          vista.className = 'anual-vista-previa';
-          salida.append(vista);
-          if(blob.size > 110000) blob = await imagenResumenAnual(ano,trimestres,periodos,ranking,semanasMostrar,en,nombre,.60,'image/jpeg');
-          if(blob && blob.size > 110000) blob = await imagenResumenAnual(ano,trimestres,periodos,ranking,semanasMostrar,en,nombre,.45,'image/jpeg');
-          if(!blob || blob.size > 110000) throw new Error('PNG');
-          const datosPng = await new Promise((ok, error) => {
-            const lector = new FileReader();
-            lector.onload = () => ok(String(lector.result).split(',')[1]);
-            lector.onerror = error;
-            lector.readAsDataURL(blob);
-          });
-          enlace.href = 'https://app.practicaintegral.club./compartir-resumen.html?ano=' + ano
-            + '&idioma=' + (en ? 'en' : 'es') + '#' + datosPng;
-          enlace.textContent = en ? 'Open in browser to share' : 'Abrir en el navegador para compartir';
-          salida.prepend(enlace);
-          enlace.click();
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        enlace.href = url; enlace.download = nombreArchivo;
-        enlace.textContent = en ? 'Save image' : 'Guardar imagen';
-        salida.append(enlace, ' ', en ? 'Attach the saved image in WhatsApp.' : 'Adjunta la imagen guardada en WhatsApp.');
-        enlace.click();
-        setTimeout(() => URL.revokeObjectURL(url),120000);
+        await compartirImagenAmable(blob,ano,salida,en);
       } catch(e){
         salida.prepend(en ? 'The image could not be shared. Try again.' : 'No se pudo compartir la imagen. Inténtalo otra vez.');
       } finally { botonesCompartir.forEach(b => { b.disabled = false; }); }
