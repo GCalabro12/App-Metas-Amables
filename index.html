@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.71 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.72 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1784,7 +1784,6 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-fila .mont-ley{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:5}
 .mont-fila .mont-ley span{position:absolute;left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:800 11px/1.1 Karla,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .mont-fila .mont-ley span.on{font-size:12px}
-.mont-fila .mont-ano{position:absolute;right:9px;transform:translateY(19px);font:800 12px/1 Karla,sans-serif;background:#fff;color:#30273d;border-radius:4px;padding:1px 3px}
 .mont-fila .mont-ley .mont-ins{position:absolute;right:8px;transform:translateY(-50%);width:34px;height:34px;font-size:34px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .esc-interr{display:inline-block;width:1.25em;text-align:center;font:900 1em Karla,sans-serif;color:#5B3FA8;vertical-align:middle}
 .mont-ins.oculta{border-radius:50%;background:rgba(255,255,255,.6);border:2px dashed #6B55B8;filter:none !important}.mont-ins.oculta b{font:900 18px Karla,sans-serif;color:#5B3FA8}.mont-fila .mont-ley span.ml-t{position:static;left:auto;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;transform:none;gap:0;text-shadow:inherit}.mont-ley .ml-t b{font-weight:900}.mont-ley .ml-t em{font-style:normal;font-weight:800}
@@ -2908,7 +2907,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.71';
+  const APP_VERSION = 'V16.72';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13190,8 +13189,7 @@ s += '<polyline points="' + Array.from({ length: 20 }, (x, i) => posBancal(i).jo
   }
   function leyendaMontana(d){
   const alto = k => ([0, 1, 2, 3].reduce((t, j) => t + posBancal(k * 4 + j)[1], 0) / 4 / 6 + (k === 4 ? 4.5 : k === 3 ? 2.5 : 0)).toFixed(1);
-  return '<div class="mont-ley">' + BADGE_SCALE.map((b, k) => '<span' + (k === d.nivel ? ' class="on"' : '') + ' style="top:' + alto(k) + '%;color:' + NIVELES_MONTANA[k].f + '"><span class="ml-t"><b>Año ' + (k + 1) + '</b><em>' + b.label + '</em></span>→</span>').join('')
-    + d.anos.map((ano, k) => '<strong class="mont-ano" style="top:' + alto(k) + '%">' + ano + '</strong>').join('')
+  return '<div class="mont-ley">' + BADGE_SCALE.map((b, k) => '<span' + (k === d.nivel ? ' class="on"' : '') + ' style="top:' + alto(k) + '%;color:' + NIVELES_MONTANA[k].f + '"><span class="ml-t"><b>Año ' + (k + 1) + ' &middot; ' + d.anos[k] + '</b><em>' + b.label + '</em></span>→</span>').join('')
     // Insignias a la derecha (28-11-2026, Gustavo): la ya ganada se ve; las que faltan son una sorpresa con «?» que se descubre al llegar
     + BADGE_SCALE.map((b, k) => '<div class="mont-ins ' + (k <= d.nivel ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (k <= d.nivel ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + alto(k) + '%">' + (k <= d.nivel ? escudoInsignia(k) : '<b>?</b>') + '</div>').join('')
     + '</div>';
