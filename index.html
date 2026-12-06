@@ -1786,7 +1786,6 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-fila .mont-ley span.on{font-size:12px}
 .mont-fila .mont-ley .mont-ins{position:absolute;right:8px;transform:translateY(-50%);width:34px;height:34px;font-size:34px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .esc-interr{display:inline-block;width:1.25em;text-align:center;font:900 1em Karla,sans-serif;color:#5B3FA8;vertical-align:middle}
-.mont-fila .mont-ley .mont-ins.oculta{transform:translateY(-68%)}
 .mont-ins.oculta{border-radius:50%;background:rgba(255,255,255,.6);border:2px dashed #6B55B8;filter:none !important}.mont-ins.oculta b{font:900 18px Karla,sans-serif;color:#5B3FA8}.mont-fila .mont-ley span.ml-t{position:static;left:auto;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;transform:none;gap:0;text-shadow:inherit}.mont-ley .ml-t b{font-weight:900}.mont-ley .ml-t em{font-style:normal;font-weight:800}
 .planta-fila{display:flex;gap:14px;align-items:center}
 .planta-fila svg{flex:0 0 auto}
@@ -13192,7 +13191,7 @@ s += '<polyline points="' + Array.from({ length: 20 }, (x, i) => posBancal(i).jo
   const alto = k => ([0, 1, 2, 3].reduce((t, j) => t + posBancal(k * 4 + j)[1], 0) / 4 / 6 + (k === 4 ? 4.5 : k === 3 ? 2.5 : 0)).toFixed(1);
   return '<div class="mont-ley">' + BADGE_SCALE.map((b, k) => '<span' + (k === d.nivel ? ' class="on"' : '') + ' style="top:' + alto(k) + '%;color:' + NIVELES_MONTANA[k].f + '"><span class="ml-t"><b>Año ' + (k + 1) + ' &middot; ' + d.anos[k] + '</b><em>' + b.label + '</em></span>→</span>').join('')
     // Insignias a la derecha (28-11-2026, Gustavo): la ya ganada se ve; las que faltan son una sorpresa con «?» que se descubre al llegar
-    + BADGE_SCALE.map((b, k) => '<div class="mont-ins ' + (k <= d.nivel ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (k <= d.nivel ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + alto(k) + '%">' + (k <= d.nivel ? escudoInsignia(k) : '<b>?</b>') + '</div>').join('')
+    + BADGE_SCALE.map((b, k) => '<div class="mont-ins ' + (k <= d.nivel ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (k <= d.nivel ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + (k <= d.nivel ? alto(k) : (MT.BY - (k + 0.5) * MT.BANDA) / 6) + '%">' + (k <= d.nivel ? escudoInsignia(k) : '<b>?</b>') + '</div>').join('')
     + '</div>';
 }
 // Tarjeta de Inicio: la planta de este trimestre (toca para ver la montaña)
