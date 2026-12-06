@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.76 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.77 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1784,6 +1784,7 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-fila .mont-ley{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:5}
 .mont-fila .mont-ley span{position:absolute;left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:800 11px/1.1 Karla,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .mont-fila .mont-ley span.on{font-size:12px}
+.anual-entrada,.anual-compartir{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:0;border-radius:12px;background:#385d45;color:#fff;font:800 16px Karla,sans-serif;cursor:pointer}.anual-entrada{width:100%;margin:4px 0 12px}.anual-entrada svg{width:23px;height:23px}.anual{max-width:560px;margin:auto;color:#27382d}.anual section,.anual-portada{background:#fffdf6;border:1px solid #d5dacd;border-radius:16px;padding:20px;margin-bottom:12px}.anual-volver{padding:10px 4px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}.anual-portada{text-align:center;position:relative;padding-top:48px;overflow:hidden}.anual-guirnalda{position:absolute;inset:0 0 auto;width:100%;height:44px}.anual-avatar{margin:auto;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;overflow:hidden;background:#e4ebde;font:800 34px Karla,sans-serif}.anual-avatar img{width:100%;height:100%;object-fit:cover}.anual-ano{display:block;color:#56714c;font-size:28px}.anual h1,.anual h2,.anual p{margin:8px 0}.anual h2{font-size:21px}.anual-compartir{margin:14px auto 0}.anual-copia textarea{width:100%}.anual-barras,.anual-plantas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:6px;text-align:center;margin-top:16px}.anual-barras i{display:block;background:#66885f;width:60%;margin:4px auto 0;border-radius:4px 4px 0 0}.anual-barras small,.anual-plantas small{display:block}.anual-plantas{grid-template-columns:repeat(3,minmax(0,1fr))}.anual-plantas figure{margin:0}.anual-plantas svg{max-width:100%;max-height:155px}.anual-plantas figcaption{font-weight:700}.anual-plantas small{font-weight:400}
 .mont-fila .mont-fechas{position:absolute;right:50px;transform:translateY(-50%);text-align:right;font:800 clamp(10px,2.7vw,13px)/1.15 Karla,sans-serif;color:#000}.mont-fechas small{font-size:.85em}
 .mont-fila .mont-ley .mont-ins{position:absolute;right:8px;transform:translateY(-50%);width:34px;height:34px;font-size:34px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .esc-interr{display:inline-block;width:1.25em;text-align:center;font:900 1em Karla,sans-serif;color:#5B3FA8;vertical-align:middle}
@@ -2908,7 +2909,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.76';
+  const APP_VERSION = 'V16.77';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9055,6 +9056,12 @@ lo que haces cada día es lo que vas a ser.`;
       }
     }
     app.appendChild(header);
+    const fechaResumen = new Date();
+    if(state.me && state.view === 'resumenAnual'){
+      if(temporadaResumen(fechaResumen)){ app.appendChild(pantallaResumenAnual(fechaResumen)); return; }
+      irAlPanel(); return;
+    }
+    if(state.me && state.view === 'panel' && !state.panelSub && temporadaResumen(fechaResumen)) app.appendChild(botonResumenAnual());
     // Tocar el logo AMABLE META lleva a Inicio, en cualquier pantalla (10-11-2026, Gustavo)
     const logoCab = header.querySelector('.wordmark-nombre');
     if(logoCab && state.me){ logoCab.style.cursor = 'pointer'; logoCab.setAttribute('role', 'button'); logoCab.setAttribute('aria-label', 'Ir a Inicio'); logoCab.onclick = () => { toqueLogoVersion(); state.menuOpen = false; irAlPanel(); }; }
@@ -12641,6 +12648,57 @@ lo que haces cada día es lo que vas a ser.`;
     return t;
   }
   // ===== Progreso: el calendario y un resumen de cómo vas =====
+  function temporadaResumen(fecha){
+    return fecha.getMonth() === 11 && fecha.getDate() >= 10;
+  }
+  function botonResumenAnual(){
+    const boton = document.createElement('button');
+    boton.type = 'button'; boton.className = 'anual-entrada';
+    boton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 6 9h3l-5 6h3l-4 4h18l-4-4h3l-5-6h3zM12 19v3"/></svg>';
+    boton.append(IDIOMA === 'en' ? 'Year in review' : 'Resumen del año');
+    boton.onclick = () => { state.prevView = 'panel'; state.view = 'resumenAnual'; render(); window.scrollTo(0,0); };
+    return boton;
+  }
+  function pantallaResumenAnual(fecha){
+    const en = IDIOMA === 'en', ano = fecha.getFullYear(), nombre = nombrePila();
+    const titulo = en ? 'Your ' + ano + ' with Amable Meta' : 'Tu ' + ano + ' con Amable Meta';
+    const datos = datosMontana();
+    const trimestres = Array.from({length:4}, (_, i) => datos.bancal(ano * 4 + i - datos.primerQ));
+    const activos = trimestres.filter(t => t.hojas > 0);
+    const total = activos.reduce((suma,t) => suma + t.hojas, 0);
+    const periodos = en ? ['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'] : ['Ene–Mar','Abr–Jun','Jul–Sep','Oct–Dic'];
+    const frase = (en ? 'Quarters with activity: ' : 'Trimestres con actividad: ') + activos.length;
+    const medida = en ? 'Weeks with a record' : 'Semanas con registro';
+    const seleccion = trimestres.slice().sort((a,b) => Number(b.hojas > 0) - Number(a.hojas > 0) || b.qi - a.qi)
+      .slice(0,3).sort((a,b) => a.qi - b.qi);
+    const max = Math.max(1,...trimestres.map(t => t.hojas));
+    const tarjeta = document.createElement('section');
+    tarjeta.className = 'anual';
+    tarjeta.innerHTML = '<button class="anual-volver" type="button">‹ ' + (en ? 'Home' : 'Inicio') + '</button>'
+      + '<div class="anual-portada"><svg class="anual-guirnalda" aria-hidden="true" viewBox="0 0 320 54" preserveAspectRatio="none"><path d="M-5 4Q80 66 160 12Q240 66 325 4" fill="none" stroke="#688567" stroke-width="2"/><g fill="#a83c36"><circle cx="45" cy="31" r="5"/><circle cx="194" cy="29" r="5"/><circle cx="286" cy="28" r="5"/></g><g fill="#bc913d"><circle cx="100" cy="38" r="5"/><circle cx="153" cy="17" r="5"/><circle cx="241" cy="40" r="5"/></g></svg>'
+      + '<div class="anual-avatar"></div><strong class="anual-ano">' + ano + '</strong>'
+      + '<h1>' + escapeAttr(nombre ? (en ? 'Hello, ' : 'Hola, ') + nombre : (en ? 'Hello' : 'Hola')) + '</h1><p>'
+      + (en ? 'This is your personal review of ' + ano + ', with facts and figures about your goals in Amable Meta.' : 'Este es el resumen personal de tu año ' + ano + ', con datos y cifras sobre tus metas en Amable Meta.') + '</p>'
+      + '<button type="button" class="anual-compartir">' + (en ? 'Share my year' : 'Compartir mi resumen') + '</button><div class="anual-copia" aria-live="polite"></div></div>'
+      + '<section><h2>' + frase + '</h2><p>' + medida + ' · ' + total + '</p><div class="anual-barras">'
+      + trimestres.map((t,i) => '<div><b>' + t.hojas + '</b><i style="height:' + Math.round(68*t.hojas/max) + 'px"></i><small>' + periodos[i] + '</small></div>').join('')
+      + '</div></section><section><h2>' + (en ? 'Your three plants' : 'Tus tres plantas') + '</h2><div class="anual-plantas">'
+      + seleccion.map(t => '<figure>' + plantaSVG(t,18,false) + '<figcaption>' + periodos[t.qi % 4] + '<small>' + (t.hojas ? t.hojas + (en ? (t.hojas===1?' leaf':' leaves') : (t.hojas===1?' hoja':' hojas')) : (en?'No records':'Sin registros')) + '</small></figcaption></figure>').join('') + '</div></section>';
+    tarjeta.querySelector('.anual-volver').onclick = irAlPanel;
+    const avatar = tarjeta.querySelector('.anual-avatar');
+    avatar.textContent = (nombre || 'A').slice(0,1);
+    const foto = fotoDePerfil();
+    if(foto){ const img = new Image(); img.alt = nombre; img.onload = () => avatar.replaceChildren(img); img.src = foto; }
+    tarjeta.querySelector('.anual-compartir').onclick = async () => {
+      const texto = [titulo, frase, medida + ': ' + total, ...trimestres.map((t,i) => periodos[i] + ': ' + t.hojas)].join('\n');
+      if(navigator.share){ try { await navigator.share({title:titulo,text:texto}); return; } catch(e){ if(e.name === 'AbortError') return; } }
+      const salida = tarjeta.querySelector('.anual-copia');
+      try { await navigator.clipboard.writeText(texto); salida.textContent = en ? 'Summary copied' : 'Resumen copiado'; }
+      catch(e){ const campo = document.createElement('textarea'); campo.readOnly = true; campo.value = texto; campo.setAttribute('aria-label',en?'Copy your summary':'Copia tu resumen'); salida.replaceChildren(campo); campo.focus(); campo.select(); }
+    };
+    return tarjeta;
+  }
+
   // ===== Mi montaña y la planta del trimestre (idea de Gustavo, 12-10-2026) =====
   // Cada semana con algún registro es una hoja de la planta trepadora del trimestre (tamaño según los días: 1-2, 3-5, 6-7)
   // y una flor si cumple su compromiso. Cada trimestre es un bancal de la montaña; la planta no se cosecha: se queda.
