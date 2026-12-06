@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.75 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.76 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1784,7 +1784,7 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-fila .mont-ley{position:absolute;inset:0;margin:0;display:block;pointer-events:none;z-index:5}
 .mont-fila .mont-ley span{position:absolute;left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:800 11px/1.1 Karla,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .mont-fila .mont-ley span.on{font-size:12px}
-.mont-fila .mont-fechas{position:absolute;right:50px;transform:translateY(-50%);text-align:right;font:800 clamp(10px,2.7vw,13px)/1.15 Karla,sans-serif;color:#30273d;background:#fff;border-radius:4px;padding:2px 3px}.mont-fechas small{font-size:.85em}
+.mont-fila .mont-fechas{position:absolute;right:50px;transform:translateY(-50%);text-align:right;font:800 clamp(10px,2.7vw,13px)/1.15 Karla,sans-serif;color:#000}.mont-fechas small{font-size:.85em}
 .mont-fila .mont-ley .mont-ins{position:absolute;right:8px;transform:translateY(-50%);width:34px;height:34px;font-size:34px;line-height:1;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 .esc-interr{display:inline-block;width:1.25em;text-align:center;font:900 1em Karla,sans-serif;color:#5B3FA8;vertical-align:middle}
 .mont-ins.oculta{border-radius:50%;background:rgba(255,255,255,.6);border:2px dashed #6B55B8;filter:none !important}.mont-ins.oculta b{font:900 18px Karla,sans-serif;color:#5B3FA8}.mont-fila .mont-ley span.ml-t{position:static;left:auto;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;transform:none;gap:0;text-shadow:inherit}.mont-ley .ml-t b{font-weight:900}.mont-ley .ml-t em{font-style:normal;font-weight:800}
@@ -2908,7 +2908,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.75';
+  const APP_VERSION = 'V16.76';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13205,8 +13205,8 @@ s += '<polyline points="' + Array.from({ length: 20 }, (x, i) => posBancal(i).jo
         let fechas = String(d.anos[k]);
         if(k === 0 && d.anos[1] > d.anos[0] + 1){
           const n = d.trimestresIniciales;
-          const unidad = IDIOMA === 'en' ? (n === 1 ? 'quarter' : 'quarters') : (n === 1 ? 'trimestre' : 'trimestres');
-          fechas += ' <small>(' + n + ' ' + unidad + ')</small><br>' + (d.anos[0] + 1);
+          const unidad = IDIOMA === 'en' ? 'Q' : 'T';
+          fechas = (d.anos[0] + 1) + '<br>' + d.anos[0] + ' <small>(' + n + unidad + ')</small>';
         }
         return '<strong class="mont-fechas" style="top:' + top + '%">' + fechas + '</strong>'
           + '<div class="mont-ins ' + (ganada ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (ganada ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + top + '%">' + (ganada ? escudoInsignia(k) : '<b>?</b>') + '</div>';
