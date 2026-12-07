@@ -75,7 +75,13 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ventanas => {
     // Con la app abierta: se le pide que abra el momento de regar; si no, se abre con ?regar=1
-    for(const v of ventanas){ if('focus' in v){ v.postMessage({ abrir: 'regar' }); return v.focus(); } }
-    return self.clients.openWindow((e.notification.data && e.notification.data.url) || './');
+    const inicio = new URL('./', self.registration.scope);
+    const indice = new URL('index.html', inicio);
+    const app = ventanas.find(v => {
+      const url = new URL(v.url);
+      return v.frameType !== 'nested' && url.origin === inicio.origin && (url.pathname === inicio.pathname || url.pathname === indice.pathname);
+    });
+    if(app){ app.postMessage({ abrir: 'regar' }); return app.focus(); }
+    return self.clients.openWindow(new URL('?regar=1', inicio).href);
   }));
 });

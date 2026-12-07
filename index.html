@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.95 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.96 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.95';
+  const APP_VERSION = 'V16.96';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12779,10 +12779,13 @@ lo que haces cada día es lo que vas a ser.`;
     const cumplidas = semanas.filter(s => s.cumple).sort((a,b) => a.lunes - b.lunes);
     let i = 0, meta;
     for(const semana of cumplidas){
-      while(i < registros.length && isoLocal(registros[i].fecha) <= isoLocal(semana.lunes)) meta = registros[i++];
-      if(!meta || trimDe(meta.fecha) !== trimDe(semana.lunes)) continue;
-      const clave = meta.texto.replace(/\s+/g,' ').toLowerCase();
-      if(!conteo.has(clave)) conteo.set(clave, {texto: meta.texto, cumplidas: 0});
+      const domingo = new Date(semana.lunes);
+      domingo.setDate(domingo.getDate() + 6);
+      while(i < registros.length && isoLocal(registros[i].fecha) <= isoLocal(domingo)) meta = registros[i++];
+      const texto = semana.metaCumplida || (meta && trimDe(meta.fecha) === trimDe(semana.lunes) && meta.texto);
+      if(!texto) continue;
+      const clave = texto.replace(/\s+/g,' ').toLowerCase();
+      if(!conteo.has(clave)) conteo.set(clave, {texto, cumplidas: 0});
       conteo.get(clave).cumplidas++;
     }
     return [...conteo.values()].sort((a,b) => b.cumplidas - a.cumplidas).slice(0,3);
@@ -13105,7 +13108,8 @@ lo que haces cada día es lo que vas a ser.`;
       const cumple = c.estadoSemana === ESTADO_CUMPLIDO || (comp > 0 && veces >= comp);
       if(!letras.size && !cumple) return;
       const k = isoLocal(l), prev = o[k];
-      o[k] = { lunes: l, dias: Math.max(letras.size, cumple ? 1 : 0, prev ? prev.dias : 0), cumple: cumple || !!(prev && prev.cumple) };
+      const metaCumplida = (cumple && String(c.metaTrim || '').trim()) || (prev && prev.metaCumplida);
+      o[k] = { lunes: l, metaCumplida, dias: Math.max(letras.size, cumple ? 1 : 0, prev ? prev.dias : 0), cumple: cumple || !!(prev && prev.cumple) };
     });
     return o;
   }
