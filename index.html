@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.96 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.97 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.96';
+  const APP_VERSION = 'V16.97';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13769,8 +13769,8 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + (dm ? BOTON_CUENTO : '')   // el cuento, arriba del todo (6-12-2026, Gustavo)
       + (dm ? ''
         + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p><div style="position:relative;display:flex;justify-content:center;padding-bottom:10px"><span class="planta-ley"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg><span style="display:block;width:52px;line-height:1.1">= una semana</span></span>' + plantaSVG(dm.bancal(dm.actual), 30, true) + '<span style="position:absolute;left:calc(50% - 64px);top:16px">' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>') + '</span></div></div>'
-        + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el año ' + dm.anio + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
-        + montanaConHistoria(dm, true, true) + '</div>' : '')
+        + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el nivel ' + (dm.nivel + 1) + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
+        + (dm.nivel < 4 ? '<p class="mont-sub" style="font-size:13px">' + (IDIOMA === 'en' ? 'Badges change on January 1. Your first change requires two full quarters of app use.' : 'Las insignias cambian el 1 de enero. Para el primer cambio necesitas dos trimestres completos de uso.') + '</p>' : '') + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
       + '<div class="progreso-dato"><b>' + racha + '</b><span>' + (racha === 1 ? 'día seguido' : 'días seguidos') + ' practicando</span></div>'
       + '<div class="progreso-dato"><b>' + semana + '/7</b><span>días esta semana</span></div>'
@@ -13779,7 +13779,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + '</div>'
       + '<button type="button" class="card progreso-fila" id="progViaje"><span><i data-ico=brujula></i><b>Tu viaje</b>: ' + rv.hechos + ' de ' + rv.total + ' pasos (' + rv.pct + ' %)</span><span>›</span></button>'
       + (insigniasBloqueadas() ? '<button type="button" class="card progreso-fila" id="progNivel"><span>👑👑 <b>Insignias y niveles</b>: Plan Guías + Grupo</span><span>›</span></button>'
-        : nv ? '<button type="button" class="card progreso-fila" id="progNivel"><span>' + (nv.icon || '🏅') + ' <b>Tu nivel</b>: ' + escapeAttr(nv.label || '') + (dm ? ' · año ' + dm.anio + ' de 5 en tu montaña' : '') + '</span><span>›</span></button>' : '')
+        : nv ? '<button type="button" class="card progreso-fila" id="progNivel"><span>' + (nv.icon || '🏅') + ' <b>Tu nivel</b>: ' + escapeAttr(nv.label || '') + (dm ? ' · nivel ' + (dm.nivel + 1) + ' de 5 en tu montaña' : '') + '</span><span>›</span></button>' : '')
       + '<div id="progCal"></div>'
       + '<button type="button" class="panel-link-btn" id="progHist" style="width:100%;border:2px solid #C0392B;background:#fff;color:#A93226;cursor:pointer;margin:12px 0 0">Mi historial de prácticas</button>'
       + '</div>').firstElementChild;
