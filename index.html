@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.99 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.00 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1527,7 +1527,7 @@ body:has(#app[data-vista="perfil"])::before{opacity:.22}
 .registro-cab .panel-badge{color:#B0201A}
 .titulo-pantalla.titulo-grande{text-transform:uppercase;font-weight:900 !important;font-size:clamp(30px,9.5vw,44px) !important;letter-spacing:.02em;line-height:1.05}
 .viaje-paso .viaje-tx b{text-transform:uppercase;letter-spacing:.03em;font-size:15px}
-.av-card{padding:12px 16px}.av-cab{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.av-cab .av-tit{white-space:nowrap}
+.av-card{padding:12px 16px}.av-cab{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.av-cab .av-tit{white-space:normal}
 .ps-en-dias{margin:4px 0 10px;padding:0 0 10px;border-bottom:1px solid #EFE6E2}
 .ps-registra .ps-en-dias{border-bottom:0;padding-bottom:0}
 .ms-rec{margin:8px 0 0}
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.99';
+  const APP_VERSION = 'V17.00';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -3606,7 +3606,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         if(Notification.permission === 'granted') activarAvisosPlanta(true);
         // En la app de Google Play el permiso es el del móvil: si ya está dado, pedirlo no muestra nada y el aviso se activa solo.
         // Si no está dado, el móvil pregunta una sola vez (24-10-2026, Gustavo: que no haya que pulsar nada si ya lo permitió)
-        else if(MODO_PLAY && Notification.permission === 'default' && !sessionStorage.getItem('push_pedido')){ sessionStorage.setItem('push_pedido', '1'); activarAvisosPlanta(true); }
+        else if(Notification.permission === 'default' && !sessionStorage.getItem('push_pedido_' + state.me)){ sessionStorage.setItem('push_pedido_' + state.me, '1'); activarAvisosPlanta(true); }
       }
     } catch(e){}
     try { if(new URLSearchParams(location.search).get('regar') === '1'){ history.replaceState(null, '', location.pathname); if(diaHechoFecha(ahoraRegistro()) === 0) setTimeout(abrirMomentoRiego, 700); else setTimeout(() => avisoBreve('Hoy ya has regado tu meta'), 700); } } catch(e){}
@@ -10271,7 +10271,7 @@ lo que haces cada día es lo que vas a ser.`;
         reto.onclick = () => abrirRetoDia(Math.max(1, Math.min(nReto, RETO_DIAS)), true, soyModerador());
         app.appendChild(reto);
       } catch(e){ console.error('Reto:', e); }
-      try { app.appendChild(tarjetaAvisosMovil()); } catch(e){ console.error('Avisos:', e); }
+
       // El calendario y el historial, en un recuadro aparte (debajo del recordatorio); cada uno abre su pantalla
       const calHist = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 8px"><i data-ico=calendario></i>Mi calendario y mi historial</p>'
         + '<button type="button" class="panel-link-btn ps-vercal" style="width:100%;border:2px solid #C0392B;background:#fff;color:#A93226;cursor:pointer;margin:0">Ver mi calendario</button>'
@@ -10300,7 +10300,7 @@ lo que haces cada día es lo que vas a ser.`;
         lunes.querySelector('button').onclick = () => { state.view = 'checkin'; state.regPaso = null; window.scrollTo(0,0); render(); };
         app.appendChild(lunes);
       }
-      if(oculto('futuro')){ app.appendChild(cajaMostrar('registro')); return; }   // «Mostrar» sin las notas a tu yo del futuro
+      if(oculto('futuro')){ app.appendChild(cajaMostrar('registro')); app.appendChild(tarjetaAvisosMovil()); return; }   // «Mostrar» sin las notas a tu yo del futuro
       // «Habla con tu yo del futuro»: título común para las tres notas
       app.appendChild(el('<div class="futuro-cab"><h3><i data-ico=reloj></i>Habla con tu yo del futuro</h3><p>Cuando le hablas a tu yo de dentro de unos días o unos meses, lo sientes más cercano y cuidas mejor lo que haces hoy por él. Cuéntale cómo te sientes y qué esperas.</p></div>'));
       // Las tres notas a tu yo, seguidas: la de voz (semana), la del mes y la del trimestre
@@ -10323,6 +10323,7 @@ lo que haces cada día es lo que vas a ser.`;
       if(!cartaGuardada() || cartaVigente() === false && localStorage.getItem('carta_archivada_' + state.me + '_' + cartaGuardada().fecha)) comprobarBotonNota(carta.querySelector('button'), 'trimestre', lunesProximoTrimestre());
       app.appendChild(carta);
       app.appendChild(cajaMostrar('registro'));
+      try { app.appendChild(tarjetaAvisosMovil()); } catch(e){ console.error('Avisos:', e); }
       return;
     }
 
@@ -11899,7 +11900,7 @@ lo que haces cada día es lo que vas a ser.`;
     try {
       if(!pushPosible()){ alert('Este móvil o navegador no permite avisos.' + (esIOS() ? ' En iPhone, primero añade la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.' : '')); return false; }
       const permiso = await Notification.requestPermission();
-      if(permiso !== 'granted'){ avisoBreve('Sin tu permiso no te puedo avisar. Puedes darlo en los ajustes del móvil.'); return false; }
+      if(permiso !== 'granted'){ if(!silencio) avisoBreve('Sin tu permiso no te puedo avisar. Puedes darlo en los ajustes del móvil.'); return false; }
       if(APP_ANDROID){
         const tk = await tokenAvisosApp();
         if(!tk) throw new Error('Sin token de Firebase');
@@ -11968,25 +11969,26 @@ lo que haces cada día es lo que vas a ser.`;
   function tarjetaAvisosMovil(){
     // Un interruptor que activa dos cosas: el aviso de las 8 de la tarde (en el móvil) y los mensajes de ánimo por WhatsApp
     const g = state.gamifica || (state.gamifica = {});
-    const c = el('<div class="card ps-recuadro av-card"><div class="av-fila"><div class="av-cab"><span class="av-tit"><i data-ico=campana></i>Avisos en el móvil <span class="av-flecha">▾</span></span><span class="av-estado"></span></div><button type="button" class="av-switch" role="switch" aria-label="Avisos en el móvil"><span></span></button></div>'
-      + '<div class="av-detalle" hidden><p>Al activarlos recibirás:</p><ol class="av-lista">'
+    const c = el('<div class="card ps-recuadro av-card"><div class="av-fila"><div class="av-cab"><span class="av-tit"><i data-ico=campana></i>Recordatorio para registrar tu práctica</span><span class="av-estado"></span><button type="button" class="link-quiet av-info" style="align-self:flex-start" aria-expanded="false">Más info</button></div><button type="button" class="av-switch" role="switch" aria-label="Recordatorio para registrar tu práctica"><span></span></button></div>'
+      + '<div class="av-detalle" hidden><p>Aviso diario y otras comunicaciones</p><ol class="av-lista">'
       + '<li><span class="av-ok av-ok-push"></span><i data-ico=campana></i>Una <b>notificación a las ' + horaAviso() + ':00</b> para recordarte registrar, solo si aún no lo has hecho. Llega aunque la app esté cerrada. La hora se cambia al registrar.</li>'
-      + '<li><span class="av-ok av-ok-wa"></span><i data-ico=comentario></i><b>Mensajes de ánimo por WhatsApp</b> cada 4 días.</li>'
-      + '<li><span class="av-ok av-ok-em"></span><i data-ico=correo></i><b>Emails que te acompañen</b> con tu meta (pocos, y te puedes dar de baja cuando quieras).</li></ol>'
+      + '<li><input type="checkbox" class="av-ok-wa" aria-label="Mensajes de ánimo por WhatsApp"><i data-ico=comentario></i><b>Mensajes de ánimo por WhatsApp</b> cada 4 días.</li>'
+      + '<li><input type="checkbox" class="av-ok-em" aria-label="Emails que te acompañen"><i data-ico=correo></i><b>Emails que te acompañen</b> con tu meta (pocos, y te puedes dar de baja cuando quieras).</li></ol>'
       + '<button type="button" class="av-prueba">Enviarme un aviso de prueba</button><div class="saved-msg av-msg"></div></div></div>').firstElementChild;
     c.querySelector('.av-cab').insertAdjacentHTML('beforeend', '<p class="av-anima" hidden>Te ayudan a no abandonar tu meta. Puedes quitarlos cuando quieras.</p>');
     const sw = c.querySelector('.av-switch'), est = c.querySelector('.av-estado'), bPr = c.querySelector('.av-prueba'), msg = c.querySelector('.av-msg');
     const pintar = () => {
-      const push = pushActivo(), wa = !!g.aceptaWhatsApp, em = !!g.aceptaEmails, on = push || wa || em;
+      const push = pushActivo(), wa = !!g.aceptaWhatsApp, em = !!g.aceptaEmails, on = push;
       sw.classList.toggle('on', on); sw.setAttribute('aria-checked', on);
-      est.textContent = on ? 'Activados' : 'Desactivados';
+      est.textContent = on ? 'Activado' : !pushPosible() ? 'No disponible en este dispositivo' : Notification.permission === 'default' && localStorage.getItem('push_off_' + state.me) !== '1' ? 'Pendiente de permiso' : 'Desactivado';
       c.querySelector('.av-anima').hidden = on;
       c.querySelector('.av-ok-push').textContent = push ? '✓' : '';
-      c.querySelector('.av-ok-wa').textContent = wa ? '✓' : '';
-      c.querySelector('.av-ok-em').textContent = em ? '✓' : '';
+      c.querySelector('.av-ok-wa').checked = wa;
+      c.querySelector('.av-ok-em').checked = em;
       bPr.hidden = !push;
     };
-    c.querySelector('.av-tit').onclick = () => { const det = c.querySelector('.av-detalle'); det.hidden = !det.hidden; c.querySelector('.av-flecha').textContent = det.hidden ? '▾' : '▴'; };
+    const info = c.querySelector('.av-info');
+    info.onclick = () => { const detalle = c.querySelector('.av-detalle'); detalle.hidden = !detalle.hidden; info.setAttribute('aria-expanded', String(!detalle.hidden)); };
     const whatsapp = async valor => {
       try { await api('/avisos', { whatsapp: valor }); g.aceptaWhatsApp = valor; }
       catch(e){ msg.textContent = 'No se pudieron guardar los mensajes de WhatsApp. Revisa tu conexión.'; }
@@ -12001,20 +12003,16 @@ lo que haces cada día es lo que vas a ser.`;
     // Al activar los emails sin haberlo confirmado, se pide el código (después de la guía de avisos, si sale)
     const confirmar = () => { pintar(); if(g.aceptaEmails && g.email && !emailConfirmado()) abrirConfirmarEmail(g.email, false); };
     pintar();
-    sw.onclick = async ev => {
-      ev.stopPropagation();
-      if(pushActivo() || g.aceptaWhatsApp || g.aceptaEmails){
-        msg.textContent = '';
+    sw.disabled = !pushPosible();
+    sw.onclick = async () => {
+      sw.disabled = true;
+      try {
         if(pushActivo()) await desactivarAvisosPlanta();
-        if(g.aceptaWhatsApp) await whatsapp(false);
-        if(g.aceptaEmails) await emails(false);
-        pintar();
-      } else {
-        await whatsapp(true);
-        await emails(true);
-        if(pushPosible()) abrirGuiaAvisos(confirmar); else confirmar();
-      }
+        else if(!await activarAvisosPlanta(true)) abrirGuiaAvisos(pintar);
+      } finally { sw.disabled = false; pintar(); }
     };
+    c.querySelector('.av-ok-wa').onchange = ev => whatsapp(ev.target.checked);
+    c.querySelector('.av-ok-em').onchange = async ev => { await emails(ev.target.checked); confirmar(); };
     bPr.onclick = async () => { msg.textContent = 'Enviando…'; try { const r = await api('/push-prueba', {}); const st = (r && r.estados) || []; msg.textContent = st.some(s => s >= 200 && s < 300) ? '✓ Enviado: debería llegarte en unos segundos.' : 'No se pudo entregar (' + (st.join(', ') || 'sin datos') + '). Desactiva y vuelve a activar los avisos.'; } catch(e){ msg.textContent = mensajeError(e, 'No se pudo enviar el aviso de prueba.'); } };
     return c;
   }
