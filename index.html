@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.05 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.06 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2975,7 +2975,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.05';
+  const APP_VERSION = 'V17.06';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5141,6 +5141,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
 
   // La guía se da por «abierta» esta semana cuando entra en sus prácticas
   function claveGuiaVista(){ return 'guia_vista_' + (state.me || ''); }
+  function etiquetaLecturaGuia(){
+    let leida = false;
+    try { leida = localStorage.getItem(claveGuiaVista()) === currentWeekShort; } catch(e){}
+    const texto = IDIOMA === 'en' ? (leida ? 'Received and read once' : 'Received') : (leida ? 'Recibida y leída una vez' : 'Recibida');
+    return '<span class="etiqueta-recibida">' + texto + '</span>';
+  }
   function marcarGuiaVista(){ try { localStorage.setItem(claveGuiaVista(), currentWeekShort); } catch(e){} }
   // Solo cuenta como leída si se queda un rato en sus prácticas (1 minuto); si sale antes,
   // el aviso «Ya tienes tu nueva guía» sigue en el ciclo
@@ -9572,7 +9578,7 @@ lo que haces cada día es lo que vas a ser.`;
           + flechaAbajo
           + (guiaEnTarjeta ? '<div class="hueco-guia-semana"></div>'
              : boton('s3', 'ciclo-a' + (practicaBloqueada ? ' bloqueada' : '') + act('a'), 'a', 'Guía semanal', subGuia,
-                state.guiaTexto ? '<span class="etiqueta-recibida">Recibida</span>' : '', practicaBloqueada && '👑'))
+                state.guiaTexto ? etiquetaLecturaGuia() : '', practicaBloqueada && '👑'))
           + (verC ? flechaAbajo + '<div class="hueco-planta"></div><div class="hueco-progreso" style="margin-top:12px"></div>' : '')
           + (!verD ? '' : flechaAbajo
           // c y d juntos: el registro del lunes y, con el plan de sesiones, la próxima sesión
@@ -12319,7 +12325,7 @@ lo que haces cada día es lo que vas a ser.`;
     // La guía es el tutor (el palo) de la planta: la sostiene para que crezca recta y no se tuerza. Va en el azul de la guía
     const icono = '<span class="guia-semana-ico">' + iconoCiclo('a') + '</span>';   // b · Tu guía de esta semana
     c.innerHTML = '<p class="ritual-tit">' + letraPaso('b') + 'Tu guía de esta semana' + infoBoton('Aquí tienes la guía de esta semana: lo que vas a trabajar y <b>tu práctica</b>. Toca «Guía resumida» para verla aquí mismo, o «Ir a tu guía semanal completa» para leerla entera.') + '</p>'
-      + '<div class="guia-sub"><span class="etiqueta-recibida">Recibida</span></div>' + (extraHTML || '')
+      + '<div class="guia-sub">' + etiquetaLecturaGuia() + '</div>' + (extraHTML || '')
       + '<div class="guia-fila"><span class="guia-plegar"><span class="guia-plegar-tx">Guía resumida</span><span class="guia-plegar-tri" aria-hidden="true">' + (guiaSemanaAbierta ? '▲' : '▼') + '</span></span></div>'
       + '<div class="guia-cuerpo"' + (guiaSemanaAbierta ? '' : ' hidden') + '><p class="ritual-sub">Tu guía es el <b>tutor</b> de tu planta: la sostiene para que crezca recta y no se tuerza.</p>'
       + (pg ? (pg.ejercicio ? '<p class="ritual-practica">' + escapeAttr(pg.ejercicio) + '</p>' : '')
