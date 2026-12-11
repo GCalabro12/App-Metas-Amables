@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V16.98 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V16.99 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V16.98';
+  const APP_VERSION = 'V16.99';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -3876,6 +3876,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       state.compromisoMsg = '⚠️ ' + (e && e.message ? e.message : 'Error desconocido al guardar');
     }
     render();
+    return state.compromisoMsg === 'Compromiso guardado ✓';
   }
 
   // Tarjeta con el mensaje del lunes, para copiarlo o reabrir WhatsApp.
@@ -4362,9 +4363,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   // "el lunes 29 de septiembre" (o "hoy, lunes 29 de septiembre")
   // Si aún no ha registrado el compromiso de esta semana, el ciclo dice «Registra ahora»
   // (antes decía «el lunes 5 de octubre» y parecía que no se podía hasta el lunes siguiente)
-  function registroPendienteEstaSemana(){
+  function compromisoDeEstaSemana(){
     const lista = (state.checkins && state.checkins[state.me]) || [];
-    return !lista.some(c => c.week === currentWeekShort && c.compromisoVeces);
+    const semana = weekShort(new Date());
+    return lista.find(c => Number(c.compromisoVeces) > 0 && (c.week === semana || (lunesDeSemanaTexto(c.week) && weekShort(lunesDeSemanaTexto(c.week)) === semana)));
+  }
+  function registroPendienteEstaSemana(){
+    return !compromisoDeEstaSemana();
   }
   function textoProximoLunes(){
     const d = new Date(); d.setHours(0, 0, 0, 0);
@@ -10208,7 +10213,8 @@ lo que haces cada día es lo que vas a ser.`;
 
         // Guardar el compromiso y compartir
         saveCompromisoSemana(null, compEl.value, identidadEl.value, metaTrimEl.value, metaSemEl.value)
-          .then(() => {
+          .then(guardado => {
+            if(!guardado) return;
             if(tienePlan('guias')){
               state.mensajeWhatsApp = msg;
               window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
@@ -10231,24 +10237,17 @@ lo que haces cada día es lo que vas a ser.`;
 
     if(state.view === 'practicaSemanal'){
       app.querySelectorAll('.volver-arriba').forEach(b => b.remove());   // aquí el «Volver» va debajo del muñeco
-      const lista = state.checkins[state.me] || [];
-      const estaSemana = lista.find(c => c.week === currentWeekShort);
-      const practica = (estaSemana && estaSemana.metaSem) ? estaSemana.metaSem : textosCiclo().practica;   // solo de la meta actual
-      const ref = (estaSemana && estaSemana.compromisoVeces) ? estaSemana : lista.slice().reverse().find(c => c.compromisoVeces);
-      const veces = ref ? Number(ref.compromisoVeces) : null;
-      const deEstaSemana = !!(ref && estaSemana && ref === estaSemana);
+      const compromiso = compromisoDeEstaSemana();
+      const veces = compromiso && Number(compromiso.compromisoVeces);
       let cuerpo;
       if(!registraLunes()){
         // Sin registro del lunes: solo la meta y marcar cada día «hecho»
         cuerpo = '<p class="ps-nota" style="margin:0">Tu práctica de esta semana está en tu guía. Cuando la hagas, márcala en el calendario.</p>';
-      } else if(practica){
-        // Una sola línea: cuántas veces se ha comprometido esta semana
-        cuerpo = '<p class="ps-label" style="margin:0 0 4px">Recuerda tu compromiso semanal</p>'
-          + ((deEstaSemana && veces)
-            ? '<p class="ps-veces" style="margin:0"><i data-ico=diana></i>Esta semana lo haré <b>' + veces + (veces === 1 ? ' vez' : ' veces') + '</b>.</p>'
-            : '<p class="ps-nota" style="margin:0">Aún no has hecho tu compromiso del lunes de esta semana.</p>');
       } else {
-        cuerpo = '<p class="ps-practica" style="font-style:normal">Aún no has definido tu práctica.</p><p class="ps-nota">La defines en tu compromiso del lunes, con la frase «Cuando…, haré…».</p>';
+        cuerpo = '<p class="ps-label" style="margin:0 0 4px">Recuerda tu compromiso semanal</p>'
+          + (compromiso
+            ? '<p class="ps-veces" style="margin:0"><i data-ico=diana></i>Esta semana lo haré <b>' + veces + (veces === 1 ? ' vez' : ' veces') + '</b>.</p>'
+            : '<p class="ps-nota" style="margin:0">Pendiente para la semana ' + rangoSemanaTexto(new Date()) + '.</p>');
       }
       { const va = botonVolver(); va.classList.add('volver-alto'); app.appendChild(va); }   // «Volver» arriba, encima del muñeco (12-11-2026)
       app.appendChild(el('<div style="text-align:center;margin:0 0 4px">' + practiReaccionHTML('correr', 'valla', 170) + '</div>'));
@@ -10256,7 +10255,7 @@ lo que haces cada día es lo que vas a ser.`;
         ));
       // Se pueden marcar los días desde el primer momento, aunque aún no haya registro.
       // La meta del trimestre (y el compromiso semanal) van dentro de «Registra tu práctica»
-      const tDias = el('<div class="card dias-card ps-registra"><p class="ps-reg-tit">Registra tu clima, entorno y práctica</p><div class="ps-en-dias">' + cuerpo + '</div>'
+      const tDias = el('<div class="card dias-card ps-registra"><p class="ps-reg-tit">Registra tu práctica</p><div class="ps-en-dias">' + cuerpo + '</div>'
         + '<button type="button" class="ps-reg-btn"><span>Registra</span><span class="ps-reg-icos"><i data-ico=sol></i><svg class="entorno-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="#FFFFFF"/><rect x="10" y="2" width="8" height="8" fill="#D4D4D4"/><rect x="2" y="10" width="8" height="8" fill="#9C9C9C"/><rect x="10" y="10" width="8" height="8" fill="#565656"/><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/></svg><i data-ico=gota></i></span></button></div>').firstElementChild;
       tDias.querySelector('.ps-reg-btn').onclick = () => abrirMomentoRiego();   // clima, entorno, práctica y cómo vas esta semana
       app.appendChild(tDias);
@@ -10266,8 +10265,8 @@ lo que haces cada día es lo que vas a ser.`;
         // El dibujito: el mismo camino en S (5 · curva · 5 · curva · 5) que sale con el cartel, en pequeño, con lo recorrido en verde
         const caminoMini = '<svg class="ps-reto-ico" viewBox="0 0 40 44" width="40" height="44" aria-hidden="true"><path d="M7 7 H33 A7.5 7.5 0 0 1 33 22 H7 A7.5 7.5 0 0 0 7 37 H33" fill="none" stroke="#D9C49A" stroke-width="4" stroke-linecap="round"/>'
           + Array.from({ length: 15 }, (z, i) => { const f = i % 5, fila = Math.floor(i / 5), x = fila === 1 ? 33 - f * 6.5 : 7 + f * 6.5, y = 7 + fila * 15; return '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="' + (i < nReto ? '#6FAE4A' : '#FFFFFF') + '" stroke="' + (i < nReto ? '#4E8A32' : '#A8905F') + '" stroke-width="1.2"/>'; }).join('') + '</svg>';
-        const reto = el('<button type="button" class="card ps-reto">' + caminoMini + '<span><b>Tus primeros 15 registros</b><small>'
-          + (nReto >= RETO_DIAS ? '¡Completados! Con tu meta actual llevas ' + diasRegistradosMeta() + ' días registrados.' : nReto ? 'Llevas ' + nReto + ' de 15. Mira tu camino y tus regalos.' : 'Registra tu primer día para empezar el camino.') + '</small></span><span class="opcion-flecha">›</span></button>').firstElementChild;
+        const reto = el('<button type="button" class="card ps-reto">' + caminoMini + '<span><b>Registro</b><small>'
+          + (nReto >= RETO_DIAS ? 'Reto de 15 registros completado. Con tu meta actual llevas ' + diasRegistradosMeta() + ' días registrados.' : nReto ? 'Llevas ' + nReto + ' de 15. Mira tu camino y tus regalos.' : 'Registra tu primer día para empezar el camino.') + '</small></span><span class="opcion-flecha">›</span></button>').firstElementChild;
         // Los moderadores ven también aquí las flechas para pasar los días (como en la vista previa del panel)
         reto.onclick = () => abrirRetoDia(Math.max(1, Math.min(nReto, RETO_DIAS)), true, soyModerador());
         app.appendChild(reto);
