@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.10 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.11 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2981,7 +2981,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.10';
+  const APP_VERSION = 'V17.11';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8977,7 +8977,7 @@ lo que haces cada día es lo que vas a ser.`;
     const hechasHoy = tocanHoy.filter(m => (m.dias || []).includes(hoyIso)).length;
     const pendSencillas = tocanHoy.length - hechasHoy;
     const mensaje = !metaHechaYa() ? 'Define tu meta del trimestre'
-      : !hoyReg ? 'Hoy te falta registrar tu emoción, tu entorno o tu práctica'
+      : tocaRecordarRegistro() ? 'Hoy te falta registrar tu emoción, tu entorno o tu práctica'
       : pendSencillas > 0 ? 'Hoy ya has registrado ✓ · ' + (pendSencillas === 1 ? 'te queda 1 meta sencilla' : 'te quedan ' + pendSencillas + ' metas sencillas')
       : 'Hoy ya has registrado ✓';
     const fila = filaSemanaActual(), dias = Object.keys(leerDias(fila && fila.diasHechos)).length;
@@ -9632,7 +9632,7 @@ lo que haces cada día es lo que vas a ser.`;
         const huecoB = opciones.querySelector('.hueco-planta');
         if(huecoB){
           let tp = null; try { tp = tarjetaPlanta(() => irDestino('sB'), true); } catch(e){}
-          if(tp){ if(act('b') && !registradoHoy()) tp.classList.add('actual'); huecoB.replaceWith(tp); }
+          if(tp){ if(act('b') && tocaRecordarRegistro()) tp.classList.add('actual'); huecoB.replaceWith(tp); }
           else huecoB.outerHTML = botonB;
         }
         opciones.querySelectorAll('.opcion-inicio').forEach(btn => {
@@ -12365,6 +12365,19 @@ lo que haces cada día es lo que vas a ser.`;
   ];
   // Tic de la casilla «Hoy hice mi práctica» (más tumbado, casi horizontal)
   const TIC_CASILLA = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 14 L10 19 L23 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function tieneRegistroEnFecha(fecha){
+    const dia = DIAS_SEMANA[(fecha.getDay() + 6) % 7], semana = weekShort(fecha);
+    return ((state.checkins && state.checkins[state.me]) || []).some(fila =>
+      fila.week === semana && (leerDias(fila.diasHechos)[dia] > 0 || leerAbonos(fila.abonos)[dia]?.length ||
+        leerEntornos(fila.abonos)[dia] > 0 || String(leerNotasDias(fila.notasDias)._no || '').split(',').includes(dia)));
+  }
+  function tocaRecordarRegistro(ahora = new Date()){
+    if(!state.datosOk || tieneRegistroEnFecha(ahoraRegistro())) return false;
+    if(ahora.getHours() >= 12) return true;
+    const ayer = new Date(ahora);
+    ayer.setDate(ayer.getDate() - 1);
+    return !tieneRegistroEnFecha(ayer);
+  }
   function botonRegistra(){
     let b = document.querySelector('.registra-flota');
     if(!b){
@@ -12381,11 +12394,7 @@ lo que haces cada día es lo que vas a ser.`;
     const riego = !!document.querySelector('.riego-capa');
     // Solo en Inicio (26-11-2026, Gustavo); mientras está abierta la ventana de registrar, sigue como siempre
     const fuera = !state.me || state.view !== 'panel' || !!state.panelSub || state.menuOpen || !!document.querySelector('.mostrar-capa');
-    const fecha = ahoraRegistro(), dia = DIAS_SEMANA[(fecha.getDay() + 6) % 7], semana = weekShort(fecha);
-    const registrado = ((state.checkins && state.checkins[state.me]) || []).some(fila =>
-      fila.week === semana && (leerDias(fila.diasHechos)[dia] > 0 || leerAbonos(fila.abonos)[dia]?.length ||
-        leerEntornos(fila.abonos)[dia] > 0 || String(leerNotasDias(fila.notasDias)._no || '').split(',').includes(dia)));
-    const pendiente = state.datosOk && !registrado;
+    const pendiente = tocaRecordarRegistro();
     const seccion = riego && document.querySelector('.riego-capa .rp-seccion');
     b.hidden = !pendiente || (riego ? !seccion || seccion.getBoundingClientRect().bottom > 80 : fuera);
     const registro = document.querySelector('.ps-registra');
@@ -12395,9 +12404,9 @@ lo que haces cada día es lo que vas a ser.`;
     clearTimeout(b.relojRegistro);
     if(state.me){
       const ahora = new Date(), siguiente = new Date(ahora);
-      siguiente.setHours(HORA_CAMBIO_DIA, 0, 0, 0);
+      siguiente.setHours(12, 0, 0, 0);
       if(siguiente <= ahora) siguiente.setDate(siguiente.getDate() + 1);
-      b.relojRegistro = setTimeout(botonRegistra, siguiente - ahora + 100);
+      b.relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
     }
   }
   function abrirMomentoRiego(abrirEnAbonar){
@@ -12804,7 +12813,7 @@ lo que haces cada día es lo que vas a ser.`;
     const hoyAb = abonoDeHoy(), hoyEnt = entornoDeHoy(), hoyPr = diaHechoFecha(ahoraRegistro()) > 0, reg = registradoHoy();
     // Sin botón «Registra hoy» (26-11-2026, Gustavo): el botón fijo «Registra» ya lo hace. Solo se dice qué falta y, en pequeño, cuándo fue el último registro
     const dUlt = diasSinPractica(), txtUlt = dUlt === 0 ? 'hoy' : dUlt === 1 ? 'ayer' : dUlt <= 30 ? 'hace ' + dUlt + ' días' : '';
-    const estadoReg = (reg ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
+    const estadoReg = (!tocaRecordarRegistro() ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
       + (txtUlt ? '<p class="planta-ultimo' + (dUlt >= 1 ? ' atras' : '') + '">Último registro: ' + txtUlt + '</p>' : '');
     let progresoTxt = '';
     if(conProgreso){ let sr = 0; try { const dm0 = datosMontana(); sr = (dm0.bancal(dm0.actual).semanas || []).filter(w => w.dias > 0).length; } catch(e){}
