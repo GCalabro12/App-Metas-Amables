@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.06 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.07 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2975,7 +2975,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.06';
+  const APP_VERSION = 'V17.07';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12327,7 +12327,7 @@ lo que haces cada día es lo que vas a ser.`;
     c.innerHTML = '<p class="ritual-tit">' + letraPaso('b') + 'Tu guía de esta semana' + infoBoton('Aquí tienes la guía de esta semana: lo que vas a trabajar y <b>tu práctica</b>. Toca «Guía resumida» para verla aquí mismo, o «Ir a tu guía semanal completa» para leerla entera.') + '</p>'
       + '<div class="guia-sub">' + etiquetaLecturaGuia() + '</div>' + (extraHTML || '')
       + '<div class="guia-fila"><span class="guia-plegar"><span class="guia-plegar-tx">Guía resumida</span><span class="guia-plegar-tri" aria-hidden="true">' + (guiaSemanaAbierta ? '▲' : '▼') + '</span></span></div>'
-      + '<div class="guia-cuerpo"' + (guiaSemanaAbierta ? '' : ' hidden') + '><p class="ritual-sub">Tu guía es el <b>tutor</b> de tu planta: la sostiene para que crezca recta y no se tuerza.</p>'
+      + '<div class="guia-cuerpo"' + (guiaSemanaAbierta ? '' : ' hidden') + '><p class="ritual-sub">' + (IDIOMA === 'en' ? 'This is a summary of your weekly guide. Click the button below to see the full guide.' : 'Esta es una versión resumida de tu guía semanal. Clickea el botón de abajo para ver la guía completa.') + '</p>'
       + (pg ? (pg.ejercicio ? '<p class="ritual-practica">' + escapeAttr(pg.ejercicio) + '</p>' : '')
             + (pg.objetivo ? '<p class="ritual-tx"><i data-ico=diana></i>' + escapeAttr(pg.objetivo) + '</p>' : '')
             : '<p class="ritual-tx">Tu guía semanal te explica la práctica de esta semana.</p>')
