@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.02 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.03 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.02';
+  const APP_VERSION = 'V17.03';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -3843,10 +3843,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     render();
     try {
       const list = await ensureCheckins(state.me);
-      const thisWeek = list.find(c => c.week === currentWeekShort);
+      const fecha = new Date(), semana = weekShort(fecha);
+      const thisWeek = list.find(c => c.week === semana);
       const fields = {};
       fields[AIR.fields.alumno] = state.me;
-      fields[AIR.fields.semana] = currentWeekShort;
+      fields[AIR.fields.semana] = semana;
       if(oportunidades !== null && oportunidades !== '') fields[AIR.fields.oportunidades] = Number(oportunidades);
       if(compromisoVeces !== null && compromisoVeces !== '') fields[AIR.fields.compromisoVeces] = Number(compromisoVeces);
       fields[AIR.fields.identidad] = (identidad || '').trim();
@@ -3863,13 +3864,14 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         thisWeek.metaSem = fields[AIR.fields.metaSem];
       } else {
         list.push({
-          id: data.id, week: currentWeekShort, label: currentWeekLabel, cumplida: false, nota: '',
+          id: data.id, week: semana, label: weekLabel(fecha), cumplida: false, nota: '',
           oportunidades: fields[AIR.fields.oportunidades] !== undefined ? fields[AIR.fields.oportunidades] : null,
           compromisoVeces: fields[AIR.fields.compromisoVeces] !== undefined ? fields[AIR.fields.compromisoVeces] : null,
           identidad: fields[AIR.fields.identidad], metaTrim: fields[AIR.fields.metaTrim], metaSem: fields[AIR.fields.metaSem],
           estadoSemana: '', vecesRealizadas: null
         });
       }
+      try { localStorage.setItem('compromiso_confirmado_' + state.me, JSON.stringify({week:semana, compromisoVeces:Number(compromisoVeces)})); } catch(e){}
       state.compromisoMsg = 'Compromiso guardado ✓';
     } catch(e){
       console.error('Error guardando compromiso:', e);
@@ -4366,7 +4368,18 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   function compromisoDeEstaSemana(){
     const lista = (state.checkins && state.checkins[state.me]) || [];
     const semana = weekShort(new Date());
-    return lista.find(c => Number(c.compromisoVeces) > 0 && (c.week === semana || (lunesDeSemanaTexto(c.week) && weekShort(lunesDeSemanaTexto(c.week)) === semana)));
+    const conCantidad = c => c.compromisoVeces != null && String(c.compromisoVeces).trim() !== '' && Number(c.compromisoVeces) >= 0;
+    const fila = lista.find(c => {
+      if(!conCantidad(c)) return false;
+      const lunes = lunesDeSemanaTexto(c.week);
+      return c.week === semana || (lunes && weekShort(lunes) === semana);
+    });
+    if(fila) return fila;
+    try {
+      const confirmado = JSON.parse(localStorage.getItem('compromiso_confirmado_' + state.me));
+      if(confirmado && confirmado.week === semana && conCantidad(confirmado)) return confirmado;
+    } catch(e){}
+
   }
   function registroPendienteEstaSemana(){
     return !compromisoDeEstaSemana();
@@ -5011,6 +5024,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     };
   }
   // Tras registrar: si hay un día nuevo dentro del reto, se celebra (una vez por día)
+  function comprobarDiaQuince(){
+    if(diasRegistradosMeta() === RETO_DIAS || diasRegistradosReto() === RETO_DIAS) comprobarReto();
+  }
   function comprobarReto(){
     if(!state.me) return;
     const n = diasRegistradosReto(), k = 'reto_visto_' + state.me;
@@ -5021,7 +5037,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(nm > vm){ try { localStorage.setItem(km, fm + '|' + nm); } catch(e){} }
     if(n > visto && n <= RETO_DIAS){ try { localStorage.setItem(k, String(n)); } catch(e){} abrirRetoDia(n); return; }   // el reto (una sola vez en la vida)
     if(n > visto){ try { localStorage.setItem(k, String(n)); } catch(e){} }
-    if(n > RETO_DIAS && nm > vm) abrirDiasMeta(nm);   // reto ya hecho: solo el cartel con los días de esta meta
+    if(n > RETO_DIAS && nm > vm){
+      if(nm === RETO_DIAS) abrirRetoDia(RETO_DIAS);
+      else abrirDiasMeta(nm);
+    }   // reto ya hecho: solo el cartel con los días de esta meta
   }
 
   function abrirJuegoVallas(){
@@ -10257,7 +10276,7 @@ lo que haces cada día es lo que vas a ser.`;
         cuerpo = '<p class="ps-label" style="margin:0 0 4px">Recuerda tu compromiso semanal</p>'
           + (compromiso
             ? '<p class="ps-veces" style="margin:0"><i data-ico=diana></i>Esta semana lo haré <b>' + veces + (veces === 1 ? ' vez' : ' veces') + '</b>.</p>'
-            : '<p class="ps-nota" style="margin:0">Pendiente para la semana ' + rangoSemanaTexto(new Date()) + '.</p>');
+            : '<p class="ps-nota" style="margin:0">Consulta tu lunes de compromiso para la semana ' + rangoSemanaTexto(new Date()) + '.</p>');
       }
       { const va = botonVolver(); va.classList.add('volver-alto'); app.appendChild(va); }   // «Volver» arriba, encima del muñeco (12-11-2026)
       app.appendChild(el('<div style="text-align:center;margin:0 0 4px">' + practiReaccionHTML('correr', 'valla', 170) + '</div>'));
@@ -10306,7 +10325,7 @@ lo que haces cada día es lo que vas a ser.`;
       }
       // Lunes de compromiso con el grupo (solo Plan Guías + Grupo), en su recuadro
       if(registraLunes()){
-        const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p><p style="margin:0 0 8px">' + (registroPendienteEstaSemana() ? 'Aún no has hecho tu compromiso de esta semana.' : 'Próximo: ' + textoProximoLunes() + '.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
+        const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p><p style="margin:0 0 8px">' + (registroPendienteEstaSemana() ? 'Consulta el compromiso de esta semana.' : 'Próximo: ' + textoProximoLunes() + '.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
         lunes.querySelector('button').onclick = () => { state.view = 'checkin'; state.regPaso = null; window.scrollTo(0,0); render(); };
         app.appendChild(lunes);
       }
@@ -10536,6 +10555,7 @@ lo que haces cada día es lo que vas a ser.`;
         const data = await guardarSemana(campos);
         if(!fila){ fila = { id: data.id, week: wk, label: wk, cumplida: false, nota: '', estadoSemana: '', compromisoVeces: null, vecesRealizadas: null }; lista.push(fila); }
         fila.diasHechos = escribirDias(dias);
+        comprobarDiaQuince();
         avisoBreve(quitar ? 'Quitado el ' + d.getDate() + ' de ' + monthNamesEs[d.getMonth()] : '✓ Práctica marcada el ' + d.getDate() + ' de ' + monthNamesEs[d.getMonth()]);
         const y = window.scrollY; render(); window.scrollTo(0, y);
       } catch(e){ b.disabled = false; avisoBreve('No se pudo guardar. Revisa la conexión e inténtalo de nuevo.'); }
@@ -10717,6 +10737,7 @@ lo que haces cada día es lo que vas a ser.`;
         const r7 = resumen7();
         card.querySelector('.dias-msg').textContent = '✓ Guardado' + (r7 ? ' · últimos 7 días: ' + r7 : '');
         if(alCambiar) alCambiar(d, antesN, n);
+        comprobarDiaQuince();
       } catch(e){
         if(nueva){ const i = lista().indexOf(fila); if(i >= 0) lista().splice(i, 1); } else { fila.diasHechos = textoAntes; fila.notasDias = notasAntes; }
         pintar();
@@ -12529,6 +12550,7 @@ lo que haces cada día es lo que vas a ser.`;
     const data = await guardarSemana(campos);
     if(!fila){ fila = { id: data.id, week: currentWeekShort, label: currentWeekLabel, cumplida: false, nota: '', estadoSemana: '', compromisoVeces: null, vecesRealizadas: null, diasHechos: '' }; listaCheck.push(fila); }
     fila.abonos = escribirAbonos(abonos, ent);
+        comprobarDiaQuince();
   }
   function entornoDeHoy(){ const f = filaSemanaActual(); return leerEntornos(f && f.abonos)[DIAS_SEMANA[(ahoraRegistro().getDay() + 6) % 7]] || 0; }
   // La maceta con los cuatro cuadrantes: arriba (la parte ancha) más energía, abajo menos; izquierda desagradable, derecha agradable.
