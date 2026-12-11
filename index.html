@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.00 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.01 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.00';
+  const APP_VERSION = 'V17.01';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11975,13 +11975,12 @@ lo que haces cada día es lo que vas a ser.`;
       + '<li><input type="checkbox" class="av-ok-wa" aria-label="Mensajes de ánimo por WhatsApp"><i data-ico=comentario></i><b>Mensajes de ánimo por WhatsApp</b> cada 4 días.</li>'
       + '<li><input type="checkbox" class="av-ok-em" aria-label="Emails que te acompañen"><i data-ico=correo></i><b>Emails que te acompañen</b> con tu meta (pocos, y te puedes dar de baja cuando quieras).</li></ol>'
       + '<button type="button" class="av-prueba">Enviarme un aviso de prueba</button><div class="saved-msg av-msg"></div></div></div>').firstElementChild;
-    c.querySelector('.av-cab').insertAdjacentHTML('beforeend', '<p class="av-anima" hidden>Te ayudan a no abandonar tu meta. Puedes quitarlos cuando quieras.</p>');
+    c.querySelector('.av-cab').insertAdjacentHTML('beforeend', '<p class="av-anima">' + (IDIOMA === 'en' ? 'A reminder on your phone helps you log your practice and stay on track with your goal.' : 'Un recordatorio en el móvil te ayuda a registrar tu práctica y a ser constante con tu meta.') + '</p>');
     const sw = c.querySelector('.av-switch'), est = c.querySelector('.av-estado'), bPr = c.querySelector('.av-prueba'), msg = c.querySelector('.av-msg');
     const pintar = () => {
       const push = pushActivo(), wa = !!g.aceptaWhatsApp, em = !!g.aceptaEmails, on = push;
       sw.classList.toggle('on', on); sw.setAttribute('aria-checked', on);
       est.textContent = on ? 'Activado' : !pushPosible() ? 'No disponible en este dispositivo' : Notification.permission === 'default' && localStorage.getItem('push_off_' + state.me) !== '1' ? 'Pendiente de permiso' : 'Desactivado';
-      c.querySelector('.av-anima').hidden = on;
       c.querySelector('.av-ok-push').textContent = push ? '✓' : '';
       c.querySelector('.av-ok-wa').checked = wa;
       c.querySelector('.av-ok-em').checked = em;
