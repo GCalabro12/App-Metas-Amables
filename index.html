@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.01 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.02 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2972,7 +2972,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.01';
+  const APP_VERSION = 'V17.02';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4925,11 +4925,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   let retoHist = false, retoIgnorarPop = false;
   function retoApuntarHist(){ if(!retoHist){ try { history.pushState({ ma: 1, reto: 1 }, ''); retoHist = true; } catch(e){} } }
   function retoCerrarCapa(capa, sinVolver){
-    capa.remove();
+    retirarCapaReto(capa);
     if(retoHist){ retoHist = false; if(!sinVolver){ retoIgnorarPop = true; try { history.back(); } catch(e){ retoIgnorarPop = false; } } }
   }
   function abrirDiasMeta(n){
-    document.querySelectorAll('.reto-capa').forEach(x => x.remove());
+    document.querySelectorAll('.reto-capa').forEach(retirarCapaReto);
     const capa = el('<div class="reto-capa" role="dialog" aria-label="Días registrados"><div class="reto-card">'
       + '<div class="reto-cab">' + practiCartelHTML(n, 140) + '</div>'
       + '<div class="reto-cuerpo"><h2>¡Llevas ' + n + (n === 1 ? ' día registrado' : ' días registrados') + '!</h2>'
@@ -4943,7 +4943,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
   // pasarDias (vista previa del panel): flechas arriba para ir del día 1 al 15 y ver cómo cambia la pantalla
   function abrirRetoDia(n, soloVer, pasarDias){
-    document.querySelectorAll('.reto-capa').forEach(x => x.remove());
+    document.querySelectorAll('.reto-capa').forEach(retirarCapaReto);
     const premio = premiosReto()[n];
     const siguiente = Object.keys(premiosReto()).map(Number).find(d => d > n);
     const tit = n >= RETO_DIAS ? '¡Tus 15 primeros registros!' : '¡Has completado tu día ' + n + '!';
@@ -5458,13 +5458,23 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
           try { clearTimeout(nodo.paraQuieto); anim.loop = true; anim.play(); nodo.paraQuieto = setTimeout(() => { try { anim.goToAndStop(0, true); } catch(e){} }, 4000); } catch(e){}
         });
         nodo.animacion = anim;
-        practiAnims.push(anim);
+        practiAnims.push({nodo, anim});
         return true;
       } catch(e){ console.warn('Prácti no se pudo animar:', e); return false; }
   }
 
-  function destruirPracti(){
-    while(practiAnims.length){ try { practiAnims.pop().destroy(); } catch(e){} }
+  function retirarCapaReto(capa){
+    destruirPracti(capa);
+    capa.remove();
+  }
+  function destruirPracti(capa){
+    for(let i = practiAnims.length - 1; i >= 0; i--){
+      const {nodo, anim} = practiAnims[i];
+      if(capa ? !capa.contains(nodo) : nodo.isConnected && nodo.closest('.reto-capa')) continue;
+      practiAnims.splice(i, 1);
+      clearTimeout(nodo.paraQuieto);
+      try { anim.destroy(); } catch(e){}
+    }
   }
 
   (function cargarReproductorPracti(){
@@ -6331,7 +6341,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
   const cerrarVistaPrevia = () => document.querySelectorAll('.pf-previa-capa').forEach(x => x.remove());
   // Desde una vista previa, ir de verdad a la pantalla siguiente (sin guardar nada por el camino)
-  function irDesdeVistaPrevia(fn, aviso){ cerrarVistaPrevia(); document.querySelectorAll('.reflexion-capa,.amable-capa,.reto-capa').forEach(x => x.remove()); if(aviso) setTimeout(() => avisoBreve(aviso), 300); fn(); }
+  function irDesdeVistaPrevia(fn, aviso){ cerrarVistaPrevia(); document.querySelectorAll('.reflexion-capa,.amable-capa,.reto-capa').forEach(x => x.matches('.reto-capa') ? retirarCapaReto(x) : x.remove()); if(aviso) setTimeout(() => avisoBreve(aviso), 300); fn(); }
   // Apartados de la lista, en el orden del recorrido de la persona
   const GRUPOS_ESPORADICAS = [['alta', '<i data-ico=persona></i>Al inscribirse'], ['registro', '<i data-ico=gota></i>Compromiso y registro'], ['pausa', '<i data-ico=pausa></i>Práctica en pausa'], ['meta', '<i data-ico=diana></i>Tu meta: pausa para pensar, cosecha y cambios'], ['futuro', '<i data-ico=reloj></i>Notas a tu yo del futuro']];
   function pantallasEsporadicas(){
@@ -9046,7 +9056,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(juegoAbierto){ cerrarJuegoVallas(); return; }
     if(retoIgnorarPop){ retoIgnorarPop = false; return; }   // cartel cerrado con su botón
     const capaReto = document.querySelector('.reto-capa');
-    if(capaReto && retoHist){ retoHist = false; capaReto.remove(); return; }   // «atrás» cierra el cartel
+    if(capaReto && retoHist){ retoHist = false; retirarCapaReto(capaReto); return; }   // «atrás» cierra el cartel
     const d = e.state;
     if(d && d.reto){ history.back(); return; }   // entrada vieja de un cartel: se salta
     if(!d || !d.ma || !state.me) return;
