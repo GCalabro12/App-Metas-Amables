@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.04 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.05 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1171,6 +1171,9 @@ body.riego-abierto{overflow:hidden}
 .entorno-msg{margin:6px 0 0;font-size:12.5px;color:#6A6A60;min-height:0}
 .ps-reto{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;border:2px solid #E2C79A;background:#FFF8E6;font:inherit;color:inherit}
 .ps-reto-ico{flex:none}.ps-reto b{display:block;font-size:16px}.ps-reto small{display:block;font-size:13.5px;color:var(--ink-soft);margin-top:2px}.ps-reto>span:nth-child(2){flex:1}
+.ps-reto.reto-registros{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px}
+.reto-registros b{grid-column:1/-1;font-size:20px;line-height:1.2}
+
 .amable-capa{position:fixed;inset:0;z-index:9750;background:rgba(30,20,10,.45);display:flex;align-items:flex-end;justify-content:center;animation:amable-fondo .25s ease-out}
 .amable-hoja{width:min(520px,100%);min-height:50vh;max-height:88vh;overflow:auto;box-sizing:border-box;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#EEF5E6 0%,#FFFDF8 55%);box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:10px 22px calc(22px + env(safe-area-inset-bottom));text-align:center;font-family:Karla,sans-serif;color:#1F3A18;animation:amable-sube .35s cubic-bezier(.2,.8,.3,1)}
 .amable-asa{width:44px;height:5px;border-radius:3px;background:#C9D8BC;margin:0 auto 6px}
@@ -2972,7 +2975,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.04';
+  const APP_VERSION = 'V17.05';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10295,8 +10298,14 @@ lo que haces cada día es lo que vas a ser.`;
         // El dibujito: el mismo camino en S (5 · curva · 5 · curva · 5) que sale con el cartel, en pequeño, con lo recorrido en verde
         const caminoMini = '<svg class="ps-reto-ico" viewBox="0 0 40 44" width="40" height="44" aria-hidden="true"><path d="M7 7 H33 A7.5 7.5 0 0 1 33 22 H7 A7.5 7.5 0 0 0 7 37 H33" fill="none" stroke="#D9C49A" stroke-width="4" stroke-linecap="round"/>'
           + Array.from({ length: 15 }, (z, i) => { const f = i % 5, fila = Math.floor(i / 5), x = fila === 1 ? 33 - f * 6.5 : 7 + f * 6.5, y = 7 + fila * 15; return '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="' + (i < nReto ? '#6FAE4A' : '#FFFFFF') + '" stroke="' + (i < nReto ? '#4E8A32' : '#A8905F') + '" stroke-width="1.2"/>'; }).join('') + '</svg>';
-        const reto = el('<button type="button" class="card ps-reto">' + caminoMini + '<span><b>Registro</b><small>'
-          + (nReto >= RETO_DIAS ? 'Reto de 15 registros completado. Con tu meta actual llevas ' + diasRegistradosMeta() + ' días registrados.' : nReto ? 'Llevas ' + nReto + ' de 15. Mira tu camino y tus regalos.' : 'Registra tu primer día para empezar el camino.') + '</small></span><span class="opcion-flecha">›</span></button>').firstElementChild;
+        const hechos = Math.min(nReto, RETO_DIAS), faltan = RETO_DIAS - hechos;
+        const en = IDIOMA === 'en';
+        const titulo = en ? '15-entry challenge' : 'Reto de 15 registros';
+        const avance = en ? (faltan ? hechos + ' logged, ' + faltan + ' to go.' : 'All 15 entries completed!')
+          : (faltan ? 'Llevas ' + hechos + ', te ' + (faltan === 1 ? 'falta ' : 'faltan ') + faltan + '.' : '¡15 de 15!');
+        const reto = el('<button type="button" class="card ps-reto reto-registros"><b>' + titulo
+          + (faltan ? '' : en ? ' completed' : ' completados') + '</b>' + caminoMini + '<small>' + avance
+          + '</small><span class="opcion-flecha">›</span></button>').firstElementChild;
         // Los moderadores ven también aquí las flechas para pasar los días (como en la vista previa del panel)
         reto.onclick = () => abrirRetoDia(Math.max(1, Math.min(nReto, RETO_DIAS)), true, soyModerador());
         app.appendChild(reto);
