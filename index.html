@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.09 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.10 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1173,6 +1173,11 @@ body.riego-abierto{overflow:hidden}
 .ps-reto-ico{flex:none}.ps-reto b{display:block;font-size:16px}.ps-reto small{display:block;font-size:13.5px;color:var(--ink-soft);margin-top:2px}.ps-reto>span:nth-child(2){flex:1}
 .ps-reto.reto-registros{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px}
 .reto-registros b{grid-column:1/-1;font-size:20px;line-height:1.2}
+.reto-registros.reto-completo{container-type:inline-size}
+.reto-completo b{font-size:clamp(14px,5.6cqi,20px)}
+.reto-completo .reto-marca{display:block;color:#53368B;font-size:23px;font-weight:800;line-height:1.15}
+.reto-completo .reto-felicidades{display:block;color:#53368B;margin-top:3px;font-size:15px;font-weight:700}
+
 
 .amable-capa{position:fixed;inset:0;z-index:9750;background:rgba(30,20,10,.45);display:flex;align-items:flex-end;justify-content:center;animation:amable-fondo .25s ease-out}
 .amable-hoja{width:min(520px,100%);min-height:50vh;max-height:88vh;overflow:auto;box-sizing:border-box;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#EEF5E6 0%,#FFFDF8 55%);box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:10px 22px calc(22px + env(safe-area-inset-bottom));text-align:center;font-family:Karla,sans-serif;color:#1F3A18;animation:amable-sube .35s cubic-bezier(.2,.8,.3,1)}
@@ -2976,7 +2981,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.09';
+  const APP_VERSION = 'V17.10';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10294,11 +10299,11 @@ lo que haces cada día es lo que vas a ser.`;
           + Array.from({ length: 15 }, (z, i) => { const f = i % 5, fila = Math.floor(i / 5), x = fila === 1 ? 33 - f * 6.5 : 7 + f * 6.5, y = 7 + fila * 15; return '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="' + (i < nReto ? '#6FAE4A' : '#FFFFFF') + '" stroke="' + (i < nReto ? '#4E8A32' : '#A8905F') + '" stroke-width="1.2"/>'; }).join('') + '</svg>';
         const hechos = Math.min(nReto, RETO_DIAS), faltan = RETO_DIAS - hechos;
         const en = IDIOMA === 'en';
-        const titulo = en ? '15-entry challenge' : 'Reto de 15 registros';
-        const avance = en ? (faltan ? hechos + ' logged, ' + faltan + ' to go.' : 'All 15 entries completed!')
-          : (faltan ? 'Llevas ' + hechos + ', te ' + (faltan === 1 ? 'falta ' : 'faltan ') + faltan + '.' : '¡15 de 15!');
-        const reto = el('<button type="button" class="card ps-reto reto-registros"><b>' + titulo
-          + (faltan ? '' : en ? ' completed' : ' completados') + '</b>' + caminoMini + '<small>' + avance
+        const titulo = faltan ? (en ? '15-entry challenge' : 'Reto de 15 registros')
+          : (en ? '15 entries completed' : '15 registros completados');
+        const avance = faltan ? (en ? hechos + ' logged, ' + faltan + ' to go.' : 'Llevas ' + hechos + ', te ' + (faltan === 1 ? 'falta ' : 'faltan ') + faltan + '.')
+          : '<span class="reto-marca">' + (en ? '15 of 15' : '15 de 15') + '</span><span class="reto-felicidades">' + (en ? 'Congratulations!' : '¡Felicidades!') + '</span>';
+        const reto = el('<button type="button" class="card ps-reto reto-registros' + (faltan ? '' : ' reto-completo') + '"><b>' + titulo + '</b>' + caminoMini + '<small>' + avance
           + '</small><span class="opcion-flecha">›</span></button>').firstElementChild;
         // Los moderadores ven también aquí las flechas para pasar los días (como en la vista previa del panel)
         reto.onclick = () => abrirRetoDia(Math.max(1, Math.min(nReto, RETO_DIAS)), true, soyModerador());
