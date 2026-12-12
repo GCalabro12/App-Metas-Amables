@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.37 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.38 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1582,7 +1582,13 @@ body:has(#app[data-vista="perfil"])::before{opacity:.22}
 .ms-al-ok{background:#8A5A2E;border:1.5px solid #8A5A2E;color:#fff}.ms-al-quitar,.ms-al-no{background:#fff;border:1.5px solid #A0703C;color:#6B4A26}
 .ps-reg-icos{display:inline-flex;align-items:center;gap:8px;font-size:20px}.ps-reg-icos .entorno-ico{width:20px;height:20px}
 .ps-reg-tit{margin:0 0 6px;font-size:16px;font-weight:700}
-.ps-reg-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border:0;border-radius:14px;background:#C0392B;color:#fff;font:800 18px Karla,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(192,57,43,.25)}.ps-en-dias .ps-practica{font-size:17px}.av-fila{display:flex;align-items:center;gap:10px}.av-tit{flex:1;font-weight:700;cursor:pointer}.av-flecha{font-size:13px;color:var(--ink-soft)}.av-estado{font-size:13px;color:var(--ink-soft)}
+.ps-reg-btn{display:flex;align-items:center;position:relative;justify-content:center;text-align:center;gap:7px;width:100%;padding:16px 18px;border:0;border-radius:14px;background:#C0392B;color:#fff;font:800 18px Karla,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(192,57,43,.25)}.ps-en-dias .ps-practica{font-size:17px}.av-fila{display:flex;align-items:center;gap:10px}.av-tit{flex:1;font-weight:700;cursor:pointer}.av-flecha{font-size:13px;color:var(--ink-soft)}.av-estado{font-size:13px;color:var(--ink-soft)}
+.ps-reg-btn .registro-gota{width:24px;height:24px;flex:none}
+.ps-reg-btn .registro-puntos{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);overflow:visible;pointer-events:none}
+.registro-puntos rect{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.1 9.9;animation:recorrerRegistro 1.2s linear infinite}
+@keyframes recorrerRegistro{to{stroke-dashoffset:-20}}
+.ps-reg-btn:active{background:#9E2A1F;transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.registro-puntos rect{animation:none}}
 .av-switch{position:relative;flex:none;width:50px;height:28px;padding:0;border:0;border-radius:14px;background:#C9C9C9;cursor:pointer;transition:background .2s}.av-switch span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}.av-switch.on{background:#8E2B2B}.av-switch.on span{left:25px}
 .av-detalle p{margin:8px 0 6px;font-size:14px;line-height:1.45}
 .av-lista{margin:0 0 8px;padding:0 0 0 22px;font-size:14px;line-height:1.45}.av-lista li{margin:0 0 6px}
@@ -3041,7 +3047,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.37';
+  const APP_VERSION = 'V17.38';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10416,7 +10422,7 @@ lo que haces cada día es lo que vas a ser.`;
         ));
       // Se pueden marcar los días desde el primer momento, aunque aún no haya registro.
       // La meta del trimestre (y el compromiso semanal) van dentro de «Registra tu práctica»
-      const tDias = el('<button type="button" class="card ps-registra ps-reg-btn" hidden>Registra tu práctica</button>').firstElementChild;
+      const tDias = el('<button type="button" class="card ps-registra ps-reg-btn" hidden><svg class="registro-puntos" aria-hidden="true"><rect width="100%" height="100%" rx="10"/></svg><svg class="registro-gota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="currentColor"/></svg><span>Registra tu práctica</span></button>').firstElementChild;
       tDias.onclick = () => abrirMomentoRiego();
       app.appendChild(tDias);
       const barraAvance = barraTrimestre();
