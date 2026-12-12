@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.12 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.13 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1034,11 +1034,19 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 .guia-pos{font-size:13px;color:var(--ink-soft);white-space:nowrap}
 .guia-sig{flex:1;max-width:66%;padding:13px 14px;border:0;border-radius:14px;background:#4F7FB5;color:#fff;font:700 15.5px Karla,sans-serif;cursor:pointer;text-align:center}
 .guia-sig.fin{background:#2E9E4F}
-/* 4-12-2026 (Gustavo): los controles de «Oír» van en columna a la derecha, fijos al bajar; el texto ocupa el resto */
-.guia-ancha details.duo-item[open] .guia-lector{position:fixed;right:6px;top:50%;transform:translateY(-50%);left:auto;bottom:auto;z-index:870;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:6px;width:66px;margin:0;padding:6px;background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.08);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.guia-ancha details.duo-item[open] .duo-contenido{padding-right:76px}
-.guia-ancha details.duo-item[open] .guia-lector .lector-btn{padding:8px 2px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;min-width:0;width:100%}
-body:not(.con-tabbar) .guia-ancha details.duo-item[open] .guia-lector{top:50%}
+/* La barra sigue dentro de su guía para conservar los controles de cada semana. */
+.guia-ancha details.duo-item[open] .guia-lector{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:0;right:0;z-index:41;
+  flex-flow:row nowrap;justify-content:center;align-items:center;gap:6px;
+  margin:0;padding:5px 6px;background:var(--surface);box-shadow:0 4px 8px #0001
+}
+.guia-ancha details.duo-item[open] .lector-btn{
+  min-width:0;min-height:36px;padding:5px clamp(4px,2vw,14px);font-size:13px;
+  line-height:1.15;text-align:center;white-space:nowrap
+}
+.guia-ancha .lector-btn svg{width:17px;height:17px;vertical-align:middle}
+body:has(.guia-ancha details.duo-item[open]) header.top.cab-zona{margin-bottom:56px}
+.guia-ancha details.duo-item{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
 body.con-tabbar .guia-ancha{padding-bottom:84px}
 body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E24;border-top-color:rgba(255,255,255,.1)}
 .guia-progreso{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 6px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
@@ -2981,7 +2989,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.12';
+  const APP_VERSION = 'V17.13';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8663,7 +8671,7 @@ lo que haces cada día es lo que vas a ser.`;
         ant.style.visibility = i === 0 ? 'hidden' : 'visible';
         if(i < total - 1){ sig.textContent = 'Siguiente: ' + caps[i + 1].dataset.nombre + ' →'; sig.classList.remove('fin'); }
         else { sig.textContent = '✓ He terminado la guía'; sig.classList.add('fin'); }
-        if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - 70, behavior: 'smooth' }); }
+        if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
       };
       caja._irCap = ir;
       ant.onclick = () => ir(i - 1);
@@ -8776,7 +8784,7 @@ lo que haces cada día es lo que vas a ser.`;
     const abrirSemana = k => {
       const grupo = items[k].closest('details.guias-anteriores'); if(grupo) grupo.open = true;
       items[k].open = true;
-      setTimeout(() => { const r = items[k].getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - 70, behavior: 'smooth' }); }, 30);
+      setTimeout(() => { const r = items[k].getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }, 30);
     };
     bAnt.onclick = () => { const k = abierta(); if(k > 0) abrirSemana(k - 1); };
     bSig.onclick = () => { const k = abierta(); if(k >= 0 && k < items.length - 1) abrirSemana(k + 1); };
