@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.38 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.39 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3047,7 +3047,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.38';
+  const APP_VERSION = 'V17.39';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10777,8 +10777,11 @@ lo que haces cada día es lo que vas a ser.`;
       return `<details class="historial-anio"${indice === 0 ? ' open' : ''}><summary>Año ${anio}</summary>`
         + orden.map(q => {
           const bloque = grupos[q];
+          const totalMetas = new Set([...bloque.metas, ...bloque.logros]
+            .map(x => String(x.meta || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('es'))
+            .filter(Boolean)).size;
           const contenido = listaLogros(bloque.logros) + bloque.metas.map(tarjeta).join('');
-          return `<details class="historial-trimestre"${q === reciente ? ' open' : ''}><summary>${nombres[q]} trimestre ${anio}</summary><div class="historial-contenido">${contenido || '<p class="historial-intro">Sin registros este trimestre.</p>'}</div></details>`;
+          return `<details class="historial-trimestre"${q === reciente ? ' open' : ''}><summary>${nombres[q]} trimestre ${anio} (${totalMetas})</summary><div class="historial-contenido">${contenido || '<p class="historial-intro">Sin registros este trimestre.</p>'}</div></details>`;
         }).join('') + '</details>';
     }).join('') + listaLogros(sinFecha);
     if(!caja.innerHTML) caja.innerHTML = '<p class="historial-intro">Aún no hay metas guardadas.</p>';
