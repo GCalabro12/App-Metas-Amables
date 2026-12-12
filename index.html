@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.29 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.30 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1362,7 +1362,11 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .riego-capa .rp-seccion .rp-semana{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
 .ms-dia:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion: reduce){.rp-flecha span,.riego-escena img,.riego-mariposa,.riego-sol{animation:none}.riego-brillo{display:none}}
-.futuro-cab{margin:24px 0 12px;padding:14px 16px 10px;border:2px solid #8767bf;border-radius:var(--radius);background:#fff;text-align:center;color:#5B3A9E}
+.futuro-grupo{margin:24px 0 18px}
+.futuro-grupo>.futuro-cab{border-radius:var(--radius) var(--radius) 0 0;border-bottom:0}
+.futuro-grupo>.card.ps-recuadro{margin:0;border-radius:0;border:2px solid #8767bf;border-top:1px solid #cebee9;border-bottom:0;box-shadow:none}
+.futuro-grupo>.card.ps-recuadro:last-child{border-bottom:2px solid #8767bf;border-radius:0 0 var(--radius) var(--radius)}
+.futuro-cab{margin:0;padding:14px 16px 10px;border:2px solid #8767bf;border-radius:var(--radius);background:#fff;text-align:center;color:#5B3A9E}
 .futuro-cab svg{display:block;width:68px;height:68px;margin:0 auto 5px}
 .futuro-cab h3{margin:0;font:800 20px/1.2 Nunito,sans-serif;color:#5B3A9E;text-wrap:balance}
 .futuro-cab summary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;cursor:pointer;list-style:none;color:#5B3A9E;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
@@ -3025,7 +3029,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.29';
+  const APP_VERSION = 'V17.30';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10441,13 +10445,17 @@ lo que haces cada día es lo que vas a ser.`;
       }
       if(oculto('futuro')){ app.appendChild(cajaMostrar('registro')); app.appendChild(tarjetaAvisosMovil()); return; }   // «Mostrar» sin las notas a tu yo del futuro
       // «Habla con tu yo del futuro»: título común para las tres notas
-      app.appendChild(el(`<div class="futuro-cab">
+      const grupoFuturo = document.createElement('section');
+      grupoFuturo.className = 'futuro-grupo';
+      app.appendChild(grupoFuturo);
+      grupoFuturo.appendChild(el(`<div class="futuro-cab">
         <svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <defs><radialGradient id="cristalFuturo" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".58" stop-color="#e4dbff"/><stop offset="1" stop-color="#b39aeb"/></radialGradient></defs>
           <circle cx="40" cy="35" r="28" fill="url(#cristalFuturo)"/>
           <path d="M20 31Q22 19 34 15" stroke="#fff" stroke-width="5"/>
           <path d="M19 48Q40 59 61 48" stroke="#fff" opacity=".65"/>
-          <path d="M29 33a11 11 0 1 1 2 12M29 26v8h8M40 28v8l5 3"/>
+          <path transform="translate(80 0) scale(-1 1)" d="M29 33a11 11 0 1 1 2 12M29 26v8h8"/>
+          <path d="M40 28v8l5 3"/>
           <path d="M60 4q1 10 10 11-9 1-10 11-1-10-10-11Q59 14 60 4ZM10 37q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z" fill="#ffdb72" stroke-width="1.7"/>
           <rect x="22" y="58" width="36" height="7" rx="3.5" fill="#ecdfff"/>
           <path d="M24 65h32l7 7q1 3-3 3H20q-4 0-3-3Z" fill="#8866c2"/>
@@ -10460,7 +10468,7 @@ lo que haces cada día es lo que vas a ser.`;
         </details>
       </div>`));
       // Las tres notas a tu yo, seguidas: la de voz (semana), la del mes y la del trimestre
-      try { app.appendChild(tarjetaVozSemanal()); } catch(e){ console.error('Voz semanal:', e); }
+      try { grupoFuturo.appendChild(tarjetaVozSemanal()); } catch(e){ console.error('Voz semanal:', e); }
       // Pósit para fin de mes (Plan Guías)
       const ep = estadoPosit();
       const posit = el('<div class="card ps-recuadro"><p class="nota-tit" style="font-weight:700;margin:0 0 4px;color:#6B4FA8"><i data-ico=reloj></i>Nota a tu yo: próximo mes</p><p style="margin:0 0 8px;font-size:14px">' + (ep.estado === 'abrir' ? '¡Ya puedes abrir la nota que te dejaste para el <b>lunes ' + diaUnoTexto(ep.abre) + '</b>!' : ep.estado === 'guardado' ? 'Cuéntale cómo te sientes y qué esperas para el <b>lunes ' + diaUnoTexto(ep.abre) + '</b>.' : 'Cuéntale cómo te sientes y qué esperas para el <b>lunes ' + diaUnoTexto(ultimoLunes(mesClave())) + '</b>.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#7B5FB8">' + (!tienePlan('guias') ? '👑 Escribir mi nota' : ep.estado === 'abrir' ? 'Abrir mi nota' : ep.estado === 'guardado' ? '✓ Nota guardada' : 'Escribir mi nota') + '</button></div>');
@@ -10469,7 +10477,7 @@ lo que haces cada día es lo que vas a ser.`;
         sonidoTing(); state.view = 'posit'; window.scrollTo(0,0); render();
       };
       if(ep.estado === 'escribir') comprobarBotonNota(posit.querySelector('button'), 'mes', ultimoLunes(mesClave()));
-      app.appendChild(posit);
+      grupoFuturo.appendChild(posit);
       // Carta a mi yo del futuro, para todos, en su recuadro
       const carta = el('<div class="card ps-recuadro"><p class="nota-tit" style="font-weight:700;margin:0 0 4px;color:#6B4FA8"><i data-ico=reloj></i>Nota a tu yo: final de trimestre</p><p style="margin:0 0 8px;font-size:14px">' + 'Cuéntale cómo te sientes y qué esperas para el <b>lunes ' + fechaConAnio(cartaVigente() ? aperturaCarta(cartaGuardada()) : lunesProximoTrimestre()) + '</b>.' + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#7B5FB8">' + (!tienePlan('sesiones') ? '👑👑 Escribir mi nota' : cartaVigente() ? '✓ Nota guardada' : 'Escribir mi nota') + '</button></div>');
       carta.querySelector('button').onclick = () => {
@@ -10477,7 +10485,7 @@ lo que haces cada día es lo que vas a ser.`;
         state.prevView = 'practicaSemanal'; state.view = 'carta'; window.scrollTo(0,0); render();
       };
       if(!cartaGuardada() || cartaVigente() === false && localStorage.getItem('carta_archivada_' + state.me + '_' + cartaGuardada().fecha)) comprobarBotonNota(carta.querySelector('button'), 'trimestre', lunesProximoTrimestre());
-      app.appendChild(carta);
+      grupoFuturo.appendChild(carta);
       app.appendChild(cajaMostrar('registro'));
       try { app.appendChild(tarjetaAvisosMovil()); } catch(e){ console.error('Avisos:', e); }
       return;
