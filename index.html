@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.36 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.37 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1904,13 +1904,17 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 [data-vista="panel"][data-sub=""] .planta-inicio .planta-tit{color:#B0201A !important;font-size:min(calc((100vw - 78px) / 16.5), 25px) !important}
 [data-vista="panel"][data-sub=""] .planta-inicio .planta-mas{color:#B0201A !important}
 [data-vista="panel"][data-sub=""] .card.guia-semana .ritual-tit{font-size:min(calc((100vw - 78px) / 17.2), 26px) !important;white-space:normal !important;overflow-wrap:anywhere}
-/* 28-11-2026 (Gustavo): paso C: el título en un solo renglón con la «i» debajo, la planta subida y «Último registro» en adelante a todo el ancho */
-[data-vista="panel"][data-sub=""] .planta-card .planta-fila{display:block}
-[data-vista="panel"][data-sub=""] .planta-card .planta-fila::after{content:"";display:block;clear:both}
-[data-vista="panel"][data-sub=""] .planta-card .planta-fig{float:left;margin:-6px 12px 6px 0}
-[data-vista="panel"][data-sub=""] .planta-card .planta-tx{display:block}
-[data-vista="panel"][data-sub=""] .planta-card .planta-reg-lista + .planta-ultimo{clear:both}
-[data-vista="panel"][data-sub=""] .planta-card .planta-prog b{display:inline !important}
+.card.planta-card{padding:0}
+.planta-card .registro-superior{padding:16px;cursor:pointer}
+.planta-card .planta-fila{display:grid;grid-template-columns:min(35%,112px) minmax(0,1fr);align-items:end;gap:10px}
+.planta-card .planta-fig img{width:100%}
+.planta-card .planta-tx p{margin:0;line-height:1.32}
+.planta-card .planta-tx .planta-ultimo{margin-top:5px;font-size:clamp(12px,3.8vw,16px)}
+.planta-card .planta-prog{display:grid;grid-template-columns:20% minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:12px 16px;border:0;border-top:1px solid #d69892;background:transparent;color:#a52a21;cursor:pointer;text-align:left;font:500 clamp(12px,3.7vw,16px)/1.4 Karla,sans-serif}
+.planta-mini svg{display:block;width:100%;height:76px}
+.planta-prog b{font-size:1.18em}
+.planta-masinfo{display:block;font-weight:800;text-decoration:underline}
+.mont-card.planta-fondo{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 html.ocultar-insignias #insigniaActualBox,html.ocultar-insignias .perfil-escala{display:none !important}
 .planta-inicio .planta-tit{display:block;margin:0 0 8px;font:700 clamp(14px,4.4vw,20px)/1.2 Nunito,serif;letter-spacing:-.1px;color:#2F5A23;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .util-nov{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:12px 16px;border:2px solid #101010;border-radius:16px;background:#FFF6DC;font:inherit;color:#101010;text-align:left;cursor:pointer}.util-nov b{display:block;font-size:16px}.util-nov small{display:block;color:var(--ink-soft);font-size:13px}.util-nov .opcion-flecha{margin-left:auto;font-size:22px}
@@ -3037,7 +3041,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.36';
+  const APP_VERSION = 'V17.37';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10797,7 +10801,7 @@ lo que haces cada día es lo que vas a ser.`;
   function metaTrimestralTexto(){ try { return String((textosCiclo() && textosCiclo().meta) || ((state.gamifica || {}).datosFormulario || {}).metaTexto || '').trim(); } catch(e){ return ''; } }
   function nombrarBotones(raiz){
     try {
-      raiz.querySelectorAll('.opcion-inicio, .ciclo-btn, .ciclo-formacion, .planta-card, .planta-inicio, .ritual-card[role="button"]').forEach(b => {
+      raiz.querySelectorAll('.opcion-inicio, .ciclo-btn, .ciclo-formacion, .registro-superior, .planta-inicio, .ritual-card[role="button"]').forEach(b => {
         if(b.getAttribute('aria-label') && !b.dataset.autoNombre) return;
         if(b.querySelector('input, textarea, select')) return;
         const c = b.cloneNode(true);
@@ -12999,22 +13003,40 @@ lo que haces cada día es lo que vas a ser.`;
     const tutor = '<svg class="planta-tutor" viewBox="0 0 600 640" aria-hidden="true"><rect x="390" y="150" width="16" height="302" rx="2" fill="#D8B26A" stroke="#8A6A2E" stroke-width="3"/>'
       + '<path d="M390 240 h16 M390 320 h16 M390 400 h16" stroke="#8A6A2E" stroke-width="3"/></svg>';
     const lazo = '<svg class="planta-tutor planta-lazo" viewBox="0 0 600 640" aria-hidden="true"><path d="M350 404 q26 -11 52 0 q-26 11 -52 0z" fill="none" stroke="#3E7A2E" stroke-width="5"/></svg>';
-    // Paso c en Inicio: la tarjeta entera lleva a «Registro y compromiso». Sin botones: solo dice si hoy ya registraste algo
-    // (con el clima, el entorno o la práctica ya vale)
-    const hoyAb = abonoDeHoy(), hoyEnt = entornoDeHoy(), hoyPr = diaHechoFecha(ahoraRegistro()) > 0, reg = registradoHoy();
-    // Sin botón «Registra hoy» (26-11-2026, Gustavo): el botón fijo «Registra» ya lo hace. Solo se dice qué falta y, en pequeño, cuándo fue el último registro
+    // Accesos independientes al registro y a la planta del trimestre.
     const dUlt = diasSinPractica(), txtUlt = dUlt === 0 ? 'hoy' : dUlt === 1 ? 'ayer' : dUlt <= 30 ? 'hace ' + dUlt + ' días' : '';
     const estadoReg = (!tocaRecordarRegistro() ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
       + (txtUlt ? '<p class="planta-ultimo' + (dUlt >= 1 ? ' atras' : '') + '">Último registro: ' + txtUlt + '</p>' : '');
     let progresoTxt = '';
-    if(conProgreso){ let sr = 0; try { const dm0 = datosMontana(); sr = (dm0.bancal(dm0.actual).semanas || []).filter(w => w.dias > 0).length; } catch(e){}
-      progresoTxt = '<p class="planta-prog" style="margin:8px 0 0;font-size:13px;color:#B0201A">En tu planta trimestral llevas<br><b>' + sr + (sr === 1 ? ' semana' : ' semanas') + '</b> registrando. <span class="planta-masinfo" role="link" tabindex="0" style="font-weight:800;text-decoration:underline;cursor:pointer">Más info ›</span></p>'; }
-    const t = el('<div class="card planta-card ciclo-b" role="button" tabindex="0"><b class="planta-tit">' + letraPaso('c') + 'Registro y compromiso' + infoBoton('Aquí <b>registras cada día</b> tus sentimientos, tu entorno y si hiciste tu práctica: así riegas tu meta. Toca la tarjeta para ver tu semana, tu compromiso y tu calendario.') + '</b>'
+    if(conProgreso){
+      let sr = 0, mini = '';
+      try {
+        const dm = datosMontana(), trimestre = dm.bancal(dm.actual);
+        sr = trimestre.semanas.filter(w => w.dias > 0).length;
+        mini = plantaSVG(trimestre, 12, false);
+      } catch(e){ console.error('Planta trimestral:', e); }
+      progresoTxt = '<button type="button" class="planta-prog"><span class="planta-mini" aria-hidden="true">' + mini + '</span>'
+        + '<span>En tu planta trimestral llevas<br><b>' + sr + (sr === 1 ? ' semana' : ' semanas') + '</b> registrando.<span class="planta-masinfo">Más info ›</span></span></button>';
+    }
+    const t = el('<div class="card planta-card ciclo-b"><div class="registro-superior" role="button" tabindex="0"><b class="planta-tit">' + letraPaso('c') + 'Registro y compromiso' + infoBoton('Aquí <b>registras cada día</b> tus sentimientos, tu entorno y si hiciste tu práctica: así riegas tu meta. Toca la parte superior para ver tu semana, tu compromiso y tu calendario.') + '</b>'
       + '<div class="planta-fila"><span class="planta-fig" title="El tutor de tu planta es tu guía semanal">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</span>'
-      + '<div class="planta-tx">' + estadoReg + progresoTxt + '</div></div>'
+      + '<div class="planta-tx">' + estadoReg + '</div></div></div>' + progresoTxt
       + '</div>').firstElementChild;
-    if(alVer){ t.onclick = alVer; t.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); alVer(); } }; }
-    const masInfo = t.querySelector('.planta-masinfo'); if(masInfo){ const irProg = ev => { ev.preventDefault(); ev.stopPropagation(); state.view = 'progreso'; window.scrollTo(0, 0); render(); }; masInfo.onclick = irProg; masInfo.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === ' ') irProg(ev); }; }
+    const superior = t.querySelector('.registro-superior');
+    if(alVer){
+      superior.onclick = alVer;
+      superior.onkeydown = ev => {
+        if(ev.target === superior && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); alVer(); }
+      };
+    }
+    const inferior = t.querySelector('.planta-prog');
+    if(inferior) inferior.onclick = () => {
+      state.view = 'progreso';
+      window.scrollTo(0, 0);
+      render();
+      const planta = app.querySelector('.mont-card.planta-fondo');
+      if(planta) planta.scrollIntoView({block:'start'});
+    };
     // El primer momento del día en que ya está regada: «crece»; si venía de varios días sin agua, «revive»
     try {
       if(diasSinPractica() === 0){
