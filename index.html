@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.20 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.21 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2069,6 +2069,11 @@ textarea.perg-texto{width:100%;box-sizing:border-box;background:transparent;bord
 }
 .ps-recuadro{border:2px solid #E39A9A;margin-top:12px}
 .pergamino.contrato-registro{margin:24px 4px;max-width:none;padding:24px 16px;border:0;overflow:visible}
+[data-vista="checkin"] .card.compromiso-grupo{border:0;font-family:Karla,sans-serif}
+.grupo-unido{display:block;width:min(84%,260px);margin:0 auto 10px;color:#60411D}
+.compromiso-grupo .paso-titulo,.compromiso-grupo .grupo-fechas{text-align:center;color:#422909;margin:0;text-wrap:balance}
+.compromiso-grupo .paso-titulo{font:800 21px/1.2 Nunito,sans-serif}
+.compromiso-grupo .grupo-fechas{margin-top:5px;font-size:15px}
 .carta-aviso{border:2px solid #93BF80;background:#F4FAEF}
 .voz-ayuda{margin-top:16px;padding:12px;border-radius:12px;background:#F1ECFC}
 .prueba-caja{max-width:520px;margin:0 auto 14px}.prueba-nota{text-align:center;font-size:13px;color:#666;margin:6px 0 0}
@@ -2994,7 +2999,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.20';
+  const APP_VERSION = 'V17.21';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9984,10 +9989,7 @@ lo que haces cada día es lo que vas a ser.`;
         ? prevWeek.identidad
         : ((latest && latest.identidad) ? latest.identidad : '');
 
-      // Barra de avance del trimestre, antes del Paso 1
-      app.appendChild(el('<h2 class="titulo-lunes">Tu lunes de compromiso amable</h2>'));
-      const barraAvance = barraTrimestre();
-      if(barraAvance) app.appendChild(barraAvance);
+      app.appendChild(el('<h2 class="titulo-lunes">Tu lunes de compromiso amable con el grupo</h2>'));
 
       const hayCierrePendiente = !!compromisoPrev && (!yaCerrada || state.editandoCierre);
       if(state.regPaso !== 1 && state.regPaso !== 2) state.regPaso = hayCierrePendiente ? 1 : 2;
@@ -10163,9 +10165,20 @@ lo que haces cada día es lo que vas a ser.`;
       if(state.regPaso !== 2){ app.appendChild(tarjetaAvisos()); enlacesRegistro(); return; }
 
       const compCard = document.createElement('div');
-      compCard.className = 'card';
+      compCard.className = 'card pergamino contrato-registro compromiso-grupo';
       compCard.innerHTML = `
-        <div class="question paso-titulo">Tu compromiso para esta semana ${rangoSemanaTexto(today)}</div>
+        <svg class="grupo-unido" viewBox="0 0 260 74" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ${[0,1,2,3,4].map(i => `<g transform="translate(${30+i*50} 0)">
+            <path d="M-9 17c0 15 18 15 18 0v-3a9 9 0 0 0-18 0Z"/>
+            ${i%2 ? '<path d="M-12 30Q-15 2 0 2T12 30M-9 16Q-2 15 1 10Q4 15 9 16"/>' : '<path d="M-9 14Q-3 15 1 11L9 14"/>'}
+            <path d="M-4 26v4l-9 3q-4 1-5 7l-4 12M4 26v4l9 3q4 1 5 7l4 12M-12 43v25h24V43M-12 45l-5 12-4 2M12 45l5 12 4 2"/>
+            ${i===2 ? '<path d="M-9 32l9 9 9-9"/>' : '<path d="M-7 32q7 9 14 0"/>'}
+            ${i<4 ? '<path d="M22 52q3 2 6 0l3 6-4 4q-2 2-4 0l-4-4zM27 54l-4 3"/>' : '<path d="M22 52q6 10 1 11l-2-4"/>'}
+            ${i===0 ? '<path d="M-22 52q-6 10-1 11l2-4"/>' : ''}
+          </g>`).join('')}
+        </svg>
+        <h3 class="question paso-titulo">Compromiso con mi grupo</h3>
+        <p class="grupo-fechas">Semana ${rangoSemanaTexto(today)}</p>
 
         <label class="note-label strong" for="metaTrim" style="margin-top:14px"><i data-ico=diana></i>Meta ${currentQLabel} (${currentQMonths.join(', ')})</label>
         <textarea id="metaTrim" placeholder="¿Cuál es tu meta para este trimestre?" style="min-height:44px;margin-bottom:16px">${escapeAttr(curMetaTrim)}</textarea>
@@ -10318,6 +10331,8 @@ lo que haces cada día es lo que vas a ser.`;
     if(state.view === 'practicaSemanal'){
       app.querySelectorAll('.volver-arriba').forEach(b => b.remove());   // aquí el «Volver» va debajo del muñeco
       { const va = botonVolver(); va.classList.add('volver-alto'); app.appendChild(va); }   // «Volver» arriba, encima del muñeco (12-11-2026)
+      const barraAvance = barraTrimestre();
+      if(barraAvance) app.appendChild(barraAvance);
       app.appendChild(el('<div style="text-align:center;margin:0 0 4px">' + practiReaccionHTML('correr', 'valla', 170) + '</div>'));
       app.appendChild(el('<div class="registro-cab" style="display:flex;justify-content:center;margin:0 0 6px">' + badgeSeccion('b', 'Registro y compromiso') + '</div>'
         ));
