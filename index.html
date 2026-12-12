@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.42 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.43 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -901,6 +901,7 @@ body.con-tabbar:has(.banda-fin-plan) #app{padding-bottom:calc(28vh + 80px)}
 .viaje-final .viaje-punto{width:60px;height:60px;box-shadow:0 0 0 5px rgba(224,162,27,.25)}
 .viaje-final .viaje-punto svg{width:30px;height:30px}
 .viaje-final b{font-size:19px}
+.viaje-final small strong{display:block;font-weight:900;margin:6px 0}
 .viaje-final small{color:#7A5200;font-weight:700;background:#FFF4D6;border-radius:8px;padding:3px 8px;display:inline-block}
 .viaje-final.hecho .viaje-punto::after{content:"🏆";position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:#fff;font-size:14px;line-height:24px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .viaje-opcional{display:inline-block;font-size:11px;font-weight:700;color:#7B5FB8;background:#F1ECFC;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
@@ -3050,7 +3051,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.42';
+  const APP_VERSION = 'V17.43';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12145,12 +12146,15 @@ lo que haces cada día es lo que vas a ser.`;
   }
   function metaFinalHTML(){
     const m = metaFinalViaje();
-    const cuando = m.fecha.getDate() + ' de ' + monthNamesEs[m.fecha.getMonth()];
+    const cuando = m.fecha.getDate() + ' de ' + monthNamesEs[m.fecha.getMonth()] + ' de ' + m.fecha.getFullYear();
+    const descripcion = m.hecho ? (m.texto ? escapeAttr(m.texto) + ' · ' : '') + 'cosechada'
+      : !m.texto ? 'Elige tu meta del trimestre'
+      : escapeAttr(m.texto) + '<strong>Fecha objetivo: ' + cuando + '.</strong>Toca si has cumplido tu meta.';
     return '<div class="viaje-puntos" aria-hidden="true"><i></i><i></i><i></i></div>'
       + '<button type="button" class="viaje-paso viaje-final' + (m.hecho ? ' hecho' : '') + '" style="--c:#E0A21B">'
       + '<span class="viaje-col"><span class="viaje-punto">' + iconoPaso('final') + '</span></span>'
       + '<span class="viaje-tx"><b>' + (m.hecho ? '¡Meta cosechada!' : m.texto ? '¿Has conseguido tu meta?' : 'Define tu meta') + '</b>'
-      + '<small>' + (m.texto ? escapeAttr(m.texto) + ' · ' : '') + (m.hecho ? 'cosechada' : m.texto ? 'Fecha objetivo: ' + cuando + '. Toca para indicar cómo te ha ido.' : 'Elige tu meta del trimestre') + '</small></span></button>';
+      + '<small>' + descripcion + '</small></span></button>';
   }
   function renderViaje(){
     const r = resumenViaje();
