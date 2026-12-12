@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.30 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.31 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1606,6 +1606,7 @@ header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#f
 
 .guias-anteriores{margin:0 0 14px}
 .guias-anteriores > .ga-boton{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:2px solid #8FB3DA;border-radius:16px;background:#fff;color:#2F5F96;font:800 17px Karla,sans-serif;cursor:pointer}
+.ga-boton .ga-titulo{text-align:center;text-wrap:balance}.ga-boton .ga-titulo>span{display:block;font-size:.88em;margin-top:2px}
 .guias-anteriores > .ga-boton::-webkit-details-marker{display:none}
 .guias-anteriores[open] > .ga-boton .ga-tri{transform:rotate(180deg)}
 .guias-anteriores > .ga-lista{margin-top:12px}
@@ -3029,7 +3030,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.30';
+  const APP_VERSION = 'V17.31';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5201,9 +5202,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return '<div class="panel-badge">' + (icono ? '<span class="panel-icono">' + iconoCiclo(icono) + '</span>' : '') + '<span>' + titulo + '</span></div>';
   }
 
-  // La guía se da por «abierta» esta semana cuando entra en sus prácticas
+  // Solo cuenta la confirmación al final de la guía.
   function claveGuiaVista(){ return 'guia_vista_' + (state.me || ''); }
-  let lecturaContada = false, relojLecturaGuia = null;
+  const lecturasConfirmadas = new Set();
   function lecturasSemana(){
     const clave = claveGuiaVista();
     if(localStorage.getItem(clave) !== currentWeekShort) return 0;
@@ -5218,18 +5219,19 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       : 'Recibida' + (n ? ' y leída ' + (n === 1 ? 'una vez' : n + ' veces') : '');
     return '<span class="etiqueta-recibida">' + texto + '</span>';
   }
-  function marcarGuiaVista(){
-    if(lecturaContada) return;
-    try {
-      const veces = lecturasSemana() + 1;
+  function lecturasGuia(clave, actual){
+    const guardado = localStorage.getItem(claveGuiaVista() + '_parte_' + clave);
+    return guardado === null && actual ? lecturasSemana() : Number(guardado) || 0;
+  }
+  function marcarGuiaVista(clave, actual){
+    const veces = lecturasGuia(clave, actual) + 1;
+    if(actual){
       localStorage.setItem(claveGuiaVista() + '_contador', JSON.stringify({semana:currentWeekShort, veces}));
       localStorage.setItem(claveGuiaVista(), currentWeekShort);
-      lecturaContada = true;
-    } catch(e){}
-  }
-  function contarLecturaGuia(){
-    if(relojLecturaGuia || lecturaContada) return;
-    relojLecturaGuia = setTimeout(() => { if(state.view === 'practicas') marcarGuiaVista(); }, 60000);
+    }
+    localStorage.setItem(claveGuiaVista() + '_parte_' + clave, String(veces));
+    lecturasConfirmadas.add(clave);
+    return veces;
   }
   // Plan Libre: la guía nueva se abre el primer lunes de cada mes. Devuelve el próximo, p. ej. «lunes 7 de diciembre» (25-11-2026)
   function proximaGuiaMensual(){
@@ -8733,6 +8735,14 @@ lo que haces cada día es lo que vas a ser.`;
       };
       caja.closest('.duo-item').addEventListener('toggle', e => { if(e.target.open) centrarParte(); });
       const clave = textoGuia.dataset.sem || '';
+      const actual = !!caja.closest('.duo-item').querySelector('.duo-actual-tit');
+      const pintarFin = () => {
+        let veces = 0;
+        try { veces = lecturasGuia(clave, actual); } catch(e){}
+        sig.disabled = lecturasConfirmadas.has(clave);
+        const accion = veces ? 'He vuelto a leer la guía' : 'He terminado de leer la guía';
+        sig.textContent = 'Fin parte ' + total + '\n✓ ' + accion;
+      };
       const ir = (n, sinSubir) => {
         if(!sinSubir && n !== i && lector.activo && lector.caja === caja) lectorParar();
         i = Math.max(0, Math.min(total - 1, n));
@@ -8742,7 +8752,7 @@ lo que haces cada día es lo que vas a ser.`;
         parte.textContent = 'Parte ' + (i + 1) + ' de ' + total;
         caps.forEach((c, k) => c.classList.toggle('activo', k === i));
         caja.querySelectorAll('.guia-final').forEach(x => { x.hidden = i < total - 1; });
-        if(caja.closest('.duo-item').querySelector('.duo-actual-tit')){
+        if(actual){
           raiz.querySelectorAll('.guias-anteriores').forEach(grupo => { grupo.hidden = i < total - 1; });
         }
         pos.textContent = (i + 1) + ' / ' + total;
@@ -8751,17 +8761,23 @@ lo que haces cada día es lo que vas a ser.`;
         if(i < total - 1){
           sig.textContent = 'Fin parte ' + (i + 1) + '\nSigue la parte ' + (i + 2) + ' · ' + caps[i + 1].dataset.titulo + ' →';
           sig.classList.remove('fin');
+          sig.disabled = false;
+          if(!sinSubir) lecturasConfirmadas.delete(clave);
         }
-        else { sig.textContent = 'Fin parte ' + total + '\n✓ He terminado la guía'; sig.classList.add('fin'); }
+        else { pintarFin(); sig.classList.add('fin'); }
         if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (mandos.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
       };
       caja._irCap = ir;
       ant.onclick = () => ir(i - 1);
       sig.onclick = () => {
         if(i < total - 1) return ir(i + 1);
-        try { marcarGuiaVista(); } catch(e){}
+        if(lecturasConfirmadas.has(clave)) return;
+        let veces;
+        try { veces = marcarGuiaVista(clave, actual); }
+        catch(e){ avisoBreve('No se pudo guardar la lectura en este dispositivo.'); return; }
+        pintarFin();
         try { sonidoTing(); } catch(e){}
-        avisoBreve('¡Guía leída! Ahora, a practicar.');
+        avisoBreve(veces === 1 ? '¡Guía leída una vez!' : '¡Guía leída ' + veces + ' veces!');
       };
       ir((window._capGuia || {})[clave] || 0, true);
     });
@@ -8837,7 +8853,7 @@ lo que haces cada día es lo que vas a ser.`;
         else anteriores.push(fila);
       });
       const grupo = (titulo, filas, clase, icono) => filas.length
-        ? `<details class="guias-anteriores ${clase}"><summary class="ga-boton"><i data-ico=${icono}></i>${titulo} (${filas.length})<span class="ga-tri" aria-hidden="true">▼</span></summary><div class="ga-lista">${filas.join('')}</div></details>` : '';
+        ? `<details class="guias-anteriores ${clase}"><summary class="ga-boton"><i data-ico=${icono}></i><span class="ga-titulo">${titulo}<span>(${filas.length})</span></span><span class="ga-tri" aria-hidden="true">▼</span></summary><div class="ga-lista">${filas.join('')}</div></details>` : '';
       cuerpo += grupo('Tus guías anteriores', anteriores, 'guia-previas', 'libro');
       cuerpo += grupo('Tus próximas guías', proximas, 'guia-proximas', 'candado');
       cuerpo += `</div>`;
@@ -8851,7 +8867,6 @@ lo que haces cada día es lo que vas a ser.`;
 
   function renderPracticasView(){
     if(state.prevView === 'practicas') state.prevView = 'panel';   // al volver de "Tu plan"
-    contarLecturaGuia();
     renderBackTopbar('<i data-ico=libro></i>GUÍA SEMANAL');
     const bInicio = app.querySelector('.topbar #btnVolver');
     bInicio.onclick = () => { state.desdeViaje = false; state.volverUtil = false; irAlPanel(); };
@@ -9142,9 +9157,7 @@ lo que haces cada día es lo que vas a ser.`;
       if(state.view === 'practicas') marcarPracticaAbierta();
     }
     if(state.view !== 'practicas'){
-      clearTimeout(relojLecturaGuia);
-      relojLecturaGuia = null;
-      lecturaContada = false;
+      lecturasConfirmadas.clear();
       window._capGuia = {};
     }
     if(MODO_IOS && state.view === 'planes'){ state.view = 'panel'; state.panelSub = null; }   // en iPhone no hay planes (normas de Apple)
