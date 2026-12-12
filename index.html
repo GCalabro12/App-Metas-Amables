@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.39 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.40 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3047,7 +3047,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.39';
+  const APP_VERSION = 'V17.40';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7213,7 +7213,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       'Nueva sección <b>Novedades</b> en Utilidades: aquí verás lo nuevo de cada versión.',
       'En la tarjeta de tu planta, en Inicio, aparece <b>tu meta escrita</b> debajo del título.' ] },
     { v: 'V11.64', f: '7 de octubre de 2026', n: [
-      '<b>La cosecha</b>: cuando se cumple el plazo de tu meta llega el «tiempo de cosecha», y en el Viaje el último paso es «Cosecha tu meta».' ] },
+      '<b>La cosecha</b>: cuando se cumple el plazo de tu meta llega el «tiempo de cosecha», y en el Viaje el último paso es «¿Has conseguido tu meta?».' ] },
     { v: 'V11.63', f: '7 de octubre de 2026', n: [
       '<b>La planta es tu meta</b>: la siembras al sellar tu compromiso, la riegas con tu práctica y la cosechas al final.',
       'El jardinero cuida <b>tres huertos</b>: el del aprendizaje, el de la sanación y el de la atención plena.' ] },
@@ -11767,7 +11767,6 @@ lo que haces cada día es lo que vas a ser.`;
   function extrasViaje(){
     const l = [
       { titulo: 'Comparte una frase con alguien', sub: 'Elige una frase motivadora y regálasela', ir: 'frases' },
-      { titulo: 'Elige una música para tu práctica', sub: 'La misma música, cada vez: será tu señal', ir: 'musica' },
       { titulo: 'Habla con Prácti', sub: 'Cuéntale cómo te va o pregúntale una duda', ir: 'habla' }
     ];
     // Es el mismo juego de Inicio: solo se propone cuando ya está desbloqueado (15 días registrados) y no está quitado en «Mostrar» (25-11-2026)
@@ -11972,6 +11971,7 @@ lo que haces cada día es lo que vas a ser.`;
       if(!prueba) try {
         const d = state.gamifica && state.gamifica.datosFormulario;
         if(d && meta){ const l = Array.isArray(d.metasLogradas) ? d.metasLogradas : (d.metasLogradas = []); if(!l.some(x => x.meta === meta && x.desde === (d.fechaMeta || ''))) l.push({ meta, desde: d.fechaMeta || '', logrado: hoyISO() }); }
+        if(state.view === 'viaje') render();
       } catch(e){}
       try { launchConfetti(); sonidoLogro(); } catch(e){}
       pantalla('¡Enhorabuena!',
@@ -12030,6 +12030,7 @@ lo que haces cada día es lo que vas a ser.`;
     inicio();
     document.body.appendChild(capa);
   }
+  let vozViaje = null, relojViaje;
   function pasosViaje(){
     const pasos = [];
     const plan1 = tienePlan('guias'), plan2 = tienePlan('sesiones');
@@ -12053,12 +12054,29 @@ lo que haces cada día es lo que vas a ser.`;
     pasos.push({ id: 'contrato', titulo: 'Compromiso trimestral', hecho: contrato, plan: plan1 ? '' : '👑 Plan Guías', bloqueo: (contrato || vistaAlguna) ? '' : 'Aún no desbloqueado', sub: contrato ? 'Sellado hasta el ' + fechaCorta(finTrim) + ' ' + finTrim.getFullYear() : 'Siembra tu meta con tu sello' });
     const ep = estadoPosit(), pg = positGuardado();
     const nota = !!(pg && (pg.mes || pg.trimestre) === mesClave()) || ep.estado === 'guardado';
-    pasos.push({ id: 'nota', titulo: ep.estado === 'abrir' && !nota ? 'Abre la nota que te dejaste' : 'Nota a tu yo: próximo mes (' + fechaCorta(ep.estado === 'guardado' && ep.abre ? ep.abre : ultimoLunes(mesClave())) + ')', hecho: nota, plan: (plan1 || premioRetoDesbloqueado('nota')) ? '' : '👑 Plan Guías', bloqueo: (nota || contrato || ep.estado === 'abrir') ? '' : 'Aún no desbloqueado', sub: nota ? 'Guardada en la caja hasta ese lunes' : ep.estado === 'abrir' ? '¡Ya puedes abrirla!' : 'Se abrirá el primer lunes del mes que viene' });
+    const fechaMes = ep.estado === 'guardado' && ep.abre ? ep.abre : ultimoLunes(mesClave());
+    const fechaTrim = lunesProximoTrimestre();
+    const voz = vozViaje && vozViaje.usuario === state.me ? vozViaje.fecha : '';
+    pasos.push({ id: 'nota', titulo: ep.estado === 'abrir' && !nota ? 'Abre la nota que te dejaste' : 'Nota a tu yo: próximo mes (' + fechaCorta(fechaMes) + ')', hecho: nota, plan: (plan1 || premioRetoDesbloqueado('nota')) ? '' : '👑 Plan Guías', bloqueo: (nota || contrato || ep.estado === 'abrir') ? '' : 'Aún no desbloqueado', sub: nota ? 'Guardada en la caja hasta ese lunes' : ep.estado === 'abrir' ? '¡Ya puedes abrirla!' : 'Se abrirá el primer lunes del mes que viene' });
     const c = cartaGuardada(), ab = aperturaCarta(c);
     const carta = !!(ab && ab > new Date());
     pasos.push({ id: 'carta', titulo: 'Nota a tu yo: final de trimestre (' + fechaCorta(ab && carta ? ab : lunesProximoTrimestre()) + ')', hecho: carta, plan: plan2 ? '' : (MODO_IOS ? '👑👑 Grupo de apoyo' : '👑👑 Plan Guías + Grupo'), bloqueo: (carta || nota) ? '' : 'Aún no desbloqueado', sub: carta ? 'Cerrada hasta ese lunes' : 'Se abrirá el primer lunes del próximo trimestre' });
+    // Una sola nota cubre todas las tareas que se abren el mismo día.
+    for(const paso of pasos){
+      if(paso.hecho || paso.plan) continue;
+      const mensual = paso.id === 'nota' && ep.estado === 'escribir';
+      if(!mensual && paso.id !== 'carta') continue;
+      const fecha = mensual ? fechaMes : fechaTrim;
+      const otra = mensual ? (carta && ab) : (ep.estado === 'guardado' && ep.abre);
+      if((otra && isoLocal(otra) === isoLocal(fecha)) || voz === isoLocal(fecha)){
+        paso.hecho = true;
+        paso.bloqueo = '';
+        paso.cubierta = true;
+        paso.sub = 'Ya tienes una nota para el ' + diaUnoTexto(fecha);
+      }
+    }
     const diario = meta && diaHechoFecha(ahoraRegistro()) > 0;
-    pasos.push({ id: 'diario', titulo: 'Marca tu práctica de hoy', hecho: diario, bloqueo: meta ? '' : 'Aún no desbloqueado', sub: diario ? 'Hecho hoy' : 'Toca el día cuando la hagas' });
+    if(new Date().getHours() >= 20) pasos.push({ id: 'diario', titulo: 'Marca tu práctica de hoy', hecho: diario, bloqueo: meta ? '' : 'Aún no desbloqueado', sub: diario ? 'Hecho hoy' : 'Toca el día cuando la hagas' });
     if(registraLunes()){
       const lunes = !registroPendienteEstaSemana();
       pasos.push({ id: 'lunes', titulo: 'Lunes de compromiso con el grupo', hecho: lunes, sub: lunes ? 'Hecho esta semana' : (new Date().getDay() === 1 ? 'Hoy es lunes: tu compromiso de esta semana' : 'Tu compromiso de esta semana') });
@@ -12082,6 +12100,7 @@ lo que haces cada día es lo que vas a ser.`;
     document.body.appendChild(a); setTimeout(() => a.remove(), 2600);
   }
   function irAPaso(p){
+    if(p.cubierta){ avisoBreve(p.sub); return; }
     if(p.plan){ avisoCorona(p.id === 'carta' ? 'La carta a tu yo del futuro es del Plan Guías + Grupo' : 'Este paso es del Plan Guías'); return; }
     if(p.bloqueo && !p.hecho){ avisoBreve(p.bloqueo); return; }
     if(p.id === 'reflexion'){ abrirReflexion(); return; }
@@ -12119,7 +12138,7 @@ lo que haces cada día es lo que vas a ser.`;
     const texto = String(d.metaTexto || textosCiclo().meta || '').trim();
     const hoy = new Date();
     const fecha = vencimientoMeta() || finTrimestreActual();
-    return { texto, fecha, hecho: d.plazoConseguida === true && !!d.plazoRespondido && (!d.fechaMeta || d.plazoRespondido >= d.fechaMeta) };
+    return { texto, fecha, hecho: (d.metasLogradas || []).some(x => x.meta === texto && x.desde === (d.fechaMeta || '')) || d.plazoConseguida === true && !!d.plazoRespondido && (!d.fechaMeta || d.plazoRespondido >= d.fechaMeta) };
   }
   function metaFinalHTML(){
     const m = metaFinalViaje();
@@ -12127,8 +12146,8 @@ lo que haces cada día es lo que vas a ser.`;
     return '<div class="viaje-puntos" aria-hidden="true"><i></i><i></i><i></i></div>'
       + '<button type="button" class="viaje-paso viaje-final' + (m.hecho ? ' hecho' : '') + '" style="--c:#E0A21B">'
       + '<span class="viaje-col"><span class="viaje-punto">' + iconoPaso('final') + '</span></span>'
-      + '<span class="viaje-tx"><b>' + (m.hecho ? '¡Meta cosechada!' : 'Cosecha tu meta') + '</b>'
-      + '<small>' + (m.texto ? escapeAttr(m.texto) + ' · ' : '') + (m.hecho ? 'cosechada' : 'Cuando la consigas, márcalo aquí · antes del ' + cuando) + '</small></span></button>';
+      + '<span class="viaje-tx"><b>' + (m.hecho ? '¡Meta cosechada!' : m.texto ? '¿Has conseguido tu meta?' : 'Define tu meta') + '</b>'
+      + '<small>' + (m.texto ? escapeAttr(m.texto) + ' · ' : '') + (m.hecho ? 'cosechada' : m.texto ? 'Fecha objetivo: ' + cuando + '. Toca para indicar cómo te ha ido.' : 'Elige tu meta del trimestre') + '</small></span></button>';
   }
   function renderViaje(){
     const r = resumenViaje();
@@ -12139,9 +12158,37 @@ lo que haces cada día es lo que vas a ser.`;
     const caja = el('<div class="viaje"><h1 class="viaje-titulo">Viaje</h1>'
       + '<div class="viaje-banner" style="background-image:url(' + VIAJE_BANNER + ')"><span class="viaje-trim">' + escapeAttr(trimestreClave()) + '</span><div class="viaje-banner-tx"><b>' + r.hechos + '/' + r.total + '</b> pasos logrados<br><b>' + r.pct + ' %</b> completado</div></div>'
       + '<div class="viaje-lista">' + r.pasos.filter(p => p.hecho).concat(r.pasos.filter(p => !p.hecho)).map((p, i) => pasoViajeHTML(p, p.hecho ? 'hecho' : p === r.ahora ? 'ahora' : (p.plan || p.bloqueo) ? 'bloq' : 'pendiente', false)).join('') + metaFinalHTML() + '</div></div>').firstElementChild;
-    const fin = caja.querySelector('.viaje-final'); if(fin) fin.onclick = () => { state.prevView = 'viaje'; state.view = 'panel'; state.panelSub = 's4'; window.scrollTo(0,0); render(); };
+    const fin = caja.querySelector('.viaje-final');
+    if(fin) fin.onclick = () => {
+      const m = metaFinalViaje();
+      if(m.texto && !m.hecho){ abrirFinMeta('elegir'); return; }
+      state.prevView = 'viaje';
+      state.view = m.hecho ? 'historial' : 'panel';
+      state.panelSub = m.hecho ? null : 's4';
+      window.scrollTo(0,0); render();
+    };
     caja.querySelectorAll('.viaje-paso[data-id]').forEach(b => b.onclick = () => { const p = r.pasos.find(x => x.id === b.dataset.id); if(p) irAPaso(p); });
     app.appendChild(caja);
+    clearTimeout(relojViaje);
+    const ahora = new Date(), cambio = new Date(ahora);
+    cambio.setHours(ahora.getHours() < 20 ? 20 : 24, 0, 0, 0);
+    const actualizar = () => { if(state.view === 'viaje' && caja.isConnected) render(); };
+    relojViaje = setTimeout(actualizar, cambio - ahora + 100);
+    const usuario = state.me;
+    const lunes = lunesDe(ahora), proximo = new Date(lunes);
+    proximo.setDate(proximo.getDate() + 7);
+    const fecha = isoLocal(proximo);
+    if(tienePlan('sesiones') && r.pasos.some(p => !p.hecho && (
+      (p.id === 'nota' && estadoPosit().estado === 'escribir' && isoLocal(ultimoLunes(mesClave())) === fecha) ||
+      (p.id === 'carta' && isoLocal(lunesProximoTrimestre()) === fecha)))){
+      vozDescargar(isoLocal(lunes)).then(url => {
+        if(!url) return;
+        URL.revokeObjectURL(url);
+        if(state.me !== usuario) return;
+        vozViaje = { usuario, fecha };
+        actualizar();
+      }).catch(() => {});
+    }
     // (26-11-2026: el recuadro «Mostrar» del Viaje se quitó: solo tenía una opción, las notas a tu yo del futuro, que se pueden quitar desde Registro)
   }
   // ===== Avisos en el móvil: «Tu planta tiene sed» a las 20:00 si aún no has marcado tu práctica =====
