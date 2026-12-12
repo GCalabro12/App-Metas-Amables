@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.19 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.20 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1051,7 +1051,6 @@ body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E
 .guia-progreso{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 6px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
 .guia-progreso::before{content:"";display:block;height:6px;border-radius:99px;background:#E3ECF7}
 .guia-progreso i{position:absolute;left:18px;top:8px;height:6px;border-radius:99px;background:#4F7FB5;transition:width .35s ease;max-width:calc(100% - 36px)}
-.guia-progreso span{display:block;margin-top:5px;font-size:12.5px;font-weight:700;color:#2F5F93}
 body.theme-dark .guia-progreso{background:var(--surface)}
 .historia-capa{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;background:#fff;color:#2E2E2E;font-family:Karla,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .historia-capa.hs-degradado{background:linear-gradient(170deg,#3B2A8C 0%,#6A2C91 45%,#B0306A 100%);color:#fff}
@@ -2995,7 +2994,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.19';
+  const APP_VERSION = 'V17.20';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8629,11 +8628,16 @@ lo que haces cada día es lo que vas a ser.`;
 
   // ===== La guía por capítulos («Hola…», Objetivo, Tu práctica de la semana, Cierre y reflexión) =====
   // Cada título de Markdown (#, ##, ###) empieza un capítulo; se ve uno cada vez con «Anterior / Siguiente».
-  function rangoSemanaGuia(b){
+  function rangoSemanaGuia(b, actual = false){
     const { inicio, finExclusivo } = rangoSemana(b);
     const fin = new Date(finExclusivo);
     fin.setDate(fin.getDate() - 1);
     const mes = d => monthNamesEs[d.getMonth()];
+    if(actual){
+      const cambioMes = inicio.getMonth() !== fin.getMonth();
+      return 'del lunes ' + inicio.getDate() + (cambioMes ? ' de ' + mes(inicio) : '')
+        + ' al domingo ' + fin.getDate() + ' de ' + mes(fin);
+    }
     return inicio.getMonth() === fin.getMonth()
       ? 'del ' + inicio.getDate() + ' al ' + fin.getDate() + ' de ' + mes(fin)
       : 'del ' + inicio.getDate() + ' ' + mes(inicio).slice(0,3) + ' al ' + fin.getDate() + ' ' + mes(fin).slice(0,3);
@@ -8669,7 +8673,7 @@ lo que haces cada día es lo que vas a ser.`;
       const caps = Array.from(caja.querySelectorAll('.guia-cap')), total = caps.length;
       const ant = nav.querySelector('.guia-ant'), sig = nav.querySelector('.guia-sig'), pos = nav.querySelector('.guia-pos');
       const barra = document.createElement('div'); barra.className = 'guia-progreso';
-      barra.innerHTML = '<i></i><span></span>';
+      barra.innerHTML = '<i></i>';
       const textoGuia = caja.querySelector('.guia-texto'); textoGuia.parentNode.insertBefore(barra, textoGuia);
       let i = 0;
       const clave = textoGuia.dataset.sem || '';
@@ -8683,7 +8687,6 @@ lo que haces cada día es lo que vas a ser.`;
         }
         pos.textContent = (i + 1) + ' / ' + total;
         barra.querySelector('i').style.width = Math.round((i + 1) * 100 / total) + '%';
-        barra.querySelector('span').textContent = 'Parte ' + (i + 1) + ' de ' + total;
         ant.style.visibility = i === 0 ? 'hidden' : 'visible';
         if(i < total - 1){
           sig.textContent = 'Fin parte ' + (i + 1) + '\nSigue la parte ' + (i + 2) + ' · ' + caps[i + 1].dataset.titulo + ' →';
@@ -8744,7 +8747,7 @@ lo que haces cada día es lo que vas a ser.`;
         } else {
           const esActual = i === idxActual;
           const nodoClase = esActual ? 'duo-nodo duo-actual' : 'duo-nodo duo-hecha';
-          const icono = esActual ? '<i data-ico=plan></i>' : '✓';
+          const icono = esActual ? '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path fill="#FFDC42" stroke="#FFDC42" stroke-linejoin="round" d="M12 2l3 6.5 7 .9-5.1 5 1.3 7L12 18l-6.2 3.4 1.3-7L2 9.4l7-.9Z"/></svg>' : '✓';
           let extra = '';
           if(esActual){
             const yaValorado = state.miValoracion !== null && state.miValoracion !== undefined;
@@ -8758,7 +8761,7 @@ lo que haces cada día es lo que vas a ser.`;
               </div>`;
           }
           fila += `<details class="duo-item" ${esActual ? 'open' : ''}>
-            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu práctica de la semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b) + '</small>' : rangoSemanaGuia(b)}</span></summary>
+            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b, true) + '</small>' : rangoSemanaGuia(b)}</span></summary>
             <div class="duo-contenido">
               <div class="guia-lector">
                 <button type="button" class="lector-btn" data-acc="play"><i data-ico=altavoz></i>Oír</button>
