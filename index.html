@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.41 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.42 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -875,6 +875,8 @@ body.con-tabbar:has(.banda-fin-plan) #app{padding-bottom:calc(28vh + 80px)}
 .viaje-trim{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.85);color:#4B3BC9;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .viaje-banner-tx{position:absolute;right:16px;bottom:14px;text-align:right;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .viaje-banner-tx b{font-size:26px}
+.viaje-felicidades{margin:0 0 20px;padding:14px 16px;text-align:center;background:#edf8ec;color:#225c32;border:2px solid #78ab76;border-radius:16px;font:600 16px/1.35 Karla,sans-serif;text-wrap:balance}
+.viaje-felicidades strong{display:block;font:900 22px/1.25 Nunito,sans-serif;margin-bottom:4px}
 .viaje-lista{display:flex;flex-direction:column}
 .viaje-paso{display:flex;align-items:flex-start;gap:14px;background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
 .viaje-col{display:flex;flex-direction:column;align-items:center;flex:0 0 56px}
@@ -3048,7 +3050,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.41';
+  const APP_VERSION = 'V17.42';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -12158,6 +12160,7 @@ lo que haces cada día es lo que vas a ser.`;
     app.appendChild(cab);
     const caja = el('<div class="viaje"><h1 class="viaje-titulo">Pasos del viaje trimestral</h1>'
       + '<div class="viaje-banner" style="background-image:url(' + VIAJE_BANNER + ')"><span class="viaje-trim">' + escapeAttr(trimestreClave()) + '</span><div class="viaje-banner-tx"><b>' + r.hechos + '/' + r.total + '</b> pasos logrados<br><b>' + r.pct + ' %</b> completado</div></div>'
+      + (r.total > 0 && r.hechos === r.total ? '<div class="viaje-felicidades" role="status"><strong>¡Felicidades!</strong>Por ahora tienes todos los pasos hechos de este trimestre.</div>' : '')
       + '<div class="viaje-lista">' + r.pasos.filter(p => p.hecho).concat(r.pasos.filter(p => !p.hecho)).map((p, i) => pasoViajeHTML(p, p.hecho ? 'hecho' : p === r.ahora ? 'ahora' : (p.plan || p.bloqueo) ? 'bloq' : 'pendiente', false)).join('') + metaFinalHTML() + '</div></div>').firstElementChild;
     const fin = caja.querySelector('.viaje-final');
     if(fin) fin.onclick = () => {
