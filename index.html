@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.31 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.32 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1997,7 +1997,7 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .historial-item{position:relative;border:2px solid #E39A9A;margin:0 0 12px}
 .historial-item.actual{border-color:#C0392B;box-shadow:0 4px 12px rgba(192,57,43,.15)}
 .historial-etiqueta{position:absolute;top:-10px;right:12px;background:#C0392B;color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
-.historial-fechas{font-weight:800;font-size:16px;margin:0 0 7px;text-wrap:balance}
+.historial-fechas{font-weight:800;font-size:clamp(13px,4.1vw,16px);margin:0 0 7px;text-wrap:balance}
 .historial-semanas{display:inline-block;margin:0 0 12px;padding:3px 10px;border-radius:8px;background:#E6EFF9;color:#244F80;font-size:14px;font-weight:700}
 .historial-meta{font-size:16px;font-weight:700;margin:0 0 8px;overflow-wrap:anywhere}
 .historial-practica{font-size:15px;margin:0 0 8px;overflow-wrap:anywhere}
@@ -3030,7 +3030,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.31';
+  const APP_VERSION = 'V17.32';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10721,9 +10721,8 @@ lo que haces cada día es lo que vas a ser.`;
     const periodo = x => {
       const fin = new Date(x.hasta);
       fin.setDate(fin.getDate() + 6);
-      const fecha = d => d.getDate() + ' de ' + monthNamesEs[d.getMonth()];
-      return 'Del ' + fecha(x.desde) + ' de ' + x.desde.getFullYear() + ' al ' + fecha(fin)
-        + (fin.getFullYear() === x.desde.getFullYear() ? '' : ' de ' + fin.getFullYear());
+      const fecha = d => d.getDate() + ' ' + monthNamesEs[d.getMonth()].slice(0, 3).toUpperCase();
+      return 'Del ' + fecha(x.desde) + ' al ' + fecha(fin) + ' ' + fin.getFullYear();
     };
     const caja = el('<div class="historial"></div>').firstElementChild;
     const logros = (((state.gamifica && state.gamifica.datosFormulario) || {}).metasLogradas || []).slice().reverse();
