@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.18 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.19 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1028,10 +1028,10 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 .guia-cap.activo{display:block;animation:capEntra .25s ease-out}
 @keyframes capEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .guia-cap>p:first-child b:only-child{display:block;font-family:Nunito,serif;font-size:22px;color:#2F5F93;margin:4px 0 2px}
-.guia-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
-.guia-ant{background:none;border:0;color:#2F5F93;font:700 15px Karla,sans-serif;cursor:pointer;padding:10px 4px}
+.guia-nav{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
+.guia-ant{justify-self:start;background:none;border:0;color:#2F5F93;font:700 15px Karla,sans-serif;cursor:pointer;padding:10px 4px}
 .guia-pos{font-size:13px;color:var(--ink-soft);white-space:nowrap}
-.guia-sig{flex:1;max-width:66%;padding:13px 14px;border:0;border-radius:14px;background:#4F7FB5;color:#fff;font:700 15.5px Karla,sans-serif;cursor:pointer;text-align:center}
+.guia-sig{grid-column:1/-1;width:100%;white-space:pre-line;line-height:1.4;padding:13px 14px;border:0;border-radius:14px;background:#32649B;color:#fff;font:700 15.5px Karla,sans-serif;cursor:pointer;text-align:center}
 .guia-sig.fin{background:#2E9E4F}
 /* La barra sigue dentro de su guía para conservar los controles de cada semana. */
 .guia-ancha details.duo-item[open] .guia-lector{
@@ -2995,7 +2995,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.18';
+  const APP_VERSION = 'V17.19';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8658,7 +8658,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(actual.lineas.join('').trim()) caps.push(actual);
     if(caps.length < 2) return { html: miniMarkdown(texto), nav: '' };
     const nombre = (c, i) => { const t = c.titulo || (i === 0 ? 'Introducción' : 'Capítulo ' + (i + 1)); return t.length > 34 ? t.slice(0, 33).trim() + '…' : t; };
-    const html = caps.map((c, i) => '<section class="guia-cap' + (i === 0 ? ' activo' : '') + '" data-cap="' + i + '" data-nombre="' + escapeAttr(nombre(c, i)) + '">' + miniMarkdown(c.lineas.join('\n')) + '</section>').join('');
+    const html = caps.map((c, i) => '<section class="guia-cap' + (i === 0 ? ' activo' : '') + '" data-cap="' + i + '" data-titulo="' + escapeAttr(c.titulo || nombre(c, i)) + '" data-nombre="' + escapeAttr(nombre(c, i)) + '">' + miniMarkdown(c.lineas.join('\n')) + '</section>').join('');
     const nav = '<div class="guia-nav" data-total="' + caps.length + '"><button type="button" class="guia-ant">← Anterior</button><span class="guia-pos">1 / ' + caps.length + '</span><button type="button" class="guia-sig"></button></div>';
     return { html, nav };
   }
@@ -8678,11 +8678,17 @@ lo que haces cada día es lo que vas a ser.`;
         (window._capGuia = window._capGuia || {})[clave] = i;
         caps.forEach((c, k) => c.classList.toggle('activo', k === i));
         caja.querySelectorAll('.guia-final').forEach(x => { x.hidden = i < total - 1; });
+        if(caja.closest('.duo-item').querySelector('.duo-actual-tit')){
+          raiz.querySelectorAll('.guias-anteriores').forEach(grupo => { grupo.hidden = i < total - 1; });
+        }
         pos.textContent = (i + 1) + ' / ' + total;
         barra.querySelector('i').style.width = Math.round((i + 1) * 100 / total) + '%';
-        barra.querySelector('span').textContent = caps[i].dataset.nombre + ' · ' + (i + 1) + ' de ' + total;
+        barra.querySelector('span').textContent = 'Parte ' + (i + 1) + ' de ' + total;
         ant.style.visibility = i === 0 ? 'hidden' : 'visible';
-        if(i < total - 1){ sig.textContent = 'Siguiente: ' + caps[i + 1].dataset.nombre + ' →'; sig.classList.remove('fin'); }
+        if(i < total - 1){
+          sig.textContent = 'Fin parte ' + (i + 1) + '\nSigue la parte ' + (i + 2) + ' · ' + caps[i + 1].dataset.titulo + ' →';
+          sig.classList.remove('fin');
+        }
         else { sig.textContent = '✓ He terminado la guía'; sig.classList.add('fin'); }
         if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
       };
@@ -8752,7 +8758,7 @@ lo que haces cada día es lo que vas a ser.`;
               </div>`;
           }
           fila += `<details class="duo-item" ${esActual ? 'open' : ''}>
-            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b) + '</small>' : rangoSemanaGuia(b)}</span></summary>
+            <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu práctica de la semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b) + '</small>' : rangoSemanaGuia(b)}</span></summary>
             <div class="duo-contenido">
               <div class="guia-lector">
                 <button type="button" class="lector-btn" data-acc="play"><i data-ico=altavoz></i>Oír</button>
