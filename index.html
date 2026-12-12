@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.22 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.23 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3005,7 +3005,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.22';
+  const APP_VERSION = 'V17.23';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10376,7 +10376,7 @@ lo que haces cada día es lo que vas a ser.`;
       // Viene de «Regar» (la planta de Inicio): baja hasta donde se marca el día de hoy
       if(state.abrirCalDiario){ state.abrirCalDiario = false; setTimeout(() => { const r = (tDias.hidden ? calHist : tDias).getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - 70, behavior: 'smooth' }); }, 60); }
       // Contrato de compromiso del trimestre (Plan Guías), en su recuadro
-      const contrato = el('<div class="card pergamino contrato-registro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=documento></i>Mi contrato de compromiso</p><p style="margin:0 0 8px;font-size:14px">' + (contratoGuardado() ? 'Ya hiciste y sellaste tu compromiso de este trimestre.' : 'Siembra tu meta del trimestre: comprométete contigo y séllalo con tu dedo.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#75451D">' + (!tienePlan('guias') ? '👑 Compromiso trimestral' : contratoGuardado() ? 'Ver mi compromiso trimestral' : 'Compromiso trimestral') + '</button></div>');
+      const contrato = el('<div class="card pergamino contrato-registro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=documento></i>Mi compromiso personal</p><p style="margin:0 0 8px;font-size:14px">' + (contratoGuardado() ? 'Ya hiciste y sellaste tu compromiso de este trimestre.' : 'Siembra tu meta del trimestre: comprométete contigo y séllalo con tu dedo.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#75451D">' + (!tienePlan('guias') ? '👑 Compromiso trimestral' : contratoGuardado() ? 'Ver mi compromiso trimestral' : 'Compromiso trimestral') + '</button></div>');
       contrato.querySelector('button').onclick = () => {
         if(!tienePlan('guias')){ avisoCorona('El contrato de compromiso es del Plan Guías'); return; }
         sonidoTing(); state.view = 'contrato'; window.scrollTo(0,0); render();
@@ -10384,12 +10384,12 @@ lo que haces cada día es lo que vas a ser.`;
       app.appendChild(contrato);
       // Lunes de compromiso con el grupo (solo Plan Guías + Grupo), en su recuadro
       if(registraLunes()){
-        const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p>'
+        const lunes = el('<div class="card pergamino contrato-registro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p>'
           + (registroPendienteEstaSemana()
             ? '<p style="margin:0 0 8px">Consulta el compromiso de esta semana.</p>'
             : '<p style="margin:0 0 4px;color:#267236;font-weight:800">Esta semana ya hecho</p>'
               + '<div style="container-type:inline-size"><p style="margin:0 0 8px;font-size:14px;font-size:clamp(12px,5.2cqi,16px)">Próximo: ' + textoProximoLunes(true) + '</p></div>')
-          + '<button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
+          + '<button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#75451D">Ir al lunes de compromiso</button></div>');
         lunes.querySelector('button').onclick = () => { state.view = 'checkin'; state.regPaso = null; window.scrollTo(0,0); render(); };
         app.appendChild(lunes);
       }
