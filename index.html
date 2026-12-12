@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.40 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.41 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -870,6 +870,7 @@ body.con-tabbar:has(.banda-fin-plan) #app{padding-bottom:calc(28vh + 80px)}
 .cab-insta{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;color:#C13584;margin-right:4px}
 .cab-insta svg{width:24px;height:24px}
 .viaje-titulo{font-family:Nunito,serif;font-size:30px;font-weight:700;margin:4px 0 14px;color:var(--ink)}
+.viaje>.viaje-titulo{font-size:clamp(19px,6vw,30px);line-height:1.2;text-wrap:balance}
 .viaje-banner{position:relative;height:150px;border-radius:16px;background-size:cover;background-position:center;margin:0 0 20px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .viaje-trim{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.85);color:#4B3BC9;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .viaje-banner-tx{position:absolute;right:16px;bottom:14px;text-align:right;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -3047,7 +3048,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.40';
+  const APP_VERSION = 'V17.41';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8046,7 +8047,7 @@ lo que haces cada día es lo que vas a ser.`;
       : v === 'utilidades' ? ['', 'Utilidades', '#5B3FA8']
       : v === 'progreso' ? ['', 'Progreso', '']
       : v === 'perfil' ? ['', 'Perfil', '']
-      : v === 'viaje' ? ['', 'Viaje', ''] : null;   // 26-11-2026: Viaje también con flecha, logo y título
+      : v === 'viaje' ? ['', 'Pasos del viaje', ''] : null;   // 26-11-2026: Viaje también con flecha, logo y título
     if(!z) return;
     const viejo = app.querySelector('.topbar #btnVolver') || app.querySelector('.back-btn.volver-alto') || app.querySelector('.back-btn.volver-arriba');
     const accion = (viejo && viejo.onclick) || irAlPanel;
@@ -12155,7 +12156,7 @@ lo que haces cada día es lo que vas a ser.`;
     const cab = el('<div class="topbar"><span></span><button class="hamburger-btn-text" aria-label="Menú"><i data-ico=menu></i>Menú</button></div>').firstElementChild;
     cab.querySelector('button').onclick = () => { state.prevView = state.view; state.menuOpen = true; render(); };
     app.appendChild(cab);
-    const caja = el('<div class="viaje"><h1 class="viaje-titulo">Viaje</h1>'
+    const caja = el('<div class="viaje"><h1 class="viaje-titulo">Pasos del viaje trimestral</h1>'
       + '<div class="viaje-banner" style="background-image:url(' + VIAJE_BANNER + ')"><span class="viaje-trim">' + escapeAttr(trimestreClave()) + '</span><div class="viaje-banner-tx"><b>' + r.hechos + '/' + r.total + '</b> pasos logrados<br><b>' + r.pct + ' %</b> completado</div></div>'
       + '<div class="viaje-lista">' + r.pasos.filter(p => p.hecho).concat(r.pasos.filter(p => !p.hecho)).map((p, i) => pasoViajeHTML(p, p.hecho ? 'hecho' : p === r.ahora ? 'ahora' : (p.plan || p.bloqueo) ? 'bloq' : 'pendiente', false)).join('') + metaFinalHTML() + '</div></div>').firstElementChild;
     const fin = caja.querySelector('.viaje-final');
