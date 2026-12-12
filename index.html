@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.25 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.26 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1037,16 +1037,22 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 /* La barra sigue dentro de su guía para conservar los controles de cada semana. */
 .guia-ancha details.duo-item[open] .guia-lector{
   position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:0;right:0;z-index:41;
-  flex-flow:row nowrap;justify-content:center;align-items:center;gap:6px;
+  flex-direction:column;align-items:center;gap:4px;
   margin:0;padding:5px 6px;background:var(--surface);box-shadow:0 4px 8px #0001
 }
+.guia-mandos{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.guia-partes{display:flex;width:min(100%,560px);gap:3px;overflow-x:auto;scrollbar-width:none;border-radius:9px;background:#e6eff9;padding:2px;box-sizing:border-box}
+.guia-partes::-webkit-scrollbar{display:none}
+.guia-partes button{flex:1 0 54px;border:none;border-radius:7px;min-height:32px;padding:3px 2px;font:700 clamp(12px,3.4vw,14px)/1.1 Karla,sans-serif;white-space:nowrap;color:#244f80;background:transparent;cursor:pointer}
+.guia-partes button[aria-current="step"]{color:white;background:#2f5f96;box-shadow:0 1px 3px #18395b40}
+.guia-partes button:focus-visible{outline:2px solid #d5981d;outline-offset:-2px}
 .guia-ancha details.duo-item[open] .lector-btn{
   min-width:0;min-height:36px;padding:5px clamp(4px,2vw,14px);font-size:13px;
   line-height:1.15;text-align:center;white-space:nowrap
 }
 .guia-ancha .lector-btn svg{width:17px;height:17px;vertical-align:middle}
-body:has(.guia-ancha details.duo-item[open]) header.top.cab-zona{margin-bottom:56px}
-.guia-ancha details.duo-item{scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))}
+body:has(.guia-ancha details.duo-item[open]) header.top.cab-zona{margin-bottom:96px}
+.guia-ancha details.duo-item{scroll-margin-top:calc(150px + env(safe-area-inset-top,0px))}
 body.con-tabbar .guia-ancha{padding-bottom:84px}
 body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E24;border-top-color:rgba(255,255,255,.1)}
 .guia-progreso{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 6px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
@@ -3012,7 +3018,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.25';
+  const APP_VERSION = 'V17.26';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8695,10 +8701,32 @@ lo que haces cada día es lo que vas a ser.`;
       const textoGuia = caja.querySelector('.guia-texto'); textoGuia.parentNode.insertBefore(barra, textoGuia);
       const parte = document.createElement('div'); parte.className = 'guia-parte'; textoGuia.parentNode.insertBefore(parte, textoGuia);
       let i = 0;
+      const banda = document.createElement('nav');
+      banda.className = 'guia-partes';
+      banda.setAttribute('aria-label', 'Partes de la guía');
+      const botones = caps.map((cap, k) => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.textContent = 'Parte ' + (k + 1);
+        boton.setAttribute('aria-label', boton.textContent + ' · ' + cap.dataset.titulo);
+        boton.onclick = () => ir(k);
+        banda.appendChild(boton);
+        return boton;
+      });
+      const mandos = caja.querySelector('.guia-lector');
+      mandos.appendChild(banda);
+      const centrarParte = () => {
+        const boton = botones[i];
+        banda.scrollLeft += boton.getBoundingClientRect().left - banda.getBoundingClientRect().left + (boton.offsetWidth - banda.clientWidth) / 2;
+      };
+      caja.closest('.duo-item').addEventListener('toggle', e => { if(e.target.open) centrarParte(); });
       const clave = textoGuia.dataset.sem || '';
       const ir = (n, sinSubir) => {
+        if(!sinSubir && n !== i && lector.activo && lector.caja === caja) lectorParar();
         i = Math.max(0, Math.min(total - 1, n));
         (window._capGuia = window._capGuia || {})[clave] = i;
+        botones.forEach((boton, k) => boton.setAttribute('aria-current', k === i ? 'step' : 'false'));
+        if(banda.clientWidth) centrarParte();
         parte.textContent = 'Parte ' + (i + 1) + ' de ' + total;
         caps.forEach((c, k) => c.classList.toggle('activo', k === i));
         caja.querySelectorAll('.guia-final').forEach(x => { x.hidden = i < total - 1; });
@@ -8713,7 +8741,7 @@ lo que haces cada día es lo que vas a ser.`;
           sig.classList.remove('fin');
         }
         else { sig.textContent = 'Fin parte ' + total + '\n✓ He terminado la guía'; sig.classList.add('fin'); }
-        if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
+        if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (mandos.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
       };
       caja._irCap = ir;
       ant.onclick = () => ir(i - 1);
@@ -8783,12 +8811,12 @@ lo que haces cada día es lo que vas a ser.`;
           fila += `<details class="duo-item" ${esActual ? 'open' : ''}>
             <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b, true) + '</small>' : rangoSemanaGuia(b)}</span></summary>
             <div class="duo-contenido">
-              <div class="guia-lector">
+              <div class="guia-lector"><div class="guia-mandos">
                 <button type="button" class="lector-btn" data-acc="play"><i data-ico=altavoz></i>Oír</button>
                 <button type="button" class="lector-btn lector-stop" data-acc="stop" aria-label="Parar" title="Parar" hidden>${ICO.parar}</button>
                 <button type="button" class="lector-btn lector-vel" data-acc="vel">1x</button>
                 <button type="button" class="lector-btn lector-sub" data-acc="sub"><i data-ico=subrayar></i>Subrayar</button>
-              </div>
+              </div></div>
               <p class="lector-ayuda" hidden>Toca una frase para marcarla en amarillo. Tócala otra vez para quitarla.</p>
               ${(() => { const g = guiaPorCapitulos(b.text); return '<div class="guia-texto" data-sem="' + b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum + '">' + g.html + '</div>' + g.nav; })()}${extra}</div>
           </details>`;
