@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.24 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.25 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1025,6 +1025,7 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 .guia-ancha details.duo-item .duo-contenido{border:none;background:transparent;padding:6px 0 0;margin-top:10px;font-size:18px;line-height:1.7}
 .guia-ancha .guia-texto p{margin:0 0 14px !important}
 .guia-cap{display:none}
+.guia-parte{margin:0 0 8px;color:#32649b;font:800 16px/1.3 Nunito,sans-serif}body.theme-dark .guia-parte{color:#afd6ff}
 .guia-cap.activo{display:block;animation:capEntra .25s ease-out}
 @keyframes capEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .guia-cap>p:first-child b:only-child{display:block;font-family:Nunito,serif;font-size:22px;color:#2F5F93;margin:4px 0 2px}
@@ -3011,7 +3012,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.24';
+  const APP_VERSION = 'V17.25';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8677,9 +8678,9 @@ lo que haces cada día es lo que vas a ser.`;
       else actual.lineas.push(l);
     });
     if(actual.lineas.join('').trim()) caps.push(actual);
-    if(caps.length < 2) return { html: miniMarkdown(texto), nav: '' };
+    if(!caps.length) return { html: miniMarkdown(texto), nav: '' };
     const nombre = (c, i) => { const t = c.titulo || (i === 0 ? 'Introducción' : 'Capítulo ' + (i + 1)); return t.length > 34 ? t.slice(0, 33).trim() + '…' : t; };
-    const html = caps.map((c, i) => '<section class="guia-cap' + (i === 0 ? ' activo' : '') + '" data-cap="' + i + '" data-titulo="' + escapeAttr(c.titulo || nombre(c, i)) + '" data-nombre="' + escapeAttr(nombre(c, i)) + '">' + miniMarkdown(c.lineas.join('\n')) + '</section>').join('');
+    const html = caps.map((c, i) => '<section class="guia-cap' + (i === 0 ? ' activo' : '') + '" data-cap="' + i + '" data-titulo="' + escapeAttr(c.titulo || nombre(c, i)) + '">' + miniMarkdown(c.lineas.join('\n')) + '</section>').join('');
     const nav = '<div class="guia-nav" data-total="' + caps.length + '"><button type="button" class="guia-ant">← Anterior</button><span class="guia-pos">1 / ' + caps.length + '</span><button type="button" class="guia-sig"></button></div>';
     return { html, nav };
   }
@@ -8692,11 +8693,13 @@ lo que haces cada día es lo que vas a ser.`;
       const barra = document.createElement('div'); barra.className = 'guia-progreso';
       barra.innerHTML = '<i></i>';
       const textoGuia = caja.querySelector('.guia-texto'); textoGuia.parentNode.insertBefore(barra, textoGuia);
+      const parte = document.createElement('div'); parte.className = 'guia-parte'; textoGuia.parentNode.insertBefore(parte, textoGuia);
       let i = 0;
       const clave = textoGuia.dataset.sem || '';
       const ir = (n, sinSubir) => {
         i = Math.max(0, Math.min(total - 1, n));
         (window._capGuia = window._capGuia || {})[clave] = i;
+        parte.textContent = 'Parte ' + (i + 1) + ' de ' + total;
         caps.forEach((c, k) => c.classList.toggle('activo', k === i));
         caja.querySelectorAll('.guia-final').forEach(x => { x.hidden = i < total - 1; });
         if(caja.closest('.duo-item').querySelector('.duo-actual-tit')){
@@ -8709,7 +8712,7 @@ lo que haces cada día es lo que vas a ser.`;
           sig.textContent = 'Fin parte ' + (i + 1) + '\nSigue la parte ' + (i + 2) + ' · ' + caps[i + 1].dataset.titulo + ' →';
           sig.classList.remove('fin');
         }
-        else { sig.textContent = '✓ He terminado la guía'; sig.classList.add('fin'); }
+        else { sig.textContent = 'Fin parte ' + total + '\n✓ He terminado la guía'; sig.classList.add('fin'); }
         if(!sinSubir){ const r = caja.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }
       };
       caja._irCap = ir;
@@ -9102,6 +9105,7 @@ lo que haces cada día es lo que vas a ser.`;
       clearTimeout(relojLecturaGuia);
       relojLecturaGuia = null;
       lecturaContada = false;
+      window._capGuia = {};
     }
     if(MODO_IOS && state.view === 'planes'){ state.view = 'panel'; state.panelSub = null; }   // en iPhone no hay planes (normas de Apple)
     lectorParar(); lector.caja = null;
@@ -12377,9 +12381,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(!ejercicio && !objetivo) objetivo = tras(/^\s*#+\s*tu pr[aá]ctica de la semana\s*/i);
     if(!ejercicio && !objetivo) return null;
     if(objetivo.length > 260) objetivo = objetivo.slice(0, 257).replace(/\s+\S*$/, '') + '…';
-    const nombres = [...guiaPorCapitulos(b.text).html.matchAll(/data-nombre="([^"]*)"/g)].map(x => x[1]);
-    return { ejercicio, objetivo, clave: b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum,
-             cap: nombres.findIndex(n => /pr[aá]ctica de la semana/i.test(n)) };
+    return { ejercicio, objetivo };
   }
   // Paso «a» de Inicio: la guía de esta semana. alIr abre la guía como el antiguo botón «a · Guía semanal»
   // Empieza plegada (solo el título) con «Ampliar ▼»; desplegada, «Reducir ▲» la pliega y el botón abre la guía semanal completa
@@ -12424,19 +12426,13 @@ lo que haces cada día es lo que vas a ser.`;
       + (receta ? '<p class="ritual-tx"><i data-ico=enlace></i><b>Tu disparador:</b> ' + escapeAttr(receta) + '</p>'
                 : '<p class="ritual-tx"><i data-ico=enlace></i>Hazla siempre en el mismo momento, <b>justo después de algo que ya haces cada día</b> (por ejemplo, después del café). <button type="button" class="ritual-cambiar ritual-receta">Elegir mi disparador</button></p>')
       + '</div>';
-    const irGuia = () => {
-      // La guía de esta semana se abre directamente en el capítulo «Tu práctica de la semana»
-      if(pg && pg.cap >= 0) (window._capGuia = window._capGuia || {})[pg.clave] = pg.cap;
-      alIr();
-    };
-    c.querySelector('.ritual-guia').onclick = e => { e.stopPropagation(); irGuia(); };
+    c.querySelector('.ritual-guia').onclick = e => { e.stopPropagation(); alIr(); };
     // «Aún no has leído tu nueva guía» (15-11-2026, Gustavo): al tocarlo se abre directamente la guía de esta semana, desde el principio
     const nueva = c.querySelector('.guia-nueva');
     if(nueva){
       nueva.style.cursor = 'pointer'; nueva.setAttribute('role', 'button');
       nueva.onclick = e => {
         e.stopPropagation();
-        try { if(pg && window._capGuia) delete window._capGuia[pg.clave]; } catch(err){}
         state.prevView = 'panel'; state.view = 'practicas'; window.scrollTo(0, 0); render();
       };
     }
