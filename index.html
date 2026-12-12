@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.28 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.29 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -130,6 +130,7 @@ button, input, textarea, select{ font-family:inherit; }
   }
   .barra-trimestre{ padding:16px 18px; }
   .barra-titulo{ font-family:'Karla',sans-serif; font-weight:700; font-size:15px; color:var(--ink); margin-bottom:12px; }
+  .barra-titulo sup{font-size:.68em;line-height:0;vertical-align:super}
   .barra-semana{ flex:1; height:18px; border-radius:3px; }
   .barra-grid{ display:grid; column-gap:3px; row-gap:5px; }
   .barra-mes{
@@ -2786,7 +2787,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const card = document.createElement('div');
     card.className = 'card barra-trimestre';
     card.innerHTML = `
-      <div class="barra-titulo">Van ${a.numero} de ${a.total} semanas del ${currentQLabel}</div>
+      <div class="barra-titulo">Estamos en la semana ${a.numero} de ${a.total} semanas del ${currentQ}.<sup>${currentQ === 1 || currentQ === 3 ? 'er' : 'o'}</sup>&nbsp;trimestre</div>
       <div class="barra-grid" style="grid-template-columns: repeat(${a.total}, 1fr)">
         ${casillas}${numeros}${meses}
       </div>
@@ -3024,7 +3025,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.28';
+  const APP_VERSION = 'V17.29';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10382,8 +10383,6 @@ lo que haces cada día es lo que vas a ser.`;
     if(state.view === 'practicaSemanal'){
       app.querySelectorAll('.volver-arriba').forEach(b => b.remove());   // aquí el «Volver» va debajo del muñeco
       { const va = botonVolver(); va.classList.add('volver-alto'); app.appendChild(va); }   // «Volver» arriba, encima del muñeco (12-11-2026)
-      const barraAvance = barraTrimestre();
-      if(barraAvance) app.appendChild(barraAvance);
       app.appendChild(el('<div style="text-align:center;margin:0 0 4px">' + practiReaccionHTML('correr', 'valla', 170) + '</div>'));
       app.appendChild(el('<div class="registro-cab" style="display:flex;justify-content:center;margin:0 0 6px">' + badgeSeccion('b', 'Registro y compromiso') + '</div>'
         ));
@@ -10392,6 +10391,8 @@ lo que haces cada día es lo que vas a ser.`;
       const tDias = el('<button type="button" class="card ps-registra ps-reg-btn" hidden>Registra tu práctica</button>').firstElementChild;
       tDias.onclick = () => abrirMomentoRiego();
       app.appendChild(tDias);
+      const barraAvance = barraTrimestre();
+      if(barraAvance) app.appendChild(barraAvance);
       // Reto de 15 días: se puede abrir siempre para ver el camino y los regalos
       try {
         const nReto = diasRegistradosReto();
