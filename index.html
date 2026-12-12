@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.15 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.16 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2989,7 +2989,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.15';
+  const APP_VERSION = 'V17.16';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4407,11 +4407,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   function registroPendienteEstaSemana(){
     return !compromisoDeEstaSemana();
   }
-  function textoProximoLunes(){
+  function textoProximoLunes(breve = false){
     const d = new Date(); d.setHours(0, 0, 0, 0);
     let falta = (8 - d.getDay()) % 7;   // 0 si hoy es lunes
     if(falta === 0 && !registroPendienteEstaSemana()) falta = 7;   // el de hoy ya está hecho: el del lunes que viene
     d.setDate(d.getDate() + falta);
+    if(breve) return 'lun ' + d.getDate() + ' ' + monthNamesEs[d.getMonth()].slice(0,3).toUpperCase()
+      + ' · ' + (falta === 1 ? 'falta 1 día' : 'faltan ' + falta + ' días');
     return (falta === 0 ? 'hoy, lunes ' : 'el lunes ') + d.getDate() + ' de ' + monthNamesEs[d.getMonth()]
       + (falta === 1 ? ' (mañana)' : falta > 1 ? ' (faltan ' + falta + ' días)' : '');
   }
@@ -10345,7 +10347,12 @@ lo que haces cada día es lo que vas a ser.`;
       app.appendChild(contrato);
       // Lunes de compromiso con el grupo (solo Plan Guías + Grupo), en su recuadro
       if(registraLunes()){
-        const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p><p style="margin:0 0 8px">' + (registroPendienteEstaSemana() ? 'Consulta el compromiso de esta semana.' : 'Próximo: ' + textoProximoLunes() + '.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
+        const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p>'
+          + (registroPendienteEstaSemana()
+            ? '<p style="margin:0 0 8px">Consulta el compromiso de esta semana.</p>'
+            : '<p style="margin:0 0 4px;color:#267236;font-weight:800">Esta semana ya hecho</p>'
+              + '<div style="container-type:inline-size"><p style="margin:0 0 8px;font-size:14px;font-size:clamp(12px,5.2cqi,16px)">Próximo: ' + textoProximoLunes(true) + '</p></div>')
+          + '<button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
         lunes.querySelector('button').onclick = () => { state.view = 'checkin'; state.regPaso = null; window.scrollTo(0,0); render(); };
         app.appendChild(lunes);
       }
