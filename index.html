@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.23 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.24 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1354,7 +1354,13 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .riego-capa .rp-seccion .rp-semana{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
 .ms-dia:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion: reduce){.rp-flecha span,.riego-escena img,.riego-mariposa,.riego-sol{animation:none}.riego-brillo{display:none}}
-.futuro-cab{margin:24px 4px 10px}.futuro-cab h3{margin:0 0 4px;font:700 20px Nunito,serif;color:#5B3A9E}.futuro-cab p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+.futuro-cab{margin:24px 0 12px;padding:14px 16px 10px;border:2px solid #8767bf;border-radius:var(--radius);background:#fff;text-align:center;color:#5B3A9E}
+.futuro-cab svg{display:block;width:68px;height:68px;margin:0 auto 5px}
+.futuro-cab h3{margin:0;font:800 20px/1.2 Nunito,sans-serif;color:#5B3A9E;text-wrap:balance}
+.futuro-cab summary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;cursor:pointer;list-style:none;color:#5B3A9E;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.futuro-cab summary::-webkit-details-marker{display:none}
+.futuro-cab details:not([open]) .menos,.futuro-cab details[open] .mas{display:none}
+.futuro-cab p{margin:0 0 6px;font-size:15px;line-height:1.45;color:#000;text-align:left}
 .ciclo-btn .opcion-tx > b{font:700 clamp(15px,4.6vw,18px)/1.25 Nunito,serif;text-transform:none;letter-spacing:0}
 /* Los pasos del ciclo de Inicio, en mayúsculas (METAS, TU GUÍA DE ESTA SEMANA, REGISTRO Y COMPROMISO, GRUPO DE APOYO) */
 [data-vista="panel"][data-sub=""] .ciclo-btn .opcion-tx > b,[data-vista="panel"][data-sub=""] .ritual-tit,[data-vista="panel"][data-sub=""] .planta-card .planta-tit{text-transform:uppercase;letter-spacing:.02em}
@@ -3005,7 +3011,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.23';
+  const APP_VERSION = 'V17.24';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10395,7 +10401,24 @@ lo que haces cada día es lo que vas a ser.`;
       }
       if(oculto('futuro')){ app.appendChild(cajaMostrar('registro')); app.appendChild(tarjetaAvisosMovil()); return; }   // «Mostrar» sin las notas a tu yo del futuro
       // «Habla con tu yo del futuro»: título común para las tres notas
-      app.appendChild(el('<div class="futuro-cab"><h3><i data-ico=reloj></i>Habla con tu yo del futuro</h3><p>Cuando le hablas a tu yo de dentro de unos días o unos meses, lo sientes más cercano y cuidas mejor lo que haces hoy por él. Cuéntale cómo te sientes y qué esperas.</p></div>'));
+      app.appendChild(el(`<div class="futuro-cab">
+        <svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <defs><radialGradient id="cristalFuturo" cx=".32" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".58" stop-color="#e4dbff"/><stop offset="1" stop-color="#b39aeb"/></radialGradient></defs>
+          <circle cx="40" cy="35" r="28" fill="url(#cristalFuturo)"/>
+          <path d="M20 31Q22 19 34 15" stroke="#fff" stroke-width="5"/>
+          <path d="M19 48Q40 59 61 48" stroke="#fff" opacity=".65"/>
+          <path d="M29 33a11 11 0 1 1 2 12M29 26v8h8M40 28v8l5 3"/>
+          <path d="M60 4q1 10 10 11-9 1-10 11-1-10-10-11Q59 14 60 4ZM10 37q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z" fill="#ffdb72" stroke-width="1.7"/>
+          <rect x="22" y="58" width="36" height="7" rx="3.5" fill="#ecdfff"/>
+          <path d="M24 65h32l7 7q1 3-3 3H20q-4 0-3-3Z" fill="#8866c2"/>
+          <path d="M33 70h14" stroke="#ffe190"/>
+        </svg>
+        <h3>Habla con tu yo del futuro</h3>
+        <details>
+          <summary><span class="mas">Más info</span><span class="menos">Menos info</span></summary>
+          <p>Cuando le hablas a tu yo de dentro de unos días o unos meses, lo sientes más cercano y cuidas mejor lo que haces hoy por él. Cuéntale cómo te sientes y qué esperas.</p>
+        </details>
+      </div>`));
       // Las tres notas a tu yo, seguidas: la de voz (semana), la del mes y la del trimestre
       try { app.appendChild(tarjetaVozSemanal()); } catch(e){ console.error('Voz semanal:', e); }
       // Pósit para fin de mes (Plan Guías)
