@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.11 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.12 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1754,7 +1754,7 @@ html.ocultar-fondo body.theme-dark{background:var(--bg)!important}
 body.theme-dark.con-fondo-nivel{background:var(--bg)}
 body.theme-dark.con-fondo-nivel::before{background:linear-gradient(rgba(23,24,27,.8),rgba(23,24,27,.8)),var(--fondo-nivel) center/cover no-repeat}
 html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.ocultar-practi .hablar-practi-btn,html.ocultar-insignias #nivelBadgeBtn,html.ocultar-insignias #progNivel,html.ocultar-juego .juego-btn{display:none!important}   /* «Mostrar» */
-.guia-semana .guia-fila{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:2px 0 6px}.guia-semana .guia-plegar{display:inline-flex;align-items:center;gap:6px;font:700 15px Karla,sans-serif;white-space:nowrap}.guia-semana .guia-plegar-tri{font-size:22px;line-height:1}.guia-semana .ritual-guia{white-space:nowrap}
+.guia-acciones .ritual-guia{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;min-width:0;padding:10px 4px;line-height:1.2;box-sizing:border-box}
 .mostrar-caja{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:22px 0 8px;padding:16px 12px;border:2.5px dashed #6E665E;border-radius:22px;background:rgba(255,255,255,.94);cursor:pointer;font-family:Karla,sans-serif;color:#4A443E;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .mostrar-caja .mostrar-tit{font-size:18px;font-weight:700;color:#3A342E}.mostrar-caja .mostrar-sub{font-size:13.5px;color:#5E574F}
 .mostrar-capa{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1901,7 +1901,7 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .cv-mes .cd-grid,.cal-diario .cd-grid{gap:2px !important}
 .cal-vertical .cv-intro{font-size:14px;color:var(--ink-soft);text-align:center;margin:0 0 12px}
 .cv-mes .cv-titulo{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:17px}.cv-mes .cv-titulo span{font-size:13px;color:#4E7446;font-weight:700}
-.cv-mes .cd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cv-mes .cd-sem{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.cv-mes .cd-grid{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cv-mes .cd-sem{font-size:12px;font-weight:700;color:var(--ink-soft)}
 .pass-caja{position:relative;display:block}.pass-caja input{display:block}
 .pass-ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;cursor:pointer;color:#6B6B6B;display:flex;align-items:center}
 .alta-onb{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#fff;color:#2B2B2B;padding:calc(18px + env(safe-area-inset-top)) 20px 0;display:flex;flex-direction:column}
@@ -2981,7 +2981,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.11';
+  const APP_VERSION = 'V17.12';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -3609,6 +3609,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       }
     }
     if(!state.me) return;   // la sesión había caducado: ya se muestra la pantalla de entrada
+    if(state.datosOk && horaAviso() < 12){
+      const datos = state.gamifica.datosFormulario;
+      api('/avisos', {hora:12}).then(r => {
+        if(r.hora === 12 && Number(datos.horaAviso) < 12) datos.horaAviso = 12;
+      }).catch(e => console.warn('Hora del recordatorio', e));
+    }
     // Si el móvil ya da permiso de avisos (la app de Google Play en Android anterior al 13), se activan solos
     try {
       if(pushPosible() && !pushActivo() && localStorage.getItem('push_off_' + state.me) !== '1'){
@@ -5147,18 +5153,32 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
 
   // La guía se da por «abierta» esta semana cuando entra en sus prácticas
   function claveGuiaVista(){ return 'guia_vista_' + (state.me || ''); }
+  let lecturaContada = false, relojLecturaGuia = null;
+  function lecturasSemana(){
+    const clave = claveGuiaVista();
+    if(localStorage.getItem(clave) !== currentWeekShort) return 0;
+    const dato = JSON.parse(localStorage.getItem(clave + '_contador') || 'null');
+    return dato && dato.semana === currentWeekShort ? dato.veces : 1;
+  }
   function etiquetaLecturaGuia(){
-    let leida = false;
-    try { leida = localStorage.getItem(claveGuiaVista()) === currentWeekShort; } catch(e){}
-    const texto = IDIOMA === 'en' ? (leida ? 'Received and read once' : 'Received') : (leida ? 'Recibida y leída una vez' : 'Recibida');
+    let n = 0;
+    try { n = lecturasSemana(); } catch(e){}
+    const texto = IDIOMA === 'en'
+      ? 'Received' + (n ? ' and read ' + (n === 1 ? 'once' : n + ' times') : '')
+      : 'Recibida' + (n ? ' y leída ' + (n === 1 ? 'una vez' : n + ' veces') : '');
     return '<span class="etiqueta-recibida">' + texto + '</span>';
   }
-  function marcarGuiaVista(){ try { localStorage.setItem(claveGuiaVista(), currentWeekShort); } catch(e){} }
-  // Solo cuenta como leída si se queda un rato en sus prácticas (1 minuto); si sale antes,
-  // el aviso «Ya tienes tu nueva guía» sigue en el ciclo
-  let relojLecturaGuia = null;
+  function marcarGuiaVista(){
+    if(lecturaContada) return;
+    try {
+      const veces = lecturasSemana() + 1;
+      localStorage.setItem(claveGuiaVista() + '_contador', JSON.stringify({semana:currentWeekShort, veces}));
+      localStorage.setItem(claveGuiaVista(), currentWeekShort);
+      lecturaContada = true;
+    } catch(e){}
+  }
   function contarLecturaGuia(){
-    if(relojLecturaGuia) clearTimeout(relojLecturaGuia);
+    if(relojLecturaGuia || lecturaContada) return;
     relojLecturaGuia = setTimeout(() => { if(state.view === 'practicas') marcarGuiaVista(); }, 60000);
   }
   // Plan Libre: la guía nueva se abre el primer lunes de cada mes. Devuelve el próximo, p. ej. «lunes 7 de diciembre» (25-11-2026)
@@ -9028,6 +9048,11 @@ lo que haces cada día es lo que vas a ser.`;
   }
   try { window.addEventListener('resize', ajustarTitulosPronto); if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarTitulosPronto); } catch(e){}
   function render(){
+    if(state.view !== 'practicas'){
+      clearTimeout(relojLecturaGuia);
+      relojLecturaGuia = null;
+      lecturaContada = false;
+    }
     if(MODO_IOS && state.view === 'planes'){ state.view = 'panel'; state.panelSub = null; }   // en iPhone no hay planes (normas de Apple)
     lectorParar(); lector.caja = null;
     if(relojFecha){ clearInterval(relojFecha); relojFecha = null; }
@@ -10326,12 +10351,6 @@ lo que haces cada día es lo que vas a ser.`;
         sonidoTing(); state.view = 'contrato'; window.scrollTo(0,0); render();
       };
       app.appendChild(contrato);
-      // Meta lograda o sin interés: ventana con las dos opciones
-      if(metaHechaYa()){
-        const fin = el('<button type="button" class="card ps-reto ps-fin"><span class="ps-reto-ico"><i data-ico=bandera></i></span><span><b>Meta lograda, sin interés o en pausa</b><small>¿Ya lograste tu meta, has perdido el interés o necesitas una pausa?</small></span><span class="opcion-flecha">›</span></button>').firstElementChild;
-        fin.onclick = () => abrirFinMeta('elegir');
-        app.appendChild(fin);
-      }
       // Lunes de compromiso con el grupo (solo Plan Guías + Grupo), en su recuadro
       if(registraLunes()){
         const lunes = el('<div class="card ps-recuadro"><p style="font-weight:700;margin:0 0 4px"><i data-ico=lapiz></i>Lunes de compromiso con el grupo</p><p style="margin:0 0 8px">' + (registroPendienteEstaSemana() ? 'Consulta el compromiso de esta semana.' : 'Próximo: ' + textoProximoLunes() + '.') + '</p><button type="button" class="panel-link-btn" style="width:100%;border:none;cursor:pointer;background:#E39A9A">Ir al lunes de compromiso</button></div>');
@@ -10540,14 +10559,16 @@ lo que haces cada día es lo que vas a ser.`;
     for(let d = new Date(primero); d <= hoy; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
       const y = d.getFullYear(), m = d.getMonth(), huecos = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
       let celdas = '', total = 0;
+      if(huecos) celdas += celdaSemana(new Date(y, m, 1));
       for(let i = 0; i < huecos; i++) celdas += '<span></span>';
       for(let k = 1; k <= n; k++){
         const dd = new Date(y, m, k), futuro = dd > hoy, hh = futuro ? 0 : diaHechoFecha(dd);
         if(hh) total++;
+        if(dd.getDay() === 1) celdas += celdaSemana(dd);
         celdas += futuro ? celdaDiaHTML(dd, hoy, 'span') : celdaDiaHTML(dd, hoy, 'button', ' type="button" data-iso="' + isoLocal(dd) + '" aria-label="Marcar o quitar el ' + k + ' de ' + monthNamesEs[m] + '"');
       }
       caja.appendChild(el('<div class="card cv-mes"><p class="cv-titulo"><b>' + monthNamesEs[m].charAt(0).toUpperCase() + monthNamesEs[m].slice(1) + ' ' + y + '</b><span>' + (total ? total + (total === 1 ? ' día hecho' : ' días hechos') : '') + '</span></p>'
-        + '<div class="cd-grid">' + DIAS_SEMANA.map(l => '<span class="cd-sem">' + letraVer(l) + '</span>').join('') + celdas + '</div>' + resumenSemanasMes(y, m) + '</div>').firstElementChild);
+        + '<div class="cd-grid"><span class="cd-sem">Sem.</span>' + DIAS_SEMANA.map(l => '<span class="cd-sem">' + letraVer(l) + '</span>').join('') + celdas + '</div>' + resumenSemanasMes(y, m) + '</div>').firstElementChild);
     }
     app.appendChild(caja);
     // Tocar un día pasado: marca o quita «hice mi práctica» (en la fila de su semana; el clima y el entorno no se tocan)
@@ -10778,6 +10799,14 @@ lo que haces cada día es lo que vas a ser.`;
       + '<span class="dc-c"' + (fondo ? ' style="background:' + fondo + '"' : '') + '><b>' + d.getDate() + '</b>'
       + (x.veces ? '<span class="dc-tic">' + TIC_DIA + '</span>' : '') + '</span></' + etiqueta + '>';
   }
+  function numeroSemanaISO(fecha){
+    const jueves = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()));
+    jueves.setUTCDate(jueves.getUTCDate() + 3 - (jueves.getUTCDay() + 6) % 7);
+    return 1 + Math.floor((jueves - Date.UTC(jueves.getUTCFullYear(), 0, 1)) / 604800000);
+  }
+  function celdaSemana(fecha){
+    return '<span class="cd-sem" style="align-self:center">' + numeroSemanaISO(fecha) + '</span>';
+  }
   function resumenSemanasMes(y, m){
     // Los lunes de este mes y su registro (la semana se guarda como «6-12 oct 2026»)
     const lista = state.checkins[state.me] || [], filas = [];
@@ -10789,7 +10818,13 @@ lo que haces cada día es lo que vas a ser.`;
     }
     if(!filas.length) return '';
     return '<div class="cd-semanas"><p style="margin:10px 0 4px;font-size:13px;font-weight:700">Lunes de compromiso con el grupo</p>'
-      + filas.map(({ c, lun }) => '<p style="margin:2px 0;font-size:13px">Semana del ' + lun.getDate() + ': <i data-ico=diana></i>me comprometí a ' + c.compromisoVeces + (c.vecesRealizadas != null ? ' · <i data-ico=hecho></i>hice ' + c.vecesRealizadas : '') + (c.estadoSemana ? ' · ' + escapeAttr(c.estadoSemana) : '') + '</p>').join('') + '</div>';
+      + filas.map(({ c, lun }) => {
+        const objetivo = Number(c.compromisoVeces);
+        const hechas = c.estadoSemana === ESTADO_CUMPLIDO ? objetivo : c.vecesRealizadas;
+        const cantidad = n => Number(n) === 1 ? 'una vez' : Number(n) + ' veces';
+        const resultado = hechas == null ? '' : Number(hechas) === 0 ? ' No la hice.' : ' La hice ' + cantidad(hechas) + '.';
+        return '<p style="margin:6px 0;font-size:13px"><b>Semana ' + numeroSemanaISO(lun) + '.</b> Me comprometí a hacer la práctica ' + cantidad(objetivo) + '.' + resultado + '</p>';
+      }).join('') + '</div>';
   }
   function calendarioDiario(){
     const hoy = ahoraRegistro(); hoy.setHours(0, 0, 0, 0);
@@ -10808,10 +10843,12 @@ lo que haces cada día es lo que vas a ser.`;
       const huecos = (new Date(y, m, 1).getDay() + 6) % 7;
       const dias = new Date(y, m + 1, 0).getDate();
       let celdas = '', total = 0, totalVeces = 0;
+      if(huecos) celdas += celdaSemana(new Date(y, m, 1));
       for(let i = 0; i < huecos; i++) celdas += '<span></span>';
       for(let n = 1; n <= dias; n++){
         const d = new Date(y, m, n), futuro = d > hoy, h = !futuro && hechoEl(d);
         if(h){ total++; totalVeces += h; }
+        if(d.getDay() === 1) celdas += celdaSemana(d);
         celdas += celdaDiaHTML(d, hoy, 'button', ' type="button" data-n="' + n + '"' + (futuro ? ' disabled' : ' tabindex="-1"') + ' aria-pressed="' + !!h + '"');
       }
       const puedeAtras = new Date(y, m - 1, 1) >= minMes, puedeAdelante = new Date(y, m + 1, 1) <= hoy;
@@ -10820,13 +10857,13 @@ lo que haces cada día es lo que vas a ser.`;
           .cal-diario .cd-cab{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
           .cal-diario .cd-cab button{background:none;border:1px solid var(--border);border-radius:8px;padding:4px 12px;font-size:18px;cursor:pointer;color:var(--ink)}
           .cal-diario .cd-cab button:disabled{opacity:.3;cursor:default}
-          .cal-diario .cd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+          .cal-diario .cd-grid{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:4px;text-align:center}
           .cal-diario .cd-sem{font-size:12px;font-weight:700;color:var(--ink-soft)}
         </style>
         <p style="margin:0 0 4px;font-size:16px"><b><i data-ico=calendario></i>Mi calendario de prácticas</b></p>
         <p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px">Cada día es un cuadrado: el borde es tu entorno (blanco, tranquilo; gris claro, acelerado; gris, fuera de la rutina; gris oscuro, enfermo o cuidando a alguien), el círculo tu clima (verde si solo regaste) y la tilde, que hiciste tu práctica. En blanco, los días sin registro.</p>
         <div class="cd-cab"><button type="button" class="cd-atras" ${puedeAtras ? '' : 'disabled'} aria-label="Mes anterior">‹</button><b>${monthNamesEs[m].charAt(0).toUpperCase() + monthNamesEs[m].slice(1)} ${y}</b><button type="button" class="cd-adelante" ${puedeAdelante ? '' : 'disabled'} aria-label="Mes siguiente">›</button></div>
-        <div class="cd-grid">${DIAS_SEMANA.map(l => '<span class="cd-sem">' + letraVer(l) + '</span>').join('')}${celdas}</div>
+        <div class="cd-grid"><span class="cd-sem">Sem.</span>${DIAS_SEMANA.map(l => '<span class="cd-sem">' + letraVer(l) + '</span>').join('')}${celdas}</div>
         ${resumenSemanasMes(y, m)}
         <p class="cd-msg" style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">${msg || (total ? 'Este mes: ' + total + (total === 1 ? ' día hecho' : ' días hechos') + (totalVeces > total ? ' · ' + totalVeces + ' veces' : '') : 'Aún no has marcado ningún día este mes.')}</p>`;
       card.querySelector('.cd-atras').onclick = () => { calDiarioMes = new Date(y, m - 1, 1); pintar(); };
@@ -11991,7 +12028,7 @@ lo que haces cada día es lo que vas a ser.`;
     }
     p.innerHTML = '<b>Aviso para registrar tu práctica:</b> a las ' + horaAviso() + ':00. <button type="button" class="rp-hora-btn">Cambiar</button>';
     p.querySelector('button').onclick = () => {
-      let ops = ''; for(let h = 7; h <= 23; h++) ops += '<option value="' + h + '"' + (h === horaAviso() ? ' selected' : '') + '>' + h + ':00</option>';
+      let ops = ''; for(let h = 12; h <= 23; h++) ops += '<option value="' + h + '"' + (h === horaAviso() ? ' selected' : '') + '>' + h + ':00</option>';
       p.innerHTML = '¿A qué hora te aviso? <select class="rp-hora-sel">' + ops + '</select><button type="button" class="rp-hora-btn">Guardar</button><span class="rp-hora-msg"></span>';
       p.querySelector('button').onclick = async () => {
         const h = Number(p.querySelector('select').value), msg = p.querySelector('.rp-hora-msg');
