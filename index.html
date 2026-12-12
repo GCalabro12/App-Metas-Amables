@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.16 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.17 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1126,7 +1126,12 @@ body.theme-dark .guia-progreso{background:var(--surface)}
 .tour-globo{position:fixed;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 32px));background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);font:15.5px/1.45 Karla,sans-serif;color:#101010;transition:top .3s}
 .tour-globo .tt{display:block;font:700 18px Nunito,serif;color:#5B3A9E;margin-bottom:4px}
 .tour-pie{display:flex;align-items:center;gap:10px;margin-top:12px}.tour-n{font-size:13px;color:#777;margin-right:auto}.tour-sig{background:#7B5FB8;color:#fff;border:0;border-radius:12px;padding:9px 16px;font:800 15px Karla,sans-serif;cursor:pointer}
-.guia-flechas{display:flex;gap:8px;margin:0 auto 0 10px}.guia-flechas button{width:44px;height:38px;padding:0;border-radius:12px;border:2px solid #6B9362;background:#fff;color:#2F5A23;font:800 20px Karla,sans-serif;cursor:pointer}.guia-flechas button:disabled{border-color:#CFCFCF;color:#BDBDBD;background:#F2F2F2;cursor:default}
+.guia-plan{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:15px;line-height:1.35}
+.guia-plan .irAPlanesBtn{flex:none;width:auto;margin:0;padding:10px 14px;border:0;border-radius:12px;background:#32649b;color:white;font:700 15px Karla,sans-serif;cursor:pointer}
+.guia-proximas .ga-lista{display:grid;gap:8px}
+.guia-proximas .duo-texto{flex:1;min-width:0;container-type:inline-size;color:#565446}
+.guia-proximas .duo-texto span,.guia-proximas .duo-texto small{display:block;font-size:14px;font-size:clamp(12px,6cqi,16px)}
+.guia-proximas .duo-texto small{margin-top:3px;font-weight:500}
 body.riego-abierto{overflow:hidden}
 .riego-capa{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;padding:60px 22px 28px;background:linear-gradient(180deg,#F4C9C4 0%,#FBE9E6 45%,#EEF5E6 75%,#D9EFCB 100%);overflow-y:auto;text-align:center;font-family:Karla,sans-serif;color:#1F3A18}
 .riego-cerrar,.riego-son{position:absolute;top:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.8);font-size:19px;cursor:pointer;color:#2F5A23}
@@ -1581,14 +1586,14 @@ header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#f
 .cab-zona .cz-atras svg{display:block}
 .cab-zona .cz-titulo{margin:0;flex:1;min-width:0;text-align:left;font:900 clamp(18px,5.6vw,26px)/1.1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 [data-vista="calendarioPracticas"] .cab-zona .cz-titulo{font-size:clamp(14px,4.35vw,26px);white-space:normal;text-wrap:balance}
-.cz-flechas{display:flex;justify-content:flex-start;margin:0 0 10px}
+
 .guias-anteriores{margin:0 0 14px}
 .guias-anteriores > .ga-boton{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:2px solid #8FB3DA;border-radius:16px;background:#fff;color:#2F5F96;font:800 17px Karla,sans-serif;cursor:pointer}
 .guias-anteriores > .ga-boton::-webkit-details-marker{display:none}
 .guias-anteriores[open] > .ga-boton .ga-tri{transform:rotate(180deg)}
 .guias-anteriores > .ga-lista{margin-top:12px}
 .duo-texto .duo-actual-tit{display:block;text-transform:uppercase;letter-spacing:.03em;font-weight:900}
-.duo-texto .duo-actual-sem{display:block;font-size:.8em;font-weight:600;opacity:.85}.cz-flechas .guia-flechas{margin:0}
+.duo-texto .duo-actual-sem{display:block;font-size:.8em;font-weight:600;opacity:.85}
 [data-vista="progreso"] .prog-cab{justify-content:flex-end}
 .pl-caja{margin:0 -8px 16px}
 .pl-tabla{width:100%;border-collapse:collapse;table-layout:fixed;font:600 13px/1.25 Karla,sans-serif;color:var(--ink)}
@@ -2989,7 +2994,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.16';
+  const APP_VERSION = 'V17.17';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7989,7 +7994,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(!z) return;
     const viejo = app.querySelector('.topbar #btnVolver') || app.querySelector('.back-btn.volver-alto') || app.querySelector('.back-btn.volver-arriba');
     const accion = (viejo && viejo.onclick) || irAlPanel;
-    const flechas = app.querySelector('.topbar .guia-flechas');   // ← → de la guía anterior y la siguiente
+
     app.querySelectorAll('header.top, .topbar, .back-btn.volver-alto, .back-btn.volver-arriba, .registro-cab, .metas-cab, .grupo-cab, .titulo-pantalla, .prog-cab .viaje-titulo').forEach(e => e.remove());
     const hd = document.createElement('header');
     hd.className = 'top cab-zona';
@@ -7998,8 +8003,7 @@ lo que haces cada día es lo que vas a ser.`;
     hd.querySelector('.wordmark-nombre').onclick = () => { state.menuOpen = false; irAlPanel(); };
     hd.querySelector('#btnVolver').onclick = accion;
     app.prepend(hd);
-    // Las flechas ← → de la guía no caben en el renglón junto al título: van debajo de la barra, a la derecha
-    if(flechas){ const f = document.createElement('div'); f.className = 'cz-flechas'; f.appendChild(flechas); hd.after(f); }
+
     try { hd.style.marginTop = '-' + getComputedStyle(app).paddingTop; } catch(e){}
   }
 
@@ -8623,19 +8627,23 @@ lo que haces cada día es lo que vas a ser.`;
 
   // ===== La guía por capítulos («Hola…», Objetivo, Tu práctica de la semana, Cierre y reflexión) =====
   // Cada título de Markdown (#, ##, ###) empieza un capítulo; se ve uno cada vez con «Anterior / Siguiente».
-  // 4-12-2026 (Gustavo): la guía va de lunes a domingo. Semana 1 = primer lunes del mes; el texto muestra las fechas y, entre paréntesis, el número de semana
   function rangoSemanaGuia(b){
-    const d = new Date(b.year, b.monthIdx, 1);
-    while(d.getDay() !== 1) d.setDate(d.getDate() + 1);
-    d.setDate(d.getDate() + 7 * (b.weekNum - 1));
-    const fin = new Date(d); fin.setDate(fin.getDate() + 6);
-    const txt = d.getMonth() === fin.getMonth()
-      ? 'del ' + d.getDate() + ' al ' + fin.getDate() + ' de ' + monthNamesEs[fin.getMonth()]
-      : 'del ' + d.getDate() + ' de ' + monthNamesEs[d.getMonth()] + ' al ' + fin.getDate() + ' de ' + monthNamesEs[fin.getMonth()];
-    // Número de semana dentro del trimestre (4-12-2026, Gustavo): la 1 es la del primer lunes del trimestre
-    const p = new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
-    while(p.getDay() !== 1) p.setDate(p.getDate() + 1);
-    return txt + ' (sem. ' + (Math.round((d - p) / 604800000) + 1) + ' del trimestre)';
+    const { inicio, finExclusivo } = rangoSemana(b);
+    const fin = new Date(finExclusivo);
+    fin.setDate(fin.getDate() - 1);
+    const mes = d => monthNamesEs[d.getMonth()];
+    return inicio.getMonth() === fin.getMonth()
+      ? 'del ' + inicio.getDate() + ' al ' + fin.getDate() + ' de ' + mes(fin)
+      : 'del ' + inicio.getDate() + ' ' + mes(inicio).slice(0,3) + ' al ' + fin.getDate() + ' ' + mes(fin).slice(0,3);
+  }
+
+  function avisoPlanGuia(){
+    const plan = PLANES[state.plan] || PLANES.libre;
+    const frecuencia = tienePlan('guias') ? 'recibes una guía cada lunes.'
+      : 'recibes una guía al empezar y después el primer lunes de cada mes.';
+    const mejora = !MODO_IOS && !tienePlan('sesiones')
+      ? '<button type="button" class="irAPlanesBtn">Mejora</button>' : '';
+    return `<div class="guia-plan"><span>Con tu <b>${plan.nombre}</b> ${frecuencia}</span>${mejora}</div>`;
   }
   function guiaPorCapitulos(texto){
     const lineas = String(texto || '').split('\n'), caps = [];
@@ -8709,22 +8717,26 @@ lo que haces cada día es lo que vas a ser.`;
       // Cuando hay guías de la meta anterior, un rectángulo marca dónde empieza la meta nueva
       const fm = fechaMetaActual(), dMeta = fm ? new Date(fm + 'T00:00:00') : null;
       const idxMeta = dMeta ? semanas.findIndex(b => rangoSemana(b).finExclusivo > dMeta) : -1;
+      const anteriores = [], proximas = [];
       semanas.forEach((b, i) => {
-        // Las semanas anteriores, plegadas en «Tus guías anteriores» (15-11-2026, Gustavo)
-        if(idxActual > 0 && i === 0) cuerpo += `<details class="guias-anteriores"><summary class="ga-boton"><i data-ico=libro></i>Tus guías anteriores (${idxActual})<span class="ga-tri" aria-hidden="true">▼</span></summary><div class="ga-lista">`;
-        if(idxActual > 0 && i === idxActual) cuerpo += `</div></details>`;
-        if(i === idxMeta && i > 0) cuerpo += `<div class="duo-meta-nueva">⬇️ A partir de aquí, tu meta nueva</div>`;
-        if(soloLibre && b.weekNum !== 1 && i !== 0){
-          // Plan Libre: la primera semana de la guía y la primera de cada mes
-          cuerpo += `<div class="duo-plan-item"><button type="button" class="duo-nodo duo-bloqueada duo-fuera-plan"><span class="duo-icono">👑</span><span class="duo-texto">${rangoSemanaGuia(b)}</span><span class="duo-plan-tag"><i data-ico=plan></i>Plan Guías</span></button>
-            <div class="duo-plan-aviso oculto"><p><b>El Plan Libre incluye una semana de práctica al mes</b> (la primera de cada mes, además de tu semana de inicio).</p><p>Con el Plan Guías tienes tu guía completa, con una práctica nueva cada semana.</p><button type="button" class="panel-link-btn irAPlanesBtn" style="border:none;cursor:pointer;width:100%">Aumentar mi plan →</button></div></div>`;
+        const futura = !semanaDesbloqueada(b);
+        const fueraPlan = soloLibre && b.weekNum !== 1 && i !== 0;
+        if(futura){
+          const lunes = rangoSemana(b).inicio.getDate();
+          const aviso = fueraPlan ? 'Requiere el Plan Guías' : 'Se abrirá el lunes ' + lunes;
+          proximas.push(`<div class="duo-nodo duo-bloqueada"><span class="duo-icono"><i data-ico=candado></i></span><span class="duo-texto"><span>${rangoSemanaGuia(b)}</span><small>(${aviso})</small></span></div>`);
           return;
         }
-        const desbloqueada = semanaDesbloqueada(b);
-        const esActual = i === idxActual;
-        const nodoClase = desbloqueada ? (esActual ? 'duo-nodo duo-actual' : 'duo-nodo duo-hecha') : 'duo-nodo duo-bloqueada';
-        const icono = desbloqueada ? (esActual ? '<i data-ico=plan></i>' : '✓') : '<i data-ico=candado></i>';
-        if(desbloqueada){
+        let fila = '';
+        if(i === idxMeta && i > 0) fila += `<div class="duo-meta-nueva">⬇️ A partir de aquí, tu meta nueva</div>`;
+        if(fueraPlan){
+          // Plan Libre: la primera semana de la guía y la primera de cada mes
+          fila += `<div class="duo-plan-item"><button type="button" class="duo-nodo duo-bloqueada duo-fuera-plan"><span class="duo-icono">👑</span><span class="duo-texto">${rangoSemanaGuia(b)}</span><span class="duo-plan-tag"><i data-ico=plan></i>Plan Guías</span></button>
+            <div class="duo-plan-aviso oculto"><p><b>El Plan Libre incluye una semana de práctica al mes</b> (la primera de cada mes, además de tu semana de inicio).</p><p>Con el Plan Guías tienes tu guía completa, con una práctica nueva cada semana.</p><button type="button" class="panel-link-btn irAPlanesBtn" style="border:none;cursor:pointer;width:100%">Aumentar mi plan →</button></div></div>`;
+        } else {
+          const esActual = i === idxActual;
+          const nodoClase = esActual ? 'duo-nodo duo-actual' : 'duo-nodo duo-hecha';
+          const icono = esActual ? '<i data-ico=plan></i>' : '✓';
           let extra = '';
           if(esActual){
             const yaValorado = state.miValoracion !== null && state.miValoracion !== undefined;
@@ -8737,7 +8749,7 @@ lo que haces cada día es lo que vas a ser.`;
                 <div class="saved-msg">${state.valoracionMsg}</div>
               </div>`;
           }
-          cuerpo += `<details class="duo-item" ${esActual ? 'open' : ''}>
+          fila += `<details class="duo-item" ${esActual ? 'open' : ''}>
             <summary class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${esActual ? '<b class="duo-actual-tit">Tu guía de esta semana</b><small class="duo-actual-sem">' + rangoSemanaGuia(b) + '</small>' : rangoSemanaGuia(b)}</span></summary>
             <div class="duo-contenido">
               <div class="guia-lector">
@@ -8749,11 +8761,14 @@ lo que haces cada día es lo que vas a ser.`;
               <p class="lector-ayuda" hidden>Toca una frase para marcarla en amarillo. Tócala otra vez para quitarla.</p>
               ${(() => { const g = guiaPorCapitulos(b.text); return '<div class="guia-texto" data-sem="' + b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum + '">' + g.html + '</div>' + g.nav; })()}${extra}</div>
           </details>`;
-        } else {
-          cuerpo += `<div class="${nodoClase}"><span class="duo-icono">${icono}</span><span class="duo-texto">${rangoSemanaGuia(b)}</span></div>`;
         }
+        if(i === idxActual) cuerpo += fila;
+        else anteriores.push(fila);
       });
-      if(idxActual >= semanas.length) cuerpo += `</div></details>`;
+      const grupo = (titulo, filas, clase, icono) => filas.length
+        ? `<details class="guias-anteriores ${clase}"><summary class="ga-boton"><i data-ico=${icono}></i>${titulo} (${filas.length})<span class="ga-tri" aria-hidden="true">▼</span></summary><div class="ga-lista">${filas.join('')}</div></details>` : '';
+      cuerpo += grupo('Tus guías anteriores', anteriores, 'guia-previas', 'libro');
+      cuerpo += grupo('Tus próximas guías', proximas, 'guia-proximas', 'candado');
       cuerpo += `</div>`;
     } else if(state.guiaUrl){
       cuerpo = `<a class="panel-link-btn" href="${guiaHref}" target="_blank" style="background:#6B9362">Ir a las guías mensuales →</a>`;
@@ -8767,36 +8782,26 @@ lo que haces cada día es lo que vas a ser.`;
     if(state.prevView === 'practicas') state.prevView = 'panel';   // al volver de "Tu plan"
     contarLecturaGuia();
     renderBackTopbar('<i data-ico=libro></i>GUÍA SEMANAL');
-    // Arriba: «← Inicio» y, a su lado, ← → para saltar a la guía de la semana anterior o siguiente (en gris si no hay)
-    const barra = app.querySelector('.topbar'), bInicio = barra.querySelector('#btnVolver');
-    bInicio.textContent = '← Inicio'; bInicio.setAttribute('aria-label', 'Inicio');
+    const bInicio = app.querySelector('.topbar #btnVolver');
     bInicio.onclick = () => { state.desdeViaje = false; state.volverUtil = false; irAlPanel(); };
-    const flechas = el('<span class="guia-flechas"><button type="button" class="gf-ant" aria-label="Guía anterior">←</button><button type="button" class="gf-sig" aria-label="Guía siguiente">→</button></span>').firstElementChild;
-    barra.replaceChild(flechas, barra.children[1]);
-    // Prácti leyendo (y la hoja que se le cae al tocarlo) está en la pantalla anterior, «a · Guía semanal»:
-    // aquí se va directo a la guía
+
     const card = document.createElement('div');
     card.className = 'guia-ancha';
-    card.innerHTML = `<p style="margin:0 0 12px;color:var(--ink-soft);font-size:15px">Tu guía de prácticas personalizada de este mes.</p>${cuerpoPracticasHTML()}`;
+    card.innerHTML = avisoPlanGuia() + cuerpoPracticasHTML();
     app.appendChild(card);
     activarCapitulos(card);
     const semanasAbiertas = card.querySelectorAll('details.duo-item');
-    const items = Array.from(semanasAbiertas), bAnt = flechas.querySelector('.gf-ant'), bSig = flechas.querySelector('.gf-sig');
-    const abierta = () => items.findIndex(d => d.open);
-    const pintarFlechas = () => { const k = abierta(); bAnt.disabled = k <= 0; bSig.disabled = k < 0 || k >= items.length - 1; };
-    const abrirSemana = k => {
-      const grupo = items[k].closest('details.guias-anteriores'); if(grupo) grupo.open = true;
-      items[k].open = true;
-      setTimeout(() => { const r = items[k].getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - (app.querySelector('.guia-ancha details[open] .guia-lector')?.getBoundingClientRect().bottom || 60) - 10, behavior: 'smooth' }); }, 30);
-    };
-    bAnt.onclick = () => { const k = abierta(); if(k > 0) abrirSemana(k - 1); };
-    bSig.onclick = () => { const k = abierta(); if(k >= 0 && k < items.length - 1) abrirSemana(k + 1); };
+    const historial = card.querySelector('.guia-previas');
+    if(historial) historial.addEventListener('toggle', () => {
+      if(!historial.open) historial.querySelectorAll('details.duo-item[open]').forEach(item => { item.open = false; });
+    });
+
     semanasAbiertas.forEach(dt => dt.addEventListener('toggle', () => {
       if(dt.open){ semanasAbiertas.forEach(o => { if(o !== dt && o.open) o.open = false; }); }
       else { try { lectorParar(); } catch(e){} }
-      pintarFlechas();
+
     }));
-    pintarFlechas();
+
     card.querySelectorAll('.duo-rate-btn').forEach(btn => {
       btn.onclick = (e) => {
         e.preventDefault();
