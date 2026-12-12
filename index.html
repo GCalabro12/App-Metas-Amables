@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.44 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.45 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -733,11 +733,13 @@ button, input, textarea, select{ font-family:inherit; }
 .juego-btn b{text-transform:uppercase;letter-spacing:.02em}
 body [data-vista="panel"][data-sub=""] .ciclo-meta .ciclo-tit .info-i,body [data-vista="panel"][data-sub=""] .ciclo-c .ciclo-tit .info-i,body [data-vista="panel"][data-sub=""] .ciclo-formacion .opcion-tx > b .info-i{position:static !important;margin:0 0 0 auto !important;top:auto !important;left:auto !important;right:auto !important;flex:none}
 [data-vista="panel"][data-sub=""] .ciclo-meta .ciclo-tit,[data-vista="panel"][data-sub=""] .ciclo-c .ciclo-tit,[data-vista="panel"][data-sub=""] .ciclo-formacion .opcion-tx > b{padding-right:0 !important;width:100%;box-sizing:border-box}.juego-btn-ico .practi{display:block}
-.util-grid{display:grid;grid-template-columns:1fr;gap:14px;min-height:calc(100vh - 170px);grid-auto-rows:1fr}
-.util-card{display:flex;align-items:center;gap:14px;padding:16px;border:3px solid #101010;border-radius:20px;background:#E4DAF7;text-align:left;font:inherit;color:#101010;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.util-grid{display:grid;grid-template-columns:1fr;gap:14px;min-height:max(0px,calc(80vh - 136px));grid-auto-rows:1fr}
+.util-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:3px solid #101010;border-radius:20px;background:#E4DAF7;text-align:left;font:inherit;color:#101010;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 .util-dibujo{position:relative;flex:0 0 42%;display:flex;align-items:center;justify-content:center;min-height:110px}
 .util-tx b{display:block;font-size:20px;font-family:Nunito,serif}.util-tx small{display:block;font-size:12.5px;color:#4a4a4a;margin-top:4px}
+.util-card[data-util="juego"]{background:#000;border-color:#000;color:#fff}
+.util-card[data-util="juego"] .util-tx small{color:#fff}
 .util-burbuja{position:absolute;top:-4px;right:-6px;background:#fff;border:2px solid #101010;border-radius:14px;padding:4px 8px;font-size:12px;font-weight:700;z-index:1}
 .util-mini-frase{display:block;height:130px;width:auto;aspect-ratio:9/16;border-radius:10px;border:2px solid #101010;background-size:cover;background-position:center}
 .frases-caja{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -1930,7 +1932,7 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .mont-card.planta-fondo{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 html.ocultar-insignias #insigniaActualBox,html.ocultar-insignias .perfil-escala{display:none !important}
 .planta-inicio .planta-tit{display:block;margin:0 0 8px;font:700 clamp(14px,4.4vw,20px)/1.2 Nunito,serif;letter-spacing:-.1px;color:#2F5A23;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.util-nov{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:12px 16px;border:2px solid #101010;border-radius:16px;background:#FFF6DC;font:inherit;color:#101010;text-align:left;cursor:pointer}.util-nov b{display:block;font-size:16px}.util-nov small{display:block;color:var(--ink-soft);font-size:13px}.util-nov .opcion-flecha{margin-left:auto;font-size:22px}
+.util-nov{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:10.8px 16px;border:2px solid #101010;border-radius:16px;background:#FFF6DC;font:inherit;color:#101010;text-align:left;cursor:pointer}.util-nov b{display:block;font-size:16px}.util-nov small{display:block;color:var(--ink-soft);font-size:13px}.util-nov .opcion-flecha{margin-left:auto;font-size:22px}
 .nov-lista{display:block}.nov-ver{margin:0 0 14px;padding:14px 16px}.nov-ver h3{margin:0 0 2px;font:700 18px Nunito,serif;color:#2F5A23}.nov-ver .nov-fecha{display:block;margin:0 0 8px;font-size:13px;color:var(--ink-soft)}.nov-ver ul{margin:0;padding-left:20px}.nov-ver li{margin:0 0 6px;line-height:1.45}
 .alta-marchita{position:relative;width:200px;height:213px;margin:0 auto}.alta-marchita img{position:absolute;left:0;top:0;width:200px;height:auto;opacity:0;animation-duration:6s;animation-timing-function:ease;animation-iteration-count:infinite}
 .alta-marchita img:nth-child(1){animation-name:marchita1}.alta-marchita img:nth-child(2){animation-name:marchita2}.alta-marchita img:nth-child(3){animation-name:marchita3}
@@ -3054,7 +3056,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.44';
+  const APP_VERSION = 'V17.45';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5584,6 +5586,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
           loop: !quieto && !unaVez, autoplay: !quieto && !unaVez,
           animationData: JSON.parse(JSON.stringify(datos))   // el reproductor modifica los datos: se pasa una copia
         });
+        if(nodo.classList.contains('util-salto')) anim.setSpeed(0.6);
         if(quieto || unaVez) anim.goToAndStop(0, true);        // quien pide menos movimiento ve el muñeco quieto
         if(quieto && !unaVez) nodo.addEventListener('click', () => {   // quieto: al tocarlo se mueve unos segundos
           try { clearTimeout(nodo.paraQuieto); anim.loop = true; anim.play(); nodo.paraQuieto = setTimeout(() => { try { anim.goToAndStop(0, true); } catch(e){} }, 4000); } catch(e){}
@@ -6805,7 +6808,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       + tarjeta('formacion', 'Formación', 'Libro, cuadrantes y módulos', practiHTML('formacion', '🦉', 108))
       + tarjeta('frases', 'Frases motivadoras', 'Elige un fondo y compártela', '<span class="util-mini-frase" style="background:center/cover url(' + FONDOS_FOTOS.practi + ')"></span>')
       + tarjeta('musica', 'Música motivacional', 'Música para acompañarte mientras usas la app', practiHTML('guitarra', '🎸', 120))
-+ (oculto('juego') ? '' : tarjeta('juego', 'Salta la valla con Prácti', (premioRetoDesbloqueado('juego') ? 'Un minuto de juego: cada valla es un obstáculo que superas' : 'Se desbloquea al registrar 15 días (llevas ' + diasRegistradosReto() + ')'), practiHTML('salto', '🎮', 120)));
++ (oculto('juego') ? '' : tarjeta('juego', 'Salta la valla con Prácti', (premioRetoDesbloqueado('juego') ? 'Un minuto de juego: cada valla es un obstáculo que superas' : 'Se desbloquea al registrar 15 días (llevas ' + diasRegistradosReto() + ')'), practiHTML('valla', '🎮', 120, 'util-salto')));
     app.appendChild(caja);
     // Al final de todo, más pequeños: la simplicidad voluntaria, el recorrido guiado y las novedades de cada versión
     const simp = el('<button type="button" class="util-nov" style="background:#EEF5E6"><span class="util-ico"><i data-ico=hoja></i></span><span><b>Amable Meta: la simplicidad voluntaria</b><small>'
@@ -10434,7 +10437,7 @@ lo que haces cada día es lo que vas a ser.`;
         ));
       // Se pueden marcar los días desde el primer momento, aunque aún no haya registro.
       // La meta del trimestre (y el compromiso semanal) van dentro de «Registra tu práctica»
-      const tDias = el('<button type="button" class="card ps-registra ps-reg-btn" hidden><svg class="registro-puntos" aria-hidden="true"><rect width="100%" height="100%" rx="10"/></svg><svg class="registro-gota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="currentColor"/></svg><span>Registra tu práctica</span></button>').firstElementChild;
+      const tDias = el('<button type="button" class="card ps-registra ps-reg-btn" hidden><svg class="registro-puntos" aria-hidden="true"><rect width="100%" height="100%" rx="10"/></svg><svg class="registro-gota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="currentColor"/></svg><span>Registra</span></button>').firstElementChild;
       tDias.onclick = () => abrirMomentoRiego();
       app.appendChild(tDias);
       const barraAvance = barraTrimestre();
