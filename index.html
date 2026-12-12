@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.32 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.33 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1034,7 +1034,8 @@ body.theme-dark .guia-ancha{background:var(--surface)}
 .guia-ant{justify-self:start;background:none;border:0;color:#2F5F93;font:700 15px Karla,sans-serif;cursor:pointer;padding:10px 4px}
 .guia-pos{font-size:13px;color:var(--ink-soft);white-space:nowrap}
 .guia-sig{grid-column:1/-1;width:100%;white-space:pre-line;line-height:1.4;padding:13px 14px;border:0;border-radius:14px;background:#32649B;color:#fff;font:700 15.5px Karla,sans-serif;cursor:pointer;text-align:center}
-.guia-sig.fin{background:#2E9E4F}
+.guia-sig.fin{border:2px solid #227840;background:#fff;color:#227840;box-sizing:border-box}
+.guia-sig.fin:disabled{background:#227840;color:#fff;opacity:1;cursor:default}
 /* La barra sigue dentro de su guía para conservar los controles de cada semana. */
 .guia-ancha details.duo-item[open] .guia-lector{
   position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:0;right:0;z-index:41;
@@ -3030,7 +3031,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.32';
+  const APP_VERSION = 'V17.33';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
