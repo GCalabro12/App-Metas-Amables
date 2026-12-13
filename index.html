@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.49 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.50 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -839,7 +839,9 @@ body.con-fondo-vivo .ciclo-flecha path{stroke:#FFFFFF}
 body.con-fondo-vivo .ciclo-flecha path[fill]{fill:#FFFFFF}
 .fondo-vivo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#2B1E78,#4632A6 40%,#7650BE 72%,#B8679E)}
 .fondo-vivo svg{display:block;position:absolute;left:0;width:100%}
-.fondo-vivo .fv-cielo{top:0;height:100%}
+.fondo-vivo .fv-cielo{top:0;height:100%;clip-path:inset(0 0 30% 0)}
+.fondo-vivo .fi-estrellas,.fondo-vivo .fi-vaga{opacity:var(--noche,1)}
+body.con-fondo-vivo .wordmark,body.con-fondo-vivo .lema,body.con-fondo-vivo .fecha-hoy,body.con-fondo-vivo .saludo-inicio > div:not(.practi-inicio){text-shadow:0 1px 4px #171444,0 0 8px #17144499}
 .fondo-vivo .fv-suelo{bottom:0;height:30vh}
 body.con-fondo-nivel::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--velo-nivel,rgba(255,255,255,.55)),var(--velo-nivel,rgba(255,255,255,.55))),var(--fondo-nivel) center/cover no-repeat}
 .musica-oficial{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#FFF3C4,#FFD9E6);border:2px solid #101010;border-radius:16px;padding:12px 14px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #101010}
@@ -3056,7 +3058,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.49';
+  const APP_VERSION = 'V17.50';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8544,7 +8546,7 @@ lo que haces cada día es lo que vas a ser.`;
     renderBackTopbar('Acerca de', '#5B3FA8');
     const card = el('<div class="card acerca-ajustes"><div class="acerca-cuerpo"><button type="button" class="ver-pie ver-btn" id="acercaVer2">' + APP_VERSION + ' · <u>Buscar actualización</u></button>'
       + '<a class="acerca-insta" href="https://www.instagram.com/practicaintegral.club/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>'
-      + selloMarcasHTML() + '<p class="acerca-derechos">© ' + new Date().getFullYear() + ' Gustavo Calabró · Práctica Integral Club. Todos los derechos reservados.</p></div></div>').firstElementChild;
+      + selloMarcasHTML() + '<p class="acerca-derechos">Coordenadas adaptadas de <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p class="acerca-derechos">© ' + new Date().getFullYear() + ' Gustavo Calabró · Práctica Integral Club. Todos los derechos reservados.</p></div></div>').firstElementChild;
     card.querySelector('#acercaVer2').onclick = () => buscarActualizacion();
     app.appendChild(card);
   }
@@ -9305,6 +9307,7 @@ lo que haces cada día es lo que vas a ser.`;
       if(vivo){
         let nv = 0; try { nv = Math.max(0, Math.min(4, datosMontana().nivel)); } catch(e){}
         if(!fv || fv.dataset.n !== String(nv)){ if(fv) fv.remove(); fv = document.createElement('div'); fv.id = 'fondoVivo'; fv.className = 'fondo-vivo'; fv.dataset.n = String(nv); fv.innerHTML = fondoInicioSVG(nv); document.body.prepend(fv); }
+        pintarSol();
         fondo = '';
       } else if(fv) fv.remove();
       document.body.classList.toggle('con-fondo-vivo', vivo);
@@ -13591,10 +13594,83 @@ lo que haces cada día es lo que vas a ser.`;
   document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible' && montanaSonando()){ clearInterval(relojMontana); musicaMontana.pause(); } });
   function insigniaMontana(){ try { return BADGE_SCALE[datosMontana().nivel]; } catch(e){ return BADGE_SCALE[0]; } }
   // La planta: un tutor y una trepadora; cada semana, una hoja (o un hueco). paso = alto de cada semana; etiquetas = poner «Oct 1»…
-  // Fondo vivo de Inicio: el paisaje de la montaña, sin la montaña. Cielo oscuro de amanecer (para que contrasten los recuadros).
-  // Dos capas, para que se vea igual en móviles estrechos y en pantallas anchas o plegables:
-  // el cielo va anclado arriba (estrellas, sol, nubes, gaviotas, avión y luciérnagas por los bordes) y el paisaje, abajo
-  // (montañas lejanas, colinas y pinos del color del nivel)
+  // GeoNames se consulta en el dispositivo. No se envía la residencia.
+  let catalogoSolar, cargaSolar, relojSolar;
+  function lugarSolar(datos, ciudad, zona){
+    const normal = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const partes = ciudad.split(/[,;()/]|\s+-\s+/).map(normal).filter(Boolean);
+    let nombre = partes[0] || '';
+    const alias = {'ciudad de mexico':'mexico city',cdmx:'mexico city','santiago de chile':'santiago','bogota d c':'bogota','nueva york':'new york city','londres':'london','lisboa':'lisbon'};
+    let pais = partes[partes.length-1];
+    let filas = datos.cities[alias[nombre] || nombre];
+    if(!Array.isArray(filas) && nombre.includes(' ')){
+      const corte = nombre.lastIndexOf(' ');
+      pais = nombre.slice(corte+1);
+      const base = nombre.slice(0,corte);
+      filas = datos.cities[alias[base] || base];
+    }
+    if(Array.isArray(filas)){
+      let fila;
+      if(pais && filas.length > 1 && Intl.DisplayNames){
+        const regiones = new Intl.DisplayNames(['es'],{type:'region'});
+        fila = filas.find(([cc]) => cc.toLowerCase() === pais || normal(regiones.of(cc)) === pais);
+      }
+      return (fila || filas[0]).slice(1);
+    }
+    return datos.zones[zona];
+  }
+
+  // Ecuación del tiempo y declinación solar de NOAA (solareqns.PDF).
+  function arcoSolar(fecha, punto){
+    const rad = Math.PI/180;
+    let minutos = fecha.getHours()*60 + fecha.getMinutes() + fecha.getSeconds()/60, mitad = 360;
+    if(punto){
+      const [lat,lon] = punto, local = new Date(+fecha + lon*240000);
+      const y = local.getUTCFullYear(), inicio = Date.UTC(y,0,1);
+      const g = 2*Math.PI*(Date.UTC(y,local.getUTCMonth(),local.getUTCDate())-inicio)/(Date.UTC(y+1,0,1)-inicio);
+      const {sin,cos,tan,acos} = Math;
+      const eq = 229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g));
+      const dec = .006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
+      const c = cos(90.833*rad)/(cos(lat*rad)*cos(dec))-tan(lat*rad)*tan(dec);
+      if(c >= 1) return {fase:0, altura:-1};
+      minutos = (local.getUTCHours()*60+local.getUTCMinutes()+local.getUTCSeconds()/60+eq+1440)%1440;
+      mitad = 4*acos(Math.max(-1,c))/rad;
+    }
+    const fase = .5+(minutos-720)/(2*mitad);
+    return {fase, altura:fase<0 || fase>1 ? Math.max(-1,(mitad-Math.abs(minutos-720))/40) : Math.sin(Math.PI*fase)};
+  }
+
+  function pintarSol(){
+    clearTimeout(relojSolar);
+    const fondo = document.getElementById('fondoVivo');
+    if(!fondo || document.hidden) return;
+    if(!catalogoSolar && !cargaSolar){
+      cargaSolar = fetch('ciudades-solares.json',{cache:'force-cache'}).then(r=>r.json()).then(d=>{ catalogoSolar=d; pintarSol(); }).catch(()=>{ cargaSolar=null; });
+    }
+    let ciudad = state.gamifica?.datosFormulario?.ciudad;
+    try { ciudad = ciudad || JSON.parse(localStorage.getItem('fm_personales_'+state.me) || '{}').ciudad; } catch(e){}
+    const punto = catalogoSolar && lugarSolar(catalogoSolar,String(ciudad || ''),Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const {fase,altura} = arcoSolar(new Date(),punto);
+    const luz = Math.max(0,altura), alba = Math.min(1,1+altura);
+    const mezcla = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+    const tono = (noche,oro,dia) => 'rgb('+mezcla(mezcla(noche,oro,alba),dia,Math.sqrt(luz)).join(',')+')';
+    const alto = tono([18,16,63],[61,40,120],[31,93,164]);
+    const medio = tono([40,33,105],[160,78,152],[91,178,234]);
+    const bajo = tono([79,54,143],[255,157,101],[203,239,255]);
+    fondo.style.background = 'linear-gradient('+alto+', '+medio+' 40%, '+bajo+' 70%, #423278)';
+    fondo.style.setProperty('--noche',Math.max(0,1-alba*.68-luz*2));
+    const sol = fondo.querySelector('.fi-sol');
+    const w=fondo.clientWidth, h=fondo.clientHeight, escala=Math.max(w/400,h/800);
+    if(escala){
+      const x=200-.405*w/escala*Math.cos(Math.PI*fase);
+      const y=(.7*h-altura*(.7*h-Math.min(.16*h,52*escala)))/escala;
+      sol.setAttribute('transform','translate('+x+' '+y+') scale('+Math.min(1,h/520/escala)+') translate(-350 -235)');
+      sol.style.opacity=Math.max(0,1+altura*3);
+    }
+    relojSolar=setTimeout(pintarSol,15000);
+  }
+  window.addEventListener('resize',pintarSol);
+  document.addEventListener('visibilitychange',pintarSol);
   function fondoInicioSVG(nivel){
     const C = [['#A84D68', '#8C3D57', '#D06A80', '#A54A61'], ['#B07A2C', '#8F6222', '#D59A3E', '#A6762A'], ['#B05C38', '#90482B', '#D4794B', '#A35834'],
       ['#3B7C65', '#2E6352', '#55A07E', '#3A7860'], ['#6A4FAD', '#543B90', '#8A6CCB', '#6449A5']][nivel == null ? 0 : nivel];
@@ -13602,11 +13678,11 @@ lo que haces cada día es lo que vas a ser.`;
     const gaviota = (dx, dy, e, t) => '<g transform="translate(' + dx + ' ' + dy + ') scale(' + e + ')"><path d="' + ARRIBA + '" fill="#E2D9FF"><animate attributeName="d" dur="' + t + 's" repeatCount="indefinite" values="' + ARRIBA + ';' + ABAJO + ';' + ARRIBA + '" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path></g>';
     const luciernaga = (x, y, k) => '<g class="fi-vaga v' + (k % 3) + '" style="animation-delay:-' + (k * 1.7).toFixed(1) + 's"><g class="fi-luz" style="animation-delay:-' + (k * 0.8).toFixed(1) + 's"><circle cx="' + x + '" cy="' + y + '" r="9" fill="url(#fiLuz)"/><circle cx="' + x + '" cy="' + y + '" r="2" fill="#FFFBE0"/></g></g>';
     const pino = (x, y, e) => '<path d="M' + x + ' ' + (y - 26 * e) + ' L' + (x - 9 * e) + ' ' + y + ' L' + (x + 9 * e) + ' ' + y + ' Z" fill="' + C[2] + '"/><path d="M' + x + ' ' + (y - 26 * e) + ' L' + x + ' ' + y + ' L' + (x + 9 * e) + ' ' + y + ' Z" fill="' + C[3] + '"/>';
-    const estilo = '<style>.fi-sol{animation:fiSale 6s cubic-bezier(.2,.7,.3,1) both}.fi-halo{transform-box:fill-box;transform-origin:center;animation:fiLate 5s ease-in-out infinite}.fi-rayos{transform-origin:350px 235px;animation:fiGira 90s linear infinite}'
+    const estilo = '<style>.fi-halo{transform-box:fill-box;transform-origin:center;animation:fiLate 5s ease-in-out infinite}.fi-rayos{transform-origin:350px 235px;animation:fiGira 90s linear infinite}'
       + '.fi-nube{animation:fiNube 24s ease-in-out infinite alternate}.fi-vuelo{animation:fiVuelo 32s linear infinite}.fi-vuelo.b{animation:fiVueloB 40s linear infinite;animation-delay:-14s}.fi-vuelo.c{animation:fiVuelo 46s linear infinite;animation-delay:-30s}.fi-vuelo.d{animation:fiVueloB 36s linear infinite;animation-delay:-6s}'
       + '.fi-avion{animation:fiAvion 55s linear 6s infinite;transform:translate(470px,92px)}.fi-luz{animation:fiLuz 2.8s ease-in-out infinite}'
       + '.fi-vaga.v0{animation:fiVaga0 9s ease-in-out infinite alternate}.fi-vaga.v1{animation:fiVaga1 11s ease-in-out infinite alternate}.fi-vaga.v2{animation:fiVaga2 13s ease-in-out infinite alternate}'
-      + '@keyframes fiSale{from{transform:translateY(90px)}to{transform:translateY(0)}}@keyframes fiLate{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}@keyframes fiGira{to{transform:rotate(360deg)}}'
+      + '@keyframes fiLate{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}@keyframes fiGira{to{transform:rotate(360deg)}}'
       + '@keyframes fiNube{from{transform:translateX(-30px)}to{transform:translateX(30px)}}'
       + '@keyframes fiVuelo{0%{transform:translate(-60px,0)}50%{transform:translate(200px,-30px)}100%{transform:translate(470px,-10px)}}@keyframes fiVueloB{0%{transform:translate(470px,0)}50%{transform:translate(200px,-24px)}100%{transform:translate(-60px,-6px)}}'
       + '@keyframes fiAvion{0%{transform:translate(470px,92px)}40%,100%{transform:translate(-140px,74px)}}@keyframes fiLuz{0%,100%{opacity:.3}50%{opacity:1}}'
@@ -13616,9 +13692,9 @@ lo que haces cada día es lo que vas a ser.`;
       + '<linearGradient id="fiEstela" x1="12" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
       + '<radialGradient id="fiLuz"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".35" stop-color="#FFE45C" stop-opacity=".7"/><stop offset="1" stop-color="#FFD24D" stop-opacity="0"/></radialGradient></defs>';
     const cielo = '<svg class="fv-cielo" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + defs + estilo
-      // Estrellas que titilan
+      + '<g class="fi-estrellas">'
       + [[30, 40], [90, 90], [150, 30], [220, 70], [270, 24], [370, 60], [40, 200], [120, 250], [200, 180], [300, 140], [80, 380], [240, 420], [380, 330]].map(([x, y], k) => '<circle class="fi-luz" cx="' + x + '" cy="' + y + '" r="' + (k % 3 ? 1.2 : 1.8) + '" fill="#FFFFFF" style="animation-delay:-' + (k * 0.7).toFixed(1) + 's"/>').join('')
-      // El sol que sale, más abajo y hacia el borde para que se vea también en pantallas anchas
+      + '</g>'
       + '<g class="fi-sol"><g class="fi-rayos" opacity=".3">' + Array.from({ length: 12 }, (x, k) => { const a = k * Math.PI / 6, r2 = k % 2 ? 84 : 108; return '<line x1="' + (350 + Math.cos(a) * 46).toFixed(1) + '" y1="' + (235 + Math.sin(a) * 46).toFixed(1) + '" x2="' + (350 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (235 + Math.sin(a) * r2).toFixed(1) + '" stroke="#FFD98A" stroke-width="' + (k % 2 ? 2 : 3.5) + '" stroke-linecap="round"/>'; }).join('') + '</g>'
       + '<circle class="fi-halo" cx="350" cy="235" r="95" fill="url(#fiHalo)"/><circle cx="350" cy="235" r="32" fill="#FFCF73"/><circle cx="342" cy="226" r="10" fill="#FFF6D8" opacity=".6"/></g>'
       // Nubes alargadas
