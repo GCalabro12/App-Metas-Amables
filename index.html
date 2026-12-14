@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.61 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.62 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3080,7 +3080,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.61';
+  const APP_VERSION = 'V17.62';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13675,7 +13675,20 @@ lo que haces cada día es lo que vas a ser.`;
       lugar.hojas++;
       if(semana.cumple) lugar.flores++;
     }
-    return { actual, ...calendario, historial, plantasPrevias: [...previos.values()], antesDelPrimerBancal: trimestreActual < calendario.primerBancal, anio: calendario.nivel + 1, bancal, primerQ };
+    // La leyenda acredita tiempo de uso y hojas, independientemente de los ascensos.
+    const trimestresVisibles = {};
+    const diaCivil = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    for(let q = trimestreInicio; q <= qHoy; q++){
+      const lunes = lunesDelTrimestre(q);
+      const inicioQ = diaCivil(lunes[0]), finQ = inicioQ + 7 * lunes.length;
+      const vividos = Math.min(diaCivil(hoyCivil), finQ) - Math.max(inicioQ, diaCivil(comienzo));
+      if(vividos < (finQ - inicioQ) * .75) continue;
+      const hojas = lunes.filter(l => l <= lunesHoy && sem[isoLocal(l)]).length;
+      if(hojas < 10) continue;
+      const ano = Math.floor(q / 4);
+      (trimestresVisibles[ano] ||= []).push(q % 4 + 1);
+    }
+    return { trimestresVisibles, actual, ...calendario, historial, plantasPrevias: [...previos.values()], antesDelPrimerBancal: trimestreActual < calendario.primerBancal, anio: calendario.nivel + 1, bancal, primerQ };
   }
   // Música de la montaña (versión tranquila de la música oficial, hecha en Suno): entra suave al abrir Progreso,
   // se apaga suave al salir, y el botón 🎵 la quita (se recuerda en el móvil)
@@ -14297,11 +14310,14 @@ s += '<polyline points="' + sitios.map(p => p.join(',')).join(' ') + '" fill="no
     + BADGE_SCALE.map((b, k) => {
         const ganada = k <= d.nivel;
         const top = ganada ? alto(k) : (MT.BY - (k + 0.5) * MT.BANDA) / 6;
-        let fechas = String(d.anos[k]);
+        const fechaNivel = ano => {
+          const trimestres = d.trimestresVisibles[ano] || [];
+          const etiquetas = trimestres.map(n => IDIOMA === 'en' ? 'Q' + n : n + 'T');
+          return String(ano) + (etiquetas.length ? '<br><small>(' + etiquetas.join(', ') + ')</small>' : '');
+        };
+        let fechas = fechaNivel(d.anos[k]);
         if(k === 0 && d.anos[1] > d.anos[0] + 1){
-          const n = d.trimestresIniciales;
-          const unidad = IDIOMA === 'en' ? 'Q' : 'T';
-          fechas = (d.anos[0] + 1) + '<br>' + d.anos[0] + ' <small>(' + n + unidad + ')</small>';
+          fechas = fechaNivel(d.anos[0] + 1) + '<br>' + fechas;
         }
         return '<strong class="mont-fechas" style="top:' + top + '%">' + fechas + '</strong>'
           + '<div class="mont-ins ' + (ganada ? 'ganada' : 'oculta') + '" role="img" aria-label="' + (ganada ? 'Insignia del ' + b.label : 'Insignia por descubrir') + '" style="top:' + top + '%">' + (ganada ? escudoInsignia(k) : '<b>?</b>') + '</div>';
