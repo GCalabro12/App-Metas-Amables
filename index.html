@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.80 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.81 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2170,9 +2170,8 @@ textarea.perg-texto{width:100%;box-sizing:border-box;background:transparent;bord
 .pergamino.contrato-registro{margin:24px 4px;max-width:none;padding:24px 16px;border:0;overflow:visible}
 [data-vista="checkin"] .card.compromiso-grupo{border:0;font-family:Karla,sans-serif}
 .grupo-unido{display:block;width:min(84%,260px);margin:0 auto 10px;color:#60411D}
-.compromiso-grupo .paso-titulo,.compromiso-grupo .grupo-fechas{text-align:center;color:#422909;margin:0;text-wrap:balance}
+.compromiso-grupo .paso-titulo{text-align:center;color:#422909;margin:0;text-wrap:balance}
 .compromiso-grupo .paso-titulo{font:800 21px/1.2 Nunito,sans-serif}
-.compromiso-grupo .grupo-fechas{margin-top:5px;font-size:15px}
 .carta-aviso{border:2px solid #93BF80;background:#F4FAEF}
 .voz-ayuda{margin-top:16px;padding:12px;border-radius:12px;background:#F1ECFC}
 .prueba-caja{max-width:520px;margin:0 auto 14px}.prueba-nota{text-align:center;font-size:13px;color:#666;margin:6px 0 0}
@@ -3114,7 +3113,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.80';
+  const APP_VERSION = 'V17.81';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10400,8 +10399,7 @@ lo que haces cada día es lo que vas a ser.`;
             ${i===0 ? '<path d="M-22 52q-6 10-1 11l2-4"/>' : ''}
           </g>`).join('')}
         </svg>
-        <h3 class="question paso-titulo">Compromiso con mi grupo</h3>
-        <p class="grupo-fechas">Semana ${rangoSemanaTexto(today)}</p>
+        <h3 class="question paso-titulo">2º ¿A qué te comprometes esta semana ${rangoSemanaTexto(today)}?</h3>
 
         <label class="note-label strong" for="metaTrim" style="margin-top:14px"><i data-ico=diana></i>Meta ${currentQLabel} (${currentQMonths.join(', ')})</label>
         <textarea id="metaTrim" placeholder="¿Cuál es tu meta para este trimestre?" style="min-height:44px;margin-bottom:16px">${escapeAttr(curMetaTrim)}</textarea>
