@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.74 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.75 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1356,6 +1356,7 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .ms-dia{width:100%;max-width:46px;aspect-ratio:1;height:auto;border:2px solid #d8d3c6;border-radius:50%;background:#FCFCF9;font-family:Karla,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
 /* 11-11-2026: en la app de Android (WebView 156, Android 16) los días y los iconos del registro dejaban de pintarse. Lo que tenían en común
    era «opacity» por debajo de 1, así que aquí el tono suave se da con el color (y los iconos del registro van sin opacity). */
+.riego-capa .ms-semana .ms-dia:not(.hecho):not(.fallo):not(.libre){background:#fff;border-color:#D5D5D5;color:#333}
 .ms-dia span{font-size:9.5px;font-weight:800;line-height:1;color:color-mix(in srgb,currentColor 80%,transparent)}
 .riego-capa .mi-tx,.riego-capa svg{opacity:1}
 /* 12-11-2026: seguían desapareciendo las bolitas de las metas sencillas (y solo ellas). Son lo único «posicionado» (position:relative) que queda
@@ -3101,7 +3102,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.74';
+  const APP_VERSION = 'V17.75';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
