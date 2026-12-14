@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.55 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.56 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1075,10 +1075,7 @@ body:has(.guia-ancha details.duo-item[open]) header.top.cab-zona{margin-bottom:9
 .guia-ancha details.duo-item{scroll-margin-top:calc(150px + env(safe-area-inset-top,0px))}
 body.con-tabbar .guia-ancha{padding-bottom:84px}
 body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E24;border-top-color:rgba(255,255,255,.1)}
-.guia-progreso{position:sticky;top:0;z-index:5;margin:0 -18px 12px;padding:8px 18px 6px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06)}
-.guia-progreso::before{content:"";display:block;height:6px;border-radius:99px;background:#E3ECF7}
-.guia-progreso i{position:absolute;left:18px;top:8px;height:6px;border-radius:99px;background:#4F7FB5;transition:width .35s ease;max-width:calc(100% - 36px)}
-body.theme-dark .guia-progreso{background:var(--surface)}
+.guia-cap>p:first-child b.fecha-guia:only-child{white-space:nowrap;font-size:clamp(15px,5.25vw,22px)}
 .historia-capa{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;background:#fff;color:#2E2E2E;font-family:Karla,sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .historia-capa.hs-degradado{background:linear-gradient(170deg,#3B2A8C 0%,#6A2C91 45%,#B0306A 100%);color:#fff}
 .hs-cab{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 8px}
@@ -3068,7 +3065,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.55';
+  const APP_VERSION = 'V17.56';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4113,7 +4110,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     u.spans.forEach(x => x.classList.add('leyendo'));
     try { const cap = u.spans[0] && u.spans[0].closest('.guia-cap'); if(cap && !cap.classList.contains('activo')){ const cj = cap.closest('.duo-contenido'); if(cj && cj._irCap) cj._irCap(Number(cap.dataset.cap), true); } } catch(e){}
     if(u.spans[0] && u.spans[0].scrollIntoView) u.spans[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const texto = sinEmojis(u.spans.map(x => x.textContent).join('')).trim();
+    const fechaVoz = u.spans[0]?.closest('.fecha-guia')?.dataset.voz;
+    const texto = sinEmojis(fechaVoz || u.spans.map(x => x.textContent).join('')).replace(/_+/g,' ').replace(/\s+/g,' ').trim();
     const siguiente = () => {
       const sig = lector.unidades[lector.i + 1];
       const pausa = (sig && sig.bloque !== u.bloque) ? 700 : 250;   // pausa más larga al cambiar de párrafo
@@ -8758,6 +8756,18 @@ lo que haces cada día es lo que vas a ser.`;
       ? '<button type="button" class="irAPlanesBtn">Mejora</button>' : '';
     return `<div class="guia-plan"><span>Con tu <b>${plan.nombre}</b> ${frecuencia}</span>${mejora}</div>`;
   }
+  function fechaTituloGuia(b){
+    const {inicio, finExclusivo} = rangoSemana(b);
+    const fin = new Date(finExclusivo);
+    fin.setDate(fin.getDate()-1);
+    const mes = d => monthNamesEs[d.getMonth()];
+    const corto = d => mes(d).slice(0,3).toUpperCase();
+    const cambio = inicio.getMonth() !== fin.getMonth();
+    return {
+      titulo: inicio.getDate() + (cambio ? ' '+corto(inicio) : '') + ' al ' + fin.getDate() + ' ' + corto(fin) + ' ' + fin.getFullYear(),
+      voz: 'Del ' + inicio.getDate() + (cambio ? ' de '+mes(inicio) : '') + ' al ' + fin.getDate() + ' de ' + mes(fin) + ' de ' + fin.getFullYear()
+    };
+  }
   function guiaPorCapitulos(texto){
     const lineas = String(texto || '').split('\n'), caps = [];
     let actual = { titulo: '', lineas: [] };
@@ -8781,9 +8791,7 @@ lo que haces cada día es lo que vas a ser.`;
       caja.dataset.caps = '1';
       const caps = Array.from(caja.querySelectorAll('.guia-cap')), total = caps.length;
       const ant = nav.querySelector('.guia-ant'), sig = nav.querySelector('.guia-sig'), pos = nav.querySelector('.guia-pos');
-      const barra = document.createElement('div'); barra.className = 'guia-progreso';
-      barra.innerHTML = '<i></i>';
-      const textoGuia = caja.querySelector('.guia-texto'); textoGuia.parentNode.insertBefore(barra, textoGuia);
+      const textoGuia = caja.querySelector('.guia-texto');
       const parte = document.createElement('div'); parte.className = 'guia-parte'; textoGuia.parentNode.insertBefore(parte, textoGuia);
       let i = 0;
       const banda = document.createElement('nav');
@@ -8828,7 +8836,6 @@ lo que haces cada día es lo que vas a ser.`;
           raiz.querySelectorAll('.guias-anteriores').forEach(grupo => { grupo.hidden = i < total - 1; });
         }
         pos.textContent = (i + 1) + ' / ' + total;
-        barra.querySelector('i').style.width = Math.round((i + 1) * 100 / total) + '%';
         ant.style.visibility = i === 0 ? 'hidden' : 'visible';
         if(i < total - 1){
           sig.textContent = 'Fin parte ' + (i + 1) + '\nSigue la parte ' + (i + 2) + ' · ' + caps[i + 1].dataset.titulo + ' →';
@@ -8844,6 +8851,14 @@ lo que haces cada día es lo que vas a ser.`;
       // Cada índice cuenta una sola vez. Si cambia el contenido, empieza otra lectura.
       let huella = 0;
       for(const c of textoGuia.textContent) huella = (31*huella + c.charCodeAt(0)) | 0;
+      // Conservar la huella original para no perder las partes que ya se han leído.
+      const titulo = caps[0].querySelector('p:first-child > b:only-child');
+      if(titulo && textoGuia.dataset.fechaCorta && /^(?:[^·|]+[·|]\s*)?del\s+\d{1,2}\b.*\bal\s+\d{1,2}\b.*\d{4}\s*$/i.test(titulo.textContent.trim())){
+        titulo.textContent = textoGuia.dataset.fechaCorta;
+        titulo.dataset.voz = textoGuia.dataset.fechaVoz;
+        titulo.classList.add('fecha-guia');
+        botones[0].setAttribute('aria-label','Parte 1 · '+titulo.textContent);
+      }
       const progreso = claveGuiaVista() + '_pasos_' + clave + '_' + huella;
       let leidas = new Set();
       try {
@@ -8961,7 +8976,7 @@ lo que haces cada día es lo que vas a ser.`;
                 <button type="button" class="lector-btn lector-compartir" hidden aria-label="Compartir lo subrayado" title="Compartir lo subrayado"><i data-ico=subrayar></i>Compartir</button>
               </div></div>
               <p class="lector-ayuda" hidden>Toca una frase para marcarla en amarillo. Tócala otra vez para quitarla.</p>
-              ${(() => { const g = guiaPorCapitulos(b.text); return '<div class="guia-texto" data-sem="' + b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum + '">' + g.html + '</div>' + g.nav; })()}${extra}</div>
+              ${(() => { const g = guiaPorCapitulos(b.text), fecha = fechaTituloGuia(b); return '<div class="guia-texto" data-fecha-corta="' + fecha.titulo + '" data-fecha-voz="' + fecha.voz + '" data-sem="' + b.year + '-' + (b.monthIdx + 1) + '-s' + b.weekNum + '">' + g.html + '</div>' + g.nav; })()}${extra}</div>
           </details>`;
         }
         if(i === idxActual) cuerpo += fila;
