@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.79 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.80 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2270,6 +2270,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   [data-vista="formMeta"] #fmSig:hover, [data-vista="formMeta"] #fmSig:active{ background:#AE7E22 !important; border-color:#AE7E22 !important; }
   [data-vista="practicaSemanal"] .dias-card{ border:2px solid #E39A9A; }
   [data-vista="checkin"] .card{ border:2px solid #93BF80; }
+  .cierre-grupo .cierre-dato.cierre-promesa{
+    border:2px solid #B8831D;border-radius:12px;padding:10px 12px 10px calc(12px + 1em);background:linear-gradient(110deg,#F9E6AE,#FFF5D6 52%,#FAE9B8);color:#422909;
+  }
+  .cierre-grupo .paso-titulo{font:800 21px/1.25 Nunito,sans-serif;text-wrap:balance;color:inherit}
+  .cierre-grupo .cierre-dato,.cierre-grupo .cierre-balance{font:500 16px/1.35 Karla,sans-serif;margin:8px 0 12px}
+  .cierre-grupo .cierre-dato{padding-left:1em;text-indent:-1em}
+  .cierre-grupo .cierre-balance{margin-left:1em}
   [data-vista="checkin"] .btn-yes{ border-color:#6B9362 !important; }
   [data-vista="checkin"] .btn-yes:hover{ background:#6B9362 !important; color:#fff !important; }
   [data-vista="formMeta"] .btn-dictar{ border-color:#C9942D !important; color:#7A5410 !important; }
@@ -3107,7 +3114,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.79';
+  const APP_VERSION = 'V17.80';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10300,16 +10307,17 @@ lo que haces cada día es lo que vas a ser.`;
 
       if(state.regPaso === 1 && hayCierrePendiente){
         const cierreCard = document.createElement('div');
-        cierreCard.className = 'card';
+        cierreCard.className = 'card cierre-grupo';
         const dias = leerDias(prevWeek.diasHechos);
         const suma = Object.values(dias).reduce((a,b) => a+b, 0);
         // Los cierres antiguos pueden tener un total sin desglose diario.
         const realizadas = suma || (yaCerrada ? Number(prevWeek.vecesRealizadas) || (prevWeek.estadoSemana === ESTADO_CUMPLIDO ? compromisoPrev : 0) : 0);
         const diferencia = realizadas - compromisoPrev;
         const veces = n => n === 1 ? 'una vez' : n + ' veces';
-        const balance = !realizadas ? 'No hay prácticas registradas esta semana.'
-          : 'Registraste ' + (realizadas === 1 ? 'una práctica.' : realizadas + ' prácticas.')
-            + (diferencia === 0 ? ' ¡Cumpliste tu compromiso!' : ' Lo hiciste ' + veces(Math.abs(diferencia)) + (diferencia > 0 ? ' más' : ' menos') + ' de lo que te habías propuesto.');
+        const registro = !realizadas ? 'No hay prácticas registradas esa semana.'
+          : 'Registraste ' + (realizadas === 1 ? 'una práctica.' : (realizadas === 2 ? 'dos' : realizadas) + ' prácticas.');
+        const balance = diferencia === 0 ? '¡Cumpliste tu compromiso!'
+          : 'Lo hiciste ' + veces(Math.abs(diferencia)) + (diferencia > 0 ? ' más' : ' menos') + ' de lo que te habías propuesto.';
         const semana = DIAS_SEMANA.map((dia,i) => {
           const fecha = lunesDe(lastWeekDate);
           fecha.setDate(fecha.getDate()+i);
@@ -10322,11 +10330,11 @@ lo que haces cada día es lo que vas a ser.`;
           </div>`;
         }).join('');
         cierreCard.innerHTML = `
-          <div class="question paso-titulo">¿Cómo te fue la semana pasada?</div>
-          <div style="color:var(--ink-soft);margin:4px 0 14px">${rangoSemanaTexto(lastWeekDate)}</div>
-          <p>Te comprometiste a practicar <strong>${veces(compromisoPrev)}</strong>.</p>
+          <div class="question paso-titulo">1º ¿Cómo te fue la semana pasada<br>${rangoSemanaTexto(lastWeekDate).replace(/^del /,'Del ')}?</div>
+          <p class="cierre-dato cierre-promesa">– Te comprometiste a practicar ${veces(compromisoPrev)}.</p>
           <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:auto">${semana}</div>
-          <p style="margin:8px 0 16px"><strong>${balance}</strong></p>
+          <p class="cierre-dato">– ${registro}</p>
+          ${realizadas ? '<p class="cierre-balance">' + balance + '</p>' : ''}
           ${!realizadas ? '<label><input type="checkbox" id="sinOp"> No tuve oportunidad de practicar</label>' : ''}
           <label class="note-label" for="nota" style="margin-top:14px">¿Algo que quieras contar sobre esa semana?</label>
           <textarea id="nota" placeholder="Opcional. Solo lo veréis tú y Gustavo."></textarea>
