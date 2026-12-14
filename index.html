@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.52 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.53 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3058,7 +3058,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.52';
+  const APP_VERSION = 'V17.53';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9203,6 +9203,7 @@ lo que haces cada día es lo que vas a ser.`;
     // Si una pantalla falla (por ejemplo en un móvil con un navegador antiguo), en vez de quedarse en blanco
     // se ve un aviso con el error y un botón para mandárselo a Gustavo por WhatsApp (23-10-2026, caso de Rosa)
     try { renderVista(); } catch(err){ console.error('Error al pintar la pantalla:', err); pintarErrorPantalla(err); return; }
+    if(document.getElementById("fondoVivo")) pintarSol();
     try { ojosEnContrasenas(app); } catch(e){}
     try { const hero = app.querySelector('.brand-hero'); if(hero && !hero.dataset.toques){ hero.dataset.toques = '1'; hero.addEventListener('click', toqueLogoVersion); } } catch(e){}
     try { cabeceraDeZona(); } catch(e){ console.error('Cabecera de zona:', e); }
@@ -9307,7 +9308,6 @@ lo que haces cada día es lo que vas a ser.`;
       if(vivo){
         let nv = 0; try { nv = Math.max(0, Math.min(4, datosMontana().nivel)); } catch(e){}
         if(!fv || fv.dataset.n !== String(nv)){ if(fv) fv.remove(); fv = document.createElement('div'); fv.id = 'fondoVivo'; fv.className = 'fondo-vivo'; fv.dataset.n = String(nv); fv.innerHTML = fondoInicioSVG(nv); document.body.prepend(fv); }
-        pintarSol();
         fondo = '';
       } else if(fv) fv.remove();
       document.body.classList.toggle('con-fondo-vivo', vivo);
@@ -13692,14 +13692,19 @@ lo que haces cada día es lo que vas a ser.`;
     if(escala){
       // Al acercarse al mediodía el disco se recoge en el hueco entre el nombre y la primera tarjeta.
       const cab = app.querySelector('header.top');
-      const cima = cab ? cab.offsetTop + cab.offsetHeight + 10 : 80;
+      const hayAvisos = !!app.querySelector('.anual-entrada, .boton-instalar-arriba');
+      const radioAlto = hayAvisos ? 23 : 29;
+      // Sin avisos reservamos el espacio todo el día. Con avisos solo se amplía al subir el sol.
+      const espacio = hayAvisos ? 28 + 26*Math.min(1,luz*1.6) : 68;
+      if(cab) cab.style.marginBottom = Math.round(espacio)+'px';
+      const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
       const giro = Math.cos(Math.PI*fase);
       const lateral = giro * (1.5 - .5*giro*giro);
       const margen = Math.max(16, Math.min(.095*w, (w-app.clientWidth)/2+10));
       const x = 200 - (w/2-margen)*lateral/escala;
       const y = (altura<0 ? .7*h-altura*.55*h : cima+(.7*h-cima)*Math.pow(1-altura,2.4))/escala;
-      const radio = Math.min(32*escala,h/16, margen+5);
-      const tamSol = (radio+(14-radio)*Math.pow(luz,2))/(32*escala);
+      const radio = Math.min(32*escala,h/16, margen+10);
+      const tamSol = (radio+(radioAlto-radio)*Math.pow(luz,2))/(32*escala);
       sol.setAttribute('transform','translate('+x+' '+y+') scale('+tamSol+') translate(-350 -235)');
       pintarLuna(fondo.querySelector('.fi-luna'),ahora,altura,!!punto && punto[0]<0,w/escala,h/escala);
       sol.style.opacity=Math.max(0,1+altura*3);
