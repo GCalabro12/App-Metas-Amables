@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.89 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.90 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -466,6 +466,10 @@ button, input, textarea, select{ font-family:inherit; }
   .practi-inicio{ display:flex; align-items:flex-end; gap:10px; margin:0 0 14px; }
   .practi-inicio .practi.activo{ flex-shrink:0; margin:0; }
   .practi-inicio .practi-bocadillo{ flex:1; margin:0; text-align:left; }
+  .mensaje-inicio{position:relative;flex:1;min-width:0;max-width:330px}
+  .mensaje-inicio[hidden]{display:none}
+  .mensaje-inicio .practi-bocadillo{padding-bottom:34px}
+  .cerrar-mensaje-inicio{position:absolute;z-index:2;right:2px;bottom:2px;border:0;background:transparent;color:#486b43;width:38px;height:34px;padding:0;cursor:pointer;font:700 21px/1 sans-serif;border-radius:14px}
   .practi-inicio .practi-bocadillo::before{
     left:-8px; bottom:min(calc(var(--boca, 64px) - 7px), calc(100% - 24px)); top:auto; width:13px; height:13px;
     border-left:2px solid; border-bottom:2px solid; border-top:none; border-right:none;
@@ -3119,7 +3123,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.89';
+  const APP_VERSION = 'V17.90';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5397,7 +5401,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return 'b';
   }
 
-  function fraseInicio(){
+  function fraseInicio(fecha){
     const nombre = String(state.me || '').split(' ')[0];
     const toca = tareaDelDia();
     if(toca === 'meta') return '' + nombre + ', lo primero es rellenar el formulario de tu meta trimestral. ¡Hazlo hoy!';
@@ -5405,13 +5409,47 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(toca === 'a') return '¡Hola, ' + nombre + '!';
     if(haySesionEnDias(0) && tienePlan('sesiones')) return 'Hoy tenemos reunión, ' + nombre + '. Nos vemos en un rato.';
     if(haySesionEnDias(1) && tienePlan('sesiones')) return 'Mañana tenemos reunión, ' + nombre + '. Deja el rato apartado.';
-    if(toca === 'c') return today.getDay() === 1
+    if(toca === 'c') return fecha.getDay() === 1
       ? 'Es lunes, ' + nombre + ': toca tu compromiso del lunes. Cierra la semana pasada y di cuántas veces practicarás en esta.'
       : '' + nombre + ', aún tienes pendiente tu compromiso del lunes: cierra la semana pasada y di cuántas veces practicarás en esta.';
-    const inicioAno = new Date(today.getFullYear(), 0, 1);
-    const diaDelAno = Math.floor((today - inicioAno) / 86400000);
+    const ano = fecha.getFullYear();
+    const diaDelAno = (Date.UTC(ano, fecha.getMonth(), fecha.getDate()) - Date.UTC(ano, 0, 1)) / 86400000;
     return FRASES_INICIO[diaDelAno % FRASES_INICIO.length].replace('{n}', nombre);
   }
+
+  let relojMensajeInicio;
+  const cierresInicio = new Map();
+  function prepararMensajeInicio(caja){
+    const fecha = new Date();
+    const dia = isoLocal(fecha);
+    const clave = 'practi_mensaje_cerrado_' + state.me;
+    let cierre = cierresInicio.get(clave);
+    try{ cierre = localStorage.getItem(clave) || cierre; }catch(e){}
+    caja.dataset.dia = dia;
+    caja.hidden = cierre === dia;
+    if(!caja.hidden){
+      const tono = 'tono-calma' + (['meta','c','d'].includes(tareaDelDia()) ? ' latiendo' : '');
+      caja.innerHTML = bocadilloPracti(fraseInicio(fecha), tono)
+        + '<button type="button" class="cerrar-mensaje-inicio" aria-label="' + (IDIOMA === 'en' ? 'Dismiss until tomorrow' : 'Cerrar hasta mañana') + '">×</button>';
+      caja.querySelector('.cerrar-mensaje-inicio').onclick = () => {
+        cierresInicio.set(clave, dia);
+        try{ localStorage.setItem(clave, dia); }catch(e){}
+        caja.hidden = true;
+        try{ window.speechSynthesis.cancel(); }catch(e){}
+      };
+    }
+    clearTimeout(relojMensajeInicio);
+    const manana = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()+1);
+    relojMensajeInicio = setTimeout(renovarMensajeInicio, manana - fecha + 100);
+  }
+  function renovarMensajeInicio(){
+    const caja = app.querySelector('.mensaje-inicio');
+    if(caja && caja.dataset.dia !== isoLocal(new Date())){
+      prepararMensajeInicio(caja);
+      activarBocadillos(caja);
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) renovarMensajeInicio(); });
 
   // Lo que dice Prácti en cada pantalla. La voz y el bocadillo usan la misma frase.
   const FRASES_PRACTI = {
@@ -9932,7 +9970,8 @@ lo que haces cada día es lo que vas a ser.`;
                 : state.panelSub === 's4'
                   ? '<span class="practi-tocable" data-reaccion="practi-pizarra-empujon.json" title="Tócame">' + practiHTML('pizarra', '', 190) + '</span>'   // al tocarlo, empujón en la pizarra
                   : practiHTML(figuraSub[0], '', figuraSub[1], figuraSub[2] ? 'una-vez' : '')}</div>`)
-        : el(`<div class="saludo-inicio" style="position:relative;text-align:center;margin-bottom:14px"><div class="hueco-panel-fac"></div><div class="practi-inicio" style="margin-bottom:10px">${practiReaccionHTML('saludo', 'empujonSaludo', 104, 'practi-saludo')}${bocadilloPracti(fraseInicio(), 'tono-calma' + (['meta', 'c', 'd'].includes(tareaDelDia()) ? ' latiendo' : ''))}</div></div>`);
+        : el(`<div class="saludo-inicio" style="position:relative;text-align:center;margin-bottom:14px"><div class="hueco-panel-fac"></div><div class="practi-inicio" style="margin-bottom:10px">${practiReaccionHTML('saludo', 'empujonSaludo', 104, 'practi-saludo')}<div class="mensaje-inicio"></div></div></div>`);
+      if(!state.panelSub) prepararMensajeInicio(greetPanel.querySelector('.mensaje-inicio'));
       // (el() devuelve un fragmento: hay que buscar dentro antes de añadirlo a la página)
       greetPanel.querySelectorAll('.practi-tocable').forEach(c => { c.onclick = () => reaccionExterna(c, c.dataset.reaccion); });
       // «Panel de control admin Metas A.» (solo moderadores): justo debajo de la fecha, antes de Prácti saludando
