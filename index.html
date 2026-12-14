@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.56 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.57 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3065,7 +3065,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.56';
+  const APP_VERSION = 'V17.57';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4179,8 +4179,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
           const id = sp.dataset.u;
           frases.set(id, (frases.get(id) || '') + sp.textContent);
         });
-        const text = Array.from(frases.values(), f => f.trim()).filter(Boolean).join('\n\n');
-        if(!text) return;
+        const fragmentos = Array.from(frases.values(), f => f.trim()).filter(Boolean).join('\n\n');
+        if(!fragmentos) return;
+        const cabecera = '📖 Compartido de mi guía de Amable Meta del ' + texto.dataset.fechaCorta;
+        const text = cabecera + '\n\n' + fragmentos;
         if(navigator.share){
           try { await navigator.share({text}); return; }
           catch(e){ if(e.name === 'AbortError') return; }
