@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.60 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.61 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3080,7 +3080,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.60';
+  const APP_VERSION = 'V17.61';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14383,11 +14383,12 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 
   function renderProgreso(){
     const hoy = ahoraRegistro(); hoy.setHours(0, 0, 0, 0);
-    let semana = 0, mes = 0, trimestre = 0, racha = 0;
+    let semana = 0, diasPracticaEnSemana = 0, mes = 0, trimestre = 0, racha = 0;
     const lunes = lunesDe(hoy), iniTrim = inicioTrimestreActual();
     const iniMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
     // Mismo criterio que el recordatorio diario. Cada fecha suma como máximo una vez.
     for(let dd = new Date(Math.min(iniTrim, lunes, iniMes)); dd <= hoy; dd.setDate(dd.getDate() + 1)){
+      if(dd >= lunes && diaHechoFecha(dd) > 0) diasPracticaEnSemana++;
       if(!tieneRegistroEnFecha(dd)) continue;
       if(dd >= iniTrim) trimestre++;
       if(dd >= iniMes) mes++;
@@ -14408,7 +14409,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       acumulado + ' Tu racha actual es de ' + dias(racha) + '. Se cuentan los días consecutivos con registro, aunque no practiques a diario.'
         + (!racha ? ' No hay registro ni hoy ni ayer.' : registradoHoy ? '' : ' Hasta que registres hoy, contamos hasta ayer.')
         + (racha && desde < iniTrim ? ' Esta racha empezó antes de este trimestre.' : ''),
-      'Desde el lunes has registrado ' + dias(semana) + ' de los 7 de esta semana. Cada día cuenta una sola vez, aunque hagas varias anotaciones.',
+      'Desde el lunes ' + lunes.getDate() + ' de ' + monthNamesEs[lunes.getMonth()] + ' has practicado ' + dias(diasPracticaEnSemana) + ' de los 7 de esta semana. Has registrado ' + dias(semana) + '. Cada día cuenta una sola vez.',
       'En ' + monthNamesEs[hoy.getMonth()] + ' llevas ' + dias(mes) + ' con registro. Se cuentan desde el día 1 y pueden ser días separados.',
       acumulado + ' Se suman los días desde el ' + fechaCorta(iniTrim) + '. ' + criterio
     ];
