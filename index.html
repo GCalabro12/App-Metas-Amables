@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.82 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.83 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3113,7 +3113,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.82';
+  const APP_VERSION = 'V17.83';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10425,7 +10425,7 @@ lo que haces cada día es lo que vas a ser.`;
         <button class="btn btn-yes" id="btnRegistrarTodo" style="text-align:center">${!tienePlan('guias') ? '<i data-ico=hecho></i>Registrar mi compromiso' : (tienePlan('sesiones') ? '<i data-ico=movil></i>Registrar y compartir en WhatsApp' : '<i data-ico=movil></i>Registrar y compartir con tu socio de compromiso')}</button>
         ${!tienePlan('guias') ? '<button type="button" class="link-quiet" id="btnCompartirBloq" style="padding:0;margin-top:8px;text-align:left">👑 Compartir tu compromiso por WhatsApp con tu socio de compromiso <small>(Plan Guías)</small></button>' : (tienePlan('sesiones') ? '' : '<p style="font-size:13px;color:var(--ink-soft);margin:6px 0 0">Tu <b>socio de compromiso</b> es alguien de confianza a quien le cuentas tu compromiso cada semana. Decirlo en voz alta hace que se cumpla mucho más.</p>')}
         <div class="saved-msg">${state.compromisoMsg || ''}</div>
-        ${soyModerador() ? '<button class="link-quiet" id="btnVolverCierre" style="padding:0;margin-top:6px">← Ver el cierre de la semana pasada</button>' : ''}
+        ${soyModerador() ? '<button class="link-quiet" id="btnVolverCierre" style="padding:0;margin-top:6px">← Ver compromiso de la semana pasada</button>' : ''}
       `;
       app.appendChild(compCard);
 
