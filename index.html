@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.57 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.58 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2957,8 +2957,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return out;
   }
 
+  // Cambio de agenda del 14/12/2026. El siguiente trimestre comienza el lunes 4 de enero.
+  function cierreSesiones2026(hoy){
+    return hoy >= new Date(2026,11,14) && hoy < new Date(2027,0,4);
+  }
   function parseSesionesFechas(text){
-    if(!text) return [];
+    text = text || '';
     const quitarAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
     const out = [];
@@ -2977,8 +2981,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       let year = conAnio ? parseInt(conAnio[1], 10) : today.getFullYear();
       // Sin año: si el mes ya quedó muy atrás (más de 6 meses), asumimos que es del año siguiente
       if(!conAnio && monthIdx < today.getMonth() - 6) year += 1;
-      out.push({ day, monthIdx, year, raw: line });
+      const fecha = new Date(year, monthIdx, day);
+      if(!cierreSesiones2026(fecha)) out.push({ day, monthIdx, year, raw: line });
     });
+    // En enero aún se muestra diciembre como mes anterior.
+    if(today >= new Date(2026,11,14) && today < new Date(2027,1,1)){
+      out.push({ day:17, monthIdx:11, year:2026, raw:'jueves 17 de diciembre de 2026' });
+    }
     return out;
   }
 
@@ -3065,7 +3074,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.57';
+  const APP_VERSION = 'V17.58';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4479,11 +4488,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         .map(f => new Date(f.year, f.monthIdx, f.day))
         .filter(d => d >= hoy)
         .sort((a, b) => a - b);
+      if(cierreSesiones2026(hoy) && hoy > new Date(2026,11,17)) return 'No quedan más sesiones este trimestre.';
       if(!futuras.length) return '';
       const d = futuras[0];
       const dif = Math.round((d - hoy) / 86400000);
       const fecha = DIAS_ES[d.getDay()] + ', ' + d.getDate() + ' de ' + monthNamesEs[d.getMonth()];
-      return 'Próxima sesión: ' + (dif === 0 ? 'hoy, ' : dif === 1 ? 'mañana, ' : '') + fecha + (dif > 1 ? ' (faltan ' + dif + ' días)' : '');
+      return (cierreSesiones2026(hoy) ? 'Última sesión del trimestre: ' : 'Próxima sesión: ') + (dif === 0 ? 'hoy, ' : dif === 1 ? 'mañana, ' : '') + fecha + (dif > 1 ? ' (faltan ' + dif + ' días)' : '');
     } catch(e){ return ''; }
   }
   // "el lunes 29 de septiembre" (o "hoy, lunes 29 de septiembre")
