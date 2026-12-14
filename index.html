@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.75 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.76 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1888,6 +1888,8 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 @keyframes anual-confeti{0%,100%{opacity:0;transform:scale(.3)}24%,51%{opacity:1}72%{opacity:0;transform:scale(1.13) translateY(-4px)}}
 @keyframes anual-estrella-feliz{0%,100%{opacity:.16;transform:scale(.8)}50%{opacity:1;transform:scale(1.15);filter:drop-shadow(0 0 4px #d69a36)}}
 @media (prefers-reduced-motion:reduce){.anual-estallido,.anual-estrella-feliz{animation:none}}
+.anual .anual-ocultar{width:100%;border:1.5px solid #385d45;border-radius:12px;background:white;color:#31543d;font:700 16px/1.35 Karla,sans-serif;padding:12px;cursor:pointer;text-wrap:balance}
+.anual .anual-plazo{font-size:14px;text-align:center;margin:10px 0 0}
 .anual-archivo{display:flex;gap:8px;flex-wrap:wrap}.anual-archivo button{border:1px solid #688567;border-radius:8px;padding:8px 14px;background:#e8efe3;color:#27382d;font:800 16px Karla,sans-serif;cursor:pointer}
 .anual-fondo{
   position:fixed;inset:0 auto 0 50%;width:min(100%,600px);transform:translateX(-50%);
@@ -3102,7 +3104,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.75';
+  const APP_VERSION = 'V17.76';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9571,7 +9573,7 @@ lo que haces cada día es lo que vas a ser.`;
       irAlPanel(); return;
     }
     app.appendChild(header);
-    if(state.me && state.view === 'panel' && !state.panelSub && temporadaResumen(fechaResumen)) app.appendChild(botonResumenAnual(fechaResumen));
+    if(state.me && state.view === 'panel' && !state.panelSub && mostrarAvisoResumen(fechaResumen)) app.appendChild(botonResumenAnual(fechaResumen));
     // Tocar el logo AMABLE META lleva a Inicio, en cualquier pantalla (10-11-2026, Gustavo)
     const logoCab = header.querySelector('.wordmark-nombre');
     if(logoCab && state.me){ logoCab.style.cursor = 'pointer'; logoCab.setAttribute('role', 'button'); logoCab.setAttribute('aria-label', 'Ir a Inicio'); logoCab.onclick = () => { toqueLogoVersion(); state.menuOpen = false; irAlPanel(); }; }
@@ -13401,6 +13403,14 @@ lo que haces cada día es lo que vas a ser.`;
     return t;
   }
   // ===== Progreso: el calendario y un resumen de cómo vas =====
+  const claveAvisoResumen = ano => 'resumen_oculto_' + state.me + '_' + ano;
+  function resumenOculto(ano){
+    try { return localStorage.getItem(claveAvisoResumen(ano)) === '1'; }
+    catch(e){ return false; }
+  }
+  function mostrarAvisoResumen(fecha){
+    return fecha.getMonth() === 11 && fecha.getDate() >= 10 && !resumenOculto(fecha.getFullYear());
+  }
   function temporadaResumen(fecha){
     return (state.me === 'Gustavo' && soyModerador()) || (fecha.getMonth() === 11 && fecha.getDate() >= 10);
   }
@@ -13693,6 +13703,28 @@ lo que haces cada día es lo que vas a ser.`;
       + '<section><h2>' + (en ? 'Your past years' : 'Tus últimos años') + '</h2>'
       + (otrosAnos.length ? '<div class="anual-archivo">' + otrosAnos.map(y => '<button type="button" data-anual-ano="' + y + '">' + y + '</button>').join('') + '</div>'
         : '<p>' + (en ? 'No records from previous years.' : 'Sin registros de años anteriores.') + '</p>') + '</section>';
+    if(ano === anoActual && mostrarAvisoResumen(fecha)){
+      const pie = document.createElement('section');
+      const ocultar = document.createElement('button');
+      ocultar.type = 'button';
+      ocultar.className = 'anual-ocultar';
+      ocultar.textContent = en ? 'Remove the annual review notice from the Amable Meta home screen' : 'Quitar el aviso del resumen anual de la pantalla de inicio de Amable Meta';
+      const plazo = document.createElement('p');
+      plazo.className = 'anual-plazo';
+      plazo.setAttribute('role','status');
+      plazo.textContent = en ? 'Unless you remove it, this banner stays on your home screen through December 31, ' + ano + '.' : 'Si no lo quitas, este aviso se mostrará en Inicio hasta el 31 de diciembre de ' + ano + ' incluido.';
+      ocultar.onclick = () => {
+        try {
+          localStorage.setItem(claveAvisoResumen(ano), '1');
+          ocultar.remove();
+          plazo.textContent = en ? 'The ' + ano + ' notice is hidden on this device.' : 'El aviso de ' + ano + ' ya no aparecerá en Inicio en este dispositivo.';
+        } catch(e){
+          plazo.textContent = en ? 'Could not save your choice. Please try again.' : 'No se pudo guardar tu elección. Inténtalo de nuevo.';
+        }
+      };
+      pie.append(ocultar, plazo);
+      tarjeta.appendChild(pie);
+    }
     const detalleMetas = tarjeta.querySelector('#anual-metas');
     const plantas = Array.from(tarjeta.querySelectorAll('.anual-plantas button'));
     plantas.forEach((boton,i) => {
