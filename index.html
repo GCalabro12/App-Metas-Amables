@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.70 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.71 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3099,7 +3099,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.70';
+  const APP_VERSION = 'V17.71';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11171,7 +11171,6 @@ lo que haces cada día es lo que vas a ser.`;
   // Debajo del mes: lo que cada semana se comprometió con el grupo y lo que hizo
   // Los tres registros del día se representan de forma independiente.
   const CRUZ_DIA = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
-  const tonoEntornoCalendario = n => n === 1 ? '#E1F3FF' : colorEntorno(n);
   const TIC_DIA = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 6.5 L7 10 L18 2.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function leyendaCalendario(plegable = false){
     const colores = {tension:'Rojo', vital:'Naranja', agot:'Azul', calma:'Verde'};
@@ -11180,12 +11179,12 @@ lo que haces cada día es lo que vas a ser.`;
       const nombres = EMOCIONES.filter(e => e.c === k).map(e => nombreEmocion(e).toLowerCase());
       return `<li>${circulos(c.claro,c.fuerte)}<span><b>${colores[k]}:</b> ${nombres.slice(0,-1).join(', ')} o ${nombres.at(-1)}.</span></li>`;
     }).join('');
-    const tonos = ['Azul claro', 'Gris claro', 'Gris', 'Gris oscuro'];
+    const tonos = ['Amarillo claro', 'Gris claro', 'Gris', 'Gris oscuro'];
     return `<div class="cal-leyenda">
       <div style="padding-inline:6px"><b>Arriba</b> ves tu entorno, <b>abajo</b> tu emoción y <b>en el círculo</b> tu práctica trimestral.</div>
       ${plegable ? '<button type="button" class="cal-info" aria-expanded="false" aria-controls="calDetalle">Más info</button><div id="calDetalle" hidden>' : ''}
       <div><b>Mitad superior · Entorno</b></div>
-      <ul>${ENTORNOS.map(e => `<li><span class="muestra" aria-hidden="true" style="background:${tonoEntornoCalendario(e.n)}"></span><span><b>${tonos[e.n-1]}:</b> ${e.t.toLowerCase()}.</span></li>`).join('')}</ul>
+      <ul>${ENTORNOS.map(e => `<li><span class="muestra" aria-hidden="true" style="background:${e.c}"></span><span><b>${tonos[e.n-1]}:</b> ${e.t.toLowerCase()}.</span></li>`).join('')}</ul>
       <div><b>Mitad inferior · Emociones</b></div>
       <ul>${grupos}<li>${circulos('#fff')}<span>Emoción no registrada</span></li></ul>
       <div>El tono claro indica intensidad baja y el fuerte, alta. Si registraste dos emociones, se ven los dos colores en la mitad inferior.</div>
@@ -11211,7 +11210,7 @@ lo que haces cada día es lo que vas a ser.`;
       ...(x.clima || []).map(e => nombreEmocion(emoPorId(e.id))),
       futuro ? '' : x.veces ? 'Práctica hecha' : no ? 'Práctica no hecha' : 'Práctica sin registrar'].filter(Boolean).join(', ');
     return `<${etiqueta} class="${cls}"${atributos || ''} aria-label="${escapeAttr(descripcion)}">
-      <span class="dc-mitad" style="background:${tonoEntornoCalendario(x.ent) || '#fff'}"></span>
+      <span class="dc-mitad" style="background:${colorEntorno(x.ent) || '#fff'}"></span>
       <span class="dc-mitad dc-emocion" style="background:${fondoAbono(x.clima) || '#fff'}"></span>
       <span class="dc-c${x.veces ? ' dc-si' : no ? ' dc-no' : ''}"><b>${d.getDate()}</b>${marca ? '<span class="dc-tic">'+marca+'</span>' : ''}</span></${etiqueta}>`;
   }
@@ -13060,7 +13059,7 @@ lo que haces cada día es lo que vas a ser.`;
   }
   // El entorno (lo de fuera, que no depende de ti) va en el mismo campo: «L=estresado.a+ent2;M=ent1» (1 tranquilo … 4 enfermo)
   const ENTORNOS = [
-    { n: 1, t: 'Entorno normal o tranquilo', c: '#FFFFFF' },
+    { n: 1, t: 'Entorno normal o tranquilo', c: '#FFF2A6' },
     { n: 2, t: 'Entorno acelerado', c: '#D4D4D4' },
     { n: 3, t: 'Fuera de la rutina', c: '#9C9C9C' },
     { n: 4, t: 'Enfermo o cuidando a alguien', c: '#565656' }
