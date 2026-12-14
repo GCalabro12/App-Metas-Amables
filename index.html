@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.77 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.78 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3107,7 +3107,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.77';
+  const APP_VERSION = 'V17.78';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -3934,7 +3934,6 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   // Escribe en la fila de la semana que se evalúa (lastWeekShort), no en la actual.
   async function saveCierreSemana(estado, realizadas, compromiso, nota){
     state.savedMsg = 'Guardando…';
-    render();
     try {
       const list = await ensureCheckins(state.me);
       const prev = list.find(c => c.week === lastWeekShort);
@@ -3944,9 +3943,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       fields[AIR.fields.semana] = lastWeekShort;
       fields[AIR.fields.estadoSemana] = estado;
       fields[AIR.fields.notas] = (nota || '').trim();
-      if(estado === ESTADO_CUMPLIDO) fields[AIR.fields.vecesRealizadas] = compromiso;
-      else if(estado === ESTADO_PARCIAL) fields[AIR.fields.vecesRealizadas] = realizadas;
-      else fields[AIR.fields.vecesRealizadas] = 0;
+      fields[AIR.fields.vecesRealizadas] = realizadas;
       if(compromiso > 0) fields[AIR.fields.compromisoVeces] = compromiso;
 
       const data = await guardarSemana(fields);
@@ -3969,12 +3966,13 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       state.savedMsg = 'Guardado ✓';
       state.cierreHecho = true;
       // Los puntos los recalcula Airtable: se vuelven a leer para actualizar el nivel
-      refreshAll().then(render).catch(() => {});
+      refreshAll().catch(() => {});
+      return true;
     } catch(e){
       console.error('Error guardando cierre de semana:', e);
       state.savedMsg = '⚠️ ' + (e && e.message ? e.message : 'Error desconocido al guardar');
     }
-    render();
+    return false;
   }
 
   // ===== Paso 2: compromiso para la semana NUEVA =====
@@ -10300,152 +10298,64 @@ lo que haces cada día es lo que vas a ser.`;
       if(state.regPaso !== 1 && state.regPaso !== 2) state.regPaso = hayCierrePendiente ? 1 : 2;
       if(state.regPaso === 1 && !hayCierrePendiente) state.regPaso = 2;
 
-      const cierreCard = document.createElement('div');
-      cierreCard.className = 'card';
-      let vecesRealEl = null;
-
-      if(state.regPaso !== 1){
-        // en el paso 2 no se pinta el cierre
-      } else if(!compromisoPrev){
+      if(state.regPaso === 1 && hayCierrePendiente){
+        const cierreCard = document.createElement('div');
+        cierreCard.className = 'card';
+        const dias = leerDias(prevWeek.diasHechos);
+        const suma = Object.values(dias).reduce((a,b) => a+b, 0);
+        // Los cierres antiguos pueden tener un total sin desglose diario.
+        const realizadas = suma || (yaCerrada ? Number(prevWeek.vecesRealizadas) || (prevWeek.estadoSemana === ESTADO_CUMPLIDO ? compromisoPrev : 0) : 0);
+        const diferencia = realizadas - compromisoPrev;
+        const veces = n => n === 1 ? 'una vez' : n + ' veces';
+        const balance = !realizadas ? 'No hay prácticas registradas esta semana.'
+          : 'Registraste ' + (realizadas === 1 ? 'una práctica.' : realizadas + ' prácticas.')
+            + (diferencia === 0 ? ' ¡Cumpliste tu compromiso!' : ' Lo hiciste ' + veces(Math.abs(diferencia)) + (diferencia > 0 ? ' más' : ' menos') + ' de lo que te habías propuesto.');
+        const semana = DIAS_SEMANA.map((dia,i) => {
+          const fecha = lunesDe(lastWeekDate);
+          fecha.setDate(fecha.getDate()+i);
+          const n = dias[dia] || 0;
+          const fallo = !n && diaFalloFecha(fecha);
+          const color = n ? '#39743d' : fallo ? '#ba362e' : '#fff';
+          return `<div style="text-align:center;font-weight:700">
+            <div style="display:grid;place-content:center;aspect-ratio:1;border-radius:50%;border:1px solid #ccc;background:${color};color:${n || fallo ? '#fff' : '#555'};line-height:1.05;font-size:13px"><small>${dia}</small>${fecha.getDate()}</div>
+            <span style="color:${color};font-size:14px">${n > 1 ? '×'+n : n ? '✓' : fallo ? '✕' : ''}</span>
+          </div>`;
+        }).join('');
         cierreCard.innerHTML = `
-          <div class="question paso-titulo">Cierre de la semana pasada ${rangoSemanaTexto(lastWeekDate)}</div>
-          <p style="font-size:14px;color:var(--ink-soft);margin:10px 0 0">
-            No hay un compromiso registrado de la semana pasada, así que esta vez no hay nada que cerrar.
-            Empieza definiendo tu compromiso de esta semana y el próximo lunes podrás cerrarlo aquí.
-          </p>
-          <button class="btn btn-yes" id="btnIrPaso2" style="text-align:center;margin-top:10px">Ir a tu compromiso de esta semana →</button>
-        `;
+          <div class="question paso-titulo">¿Cómo te fue la semana pasada?</div>
+          <div style="color:var(--ink-soft);margin:4px 0 14px">${rangoSemanaTexto(lastWeekDate)}</div>
+          <p>Te comprometiste a practicar <strong>${veces(compromisoPrev)}</strong>.</p>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:auto">${semana}</div>
+          <p style="margin:8px 0 16px"><strong>${balance}</strong></p>
+          ${!realizadas ? '<label><input type="checkbox" id="sinOp"> No tuve oportunidad de practicar</label>' : ''}
+          <label class="note-label" for="nota" style="margin-top:14px">¿Algo que quieras contar sobre esa semana?</label>
+          <textarea id="nota" placeholder="Opcional. Solo lo veréis tú y Gustavo."></textarea>
+          <button class="btn btn-yes" id="btnGuardarCierre" style="text-align:center;margin-top:6px">Guardar y compromiso para la próxima semana →</button>
+          <div class="saved-msg" role="status"></div>`;
         app.appendChild(cierreCard);
-        cierreCard.querySelector('#btnIrPaso2').onclick = () => { state.editandoCierre = false; state.regPaso = 2; window.scrollTo(0,0); render(); };
-      } else if(yaCerrada && !state.editandoCierre){
-        const pctPrev = pctDeSemana(prevWeek);
-        const detallePrev = (prevWeek.estadoSemana === ESTADO_SIN_OPORTUNIDADES)
-          ? 'No se dieron las oportunidades'
-          : ((Number(prevWeek.compromisoVeces) > 0)
-              ? ((prevWeek.estadoSemana === ESTADO_CUMPLIDO ? Number(prevWeek.compromisoVeces) : (Number(prevWeek.vecesRealizadas) || 0)) + ' de ' + Number(prevWeek.compromisoVeces) + (pctPrev !== null ? ' · ' + pctPrev + '%' : ''))
-              : (pctPrev !== null ? pctPrev + '%' : '—'));
-        cierreCard.innerHTML = `
-          <div class="question paso-titulo">Cierre de la semana pasada ${rangoSemanaTexto(lastWeekDate)}</div>
-          <div class="badge-scale-row current" style="margin-top:10px">
-            <span>${prevWeek.estadoSemana}</span><span>${detallePrev}</span>
-          </div>
-          <button class="btn btn-yes" id="btnIrPaso2" style="text-align:center;margin-top:12px">Ir a tu compromiso de esta semana →</button>
-          <button class="link-quiet" id="btnEditarCierre" style="padding:0;margin-top:8px"><i data-ico=lapiz></i>Modificar este cierre</button>
-        `;
-        app.appendChild(cierreCard);
-        cierreCard.querySelector('#btnIrPaso2').onclick = () => { state.editandoCierre = false; state.regPaso = 2; window.scrollTo(0,0); render(); };
-        cierreCard.querySelector('#btnEditarCierre').onclick = () => { state.editandoCierre = true; render(); };
-      } else {
-        // Si marcó días durante la semana, el cierre sale ya rellenado (una sola vez; luego manda lo que elija)
-        const diasPrev = String(prevWeek.diasHechos || '').split(',').filter(Boolean);
-        if(diasPrev.length && state.cierrePrerrellenado !== prevWeek.id && !state.cierreEstado){
-          state.cierrePrerrellenado = prevWeek.id;
-          if(diasPrev.length >= compromisoPrev){ state.cierreEstado = ESTADO_CUMPLIDO; }
-          else { state.cierreEstado = ESTADO_PARCIAL; state.cierreRealizadas = diasPrev.length; }
-        }
-        const realizadasVal = (state.cierreRealizadas !== null && state.cierreRealizadas !== undefined) ? state.cierreRealizadas : '';
-        const est = state.cierreEstado;
-        cierreCard.innerHTML = `
-          <div class="question paso-titulo">Cierre de la semana pasada ${rangoSemanaTexto(lastWeekDate)}</div>
-          <p style="font-size:15px;font-weight:700;margin:12px 0 2px">Te habías comprometido a hacerlo ${compromisoPrev} ${compromisoPrev === 1 ? 'vez' : 'veces'}.</p>
-          <p style="font-size:15px;color:var(--ink-soft);margin:0 0 12px">¿Cómo te fue?</p>
-          ${diasPrev.length ? '<p style="font-size:14px;background:var(--honey-tint);border-radius:10px;padding:8px 12px;margin:0 0 12px"><i data-ico=calendario></i>Durante la semana marcaste <b>' + diasPrev.join(', ') + '</b> (' + diasPrev.length + (diasPrev.length === 1 ? ' día' : ' días') + '). Lo hemos dejado seleccionado; cámbialo si no es así.</p>' : ''}
-
-          <button class="btn btn-yes ${est === ESTADO_CUMPLIDO ? 'selected' : ''}" id="btnCierreTotal">
-            Sí, hice ${compromisoPrev === 1 ? 'la vez' : 'las ' + compromisoPrev + ' veces'}
-            <span class="sub">Suma 1 punto para tu nivel</span>
-          </button>
-
-          <button class="btn btn-no ${est === ESTADO_SIN_OPORTUNIDADES ? 'selected' : ''}" id="btnCierreSinOp">
-            No se dieron las oportunidades que pensaba
-            <span class="sub">No se penaliza: suma 0,25 puntos</span>
-          </button>
-
-          <button class="btn btn-no ${est === ESTADO_PARCIAL ? 'selected' : ''}" id="btnCierreParcial">
-            No lo cumplí del todo
-            <span class="sub">Lo que sí hiciste suma puntos igual</span>
-          </button>
-
-          <div id="parcialBox" style="display:${est === ESTADO_PARCIAL ? 'block' : 'none'};margin-top:12px">
-            <label class="parcial-label" for="vecesReal">Hice <input type="number" id="vecesReal" min="0" max="${compromisoPrev}" value="${realizadasVal}" placeholder="0"> de las ${compromisoPrev}</label>
-            <div id="pctPreview" style="font-size:13px;color:var(--ink-soft);margin-top:8px"></div>
-          </div>
-
-          <label class="note-label" for="nota" style="margin-top:14px">Nota (solo la ves tú y Gustavo)</label>
-          <textarea id="nota" placeholder="¿Algo que quieras contar sobre esta semana?">${prevWeek && prevWeek.nota ? prevWeek.nota : state.noteDraft}</textarea>
-        `;
-        cierreCard.insertAdjacentHTML('beforeend',
-          '<button class="btn btn-yes" id="btnGuardarCierre" style="text-align:center;margin-top:6px">Guardar y ver cómo me fue →</button>' +
-          '<div class="saved-msg">' + (state.savedMsg || '') + '</div>');
-        app.appendChild(cierreCard);
-
-        const notaEl = cierreCard.querySelector('#nota');
-        notaEl.oninput = (e) => { state.noteDraft = e.target.value; state.savedMsg = ''; };
-
-        const parcialBox = cierreCard.querySelector('#parcialBox');
-        vecesRealEl = cierreCard.querySelector('#vecesReal');
-        const pctPreview = cierreCard.querySelector('#pctPreview');
-
-        function actualizarPreview(){
-          const n = Number(vecesRealEl.value);
-          if(vecesRealEl.value === '' || isNaN(n)){ pctPreview.textContent = ''; return; }
-          const pct = compromisoPrev > 0 ? Math.round((n / compromisoPrev) * 100) : 0;
-          const suma = compromisoPrev > 0 ? Math.min(n / compromisoPrev, 1) : 0;
-          const sumaTxt = suma.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
-          pctPreview.textContent = 'Has hecho el ' + pct + '% de tu compromiso · suma ' + sumaTxt + ' puntos.';
-        }
-        vecesRealEl.oninput = () => { state.cierreRealizadas = vecesRealEl.value; actualizarPreview(); };
-        actualizarPreview();
-
-        cierreCard.querySelector('#btnCierreTotal').onclick = () => {
-          state.cierreEstado = ESTADO_CUMPLIDO; state.savedMsg = ''; render();
-        };
-        cierreCard.querySelector('#btnCierreSinOp').onclick = () => {
-          state.cierreEstado = ESTADO_SIN_OPORTUNIDADES; state.savedMsg = ''; render();
-        };
-        cierreCard.querySelector('#btnCierreParcial').onclick = () => {
-          state.cierreEstado = ESTADO_PARCIAL; state.savedMsg = '';
-          parcialBox.style.display = 'block';
+        const nota = cierreCard.querySelector('#nota');
+        const sinOp = cierreCard.querySelector('#sinOp');
+        const boton = cierreCard.querySelector('#btnGuardarCierre');
+        const mensaje = cierreCard.querySelector('.saved-msg');
+        nota.value = prevWeek.nota || '';
+        if(sinOp) sinOp.checked = prevWeek.estadoSemana === ESTADO_SIN_OPORTUNIDADES;
+        boton.onclick = async () => {
+          boton.disabled = nota.disabled = true;
+          if(sinOp) sinOp.disabled = true;
+          mensaje.textContent = 'Guardando…';
+          const estado = sinOp?.checked ? ESTADO_SIN_OPORTUNIDADES : diferencia >= 0 ? ESTADO_CUMPLIDO : ESTADO_PARCIAL;
+          const ok = await saveCierreSemana(estado, realizadas, compromisoPrev, nota.value);
+          if(!ok){
+            mensaje.textContent = state.savedMsg;
+            boton.disabled = nota.disabled = false;
+            if(sinOp) sinOp.disabled = false;
+            return;
+          }
+          if(state.view !== 'checkin') return;
+          state.editandoCierre = false;
+          state.regPaso = 2;
+          window.scrollTo(0,0);
           render();
-          const el2 = document.querySelector('#vecesReal');
-          if(el2) el2.focus();
-        };
-
-        // Guardar el cierre y mostrar el resultado en el acto (antes de WhatsApp)
-        const btnCierre = cierreCard.querySelector('#btnGuardarCierre');
-        if(btnCierre) btnCierre.onclick = () => {
-          if(!state.cierreEstado){
-            state.savedMsg = '⚠️ Marca cómo te fue la semana pasada'; render(); return;
-          }
-          let realizadas = 0;
-          if(state.cierreEstado === ESTADO_PARCIAL){
-            const v = vecesRealEl ? vecesRealEl.value : '';
-            if(v === '' || isNaN(Number(v)) || Number(v) < 0){
-              state.savedMsg = '⚠️ Escribe cuántas veces lo hiciste'; render(); return;
-            }
-            realizadas = Number(v);
-          }
-          let estadoFinal = state.cierreEstado;
-          if(estadoFinal === ESTADO_PARCIAL && realizadas >= compromisoPrev){
-            estadoFinal = ESTADO_CUMPLIDO; realizadas = compromisoPrev;
-          }
-          const nota = notaEl ? notaEl.value : '';
-          saveCierreSemana(estadoFinal, realizadas, compromisoPrev, nota)
-            .then(() => {
-              state.editandoCierre = false;
-              state.cierreEstado = null;
-              state.cierreRealizadas = null;
-              state.regPaso = 2;
-              let frase, anim;
-              if(estadoFinal === ESTADO_CUMPLIDO){ state.view = 'celebrate'; frase = FRASES_PRACTI.cumplido; anim = 'confeti'; }
-              else if(estadoFinal === ESTADO_SIN_OPORTUNIDADES){ state.view = 'sinoportunidades'; frase = FRASES_PRACTI.sinOportunidades; anim = 'pajaro'; }
-              else { state.view = 'reflect'; frase = FRASES_PRACTI.parcial; anim = 'nubes'; }
-              window.scrollTo(0,0);
-              render();
-              lanzarAnimacion(anim);   // se ve ahora mismo, no al volver de WhatsApp
-              speak(frase);
-            })
-            .catch(err => { state.savedMsg = '⚠️ ' + err.message; render(); });
         };
       }
 
@@ -10598,7 +10508,7 @@ lo que haces cada día es lo que vas a ser.`;
         msg += '*1. Semana pasada* (' + rangoSemanaCorto(lastWeekDate) + ')\n';
         if(prevWeek && prevWeek.estadoSemana && Number(prevWeek.compromisoVeces) > 0){
           const total = Number(prevWeek.compromisoVeces);
-          const hechas = (prevWeek.estadoSemana === ESTADO_CUMPLIDO) ? total : (Number(prevWeek.vecesRealizadas) || 0);
+          const hechas = Number(prevWeek.vecesRealizadas ?? (prevWeek.estadoSemana === ESTADO_CUMPLIDO ? total : 0));
           msg += lineaResultado(prevWeek.estadoSemana, hechas, total) + '\n\n';
         } else {
           msg += '— Sin compromiso registrado\n\n';
@@ -11257,7 +11167,7 @@ lo que haces cada día es lo que vas a ser.`;
     return '<div class="cd-semanas"><p style="margin:10px 0 4px;font-size:13px;font-weight:700">Lunes de compromiso con el grupo</p>'
       + filas.map(({ c, lun }) => {
         const objetivo = Number(c.compromisoVeces);
-        const hechas = c.estadoSemana === ESTADO_CUMPLIDO ? objetivo : c.vecesRealizadas;
+        const hechas = c.vecesRealizadas ?? (c.estadoSemana === ESTADO_CUMPLIDO ? objetivo : null);
         const cantidad = n => Number(n) === 1 ? 'una vez' : Number(n) + ' veces';
         const resultado = hechas == null ? '' : Number(hechas) === 0 ? ' No la hice.' : ' La hice ' + cantidad(hechas) + '.';
         return '<p style="margin:6px 0;font-size:13px"><b>Semana ' + numeroSemanaISO(lun) + '.</b> Me comprometí a hacer la práctica ' + cantidad(objetivo) + '.' + resultado + '</p>';
