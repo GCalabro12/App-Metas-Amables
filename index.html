@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.83 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.84 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3113,7 +3113,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.83';
+  const APP_VERSION = 'V17.84';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10371,20 +10371,7 @@ lo que haces cada día es lo que vas a ser.`;
         ? state.compromisoDraft
         : ((thisWeek && thisWeek.compromisoVeces !== null && thisWeek.compromisoVeces !== undefined) ? thisWeek.compromisoVeces : '');
 
-      function enlacesRegistro(){
-        const pie = document.createElement('div');
-        // Botones grandes (antes eran enlaces pequeños y pasaban desapercibidos)
-        pie.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-top:16px';
-        const estiloPie = 'width:100%;text-align:center;padding:14px 16px;border-radius:12px;background:#fff;border:2px solid #6B9362;color:#4E7446;font-weight:700;font-size:16px;cursor:pointer';
-        pie.innerHTML =
-          (tienePlan('sesiones') ? '<button type="button" id="pieGrupo" style="' + estiloPie + '"><i data-ico=grupo></i>Ver mi grupo</button>' : '') +
-          '<button type="button" id="pieCal" style="' + estiloPie + '">' + txtCal('Ver mi calendario') + '</button>';
-        app.appendChild(pie);
-        if(pie.querySelector('#pieGrupo')) pie.querySelector('#pieGrupo').onclick = openGroupPanel;
-        pie.querySelector('#pieCal').onclick = irCalendario;
-      }
-
-      if(state.regPaso !== 2){ app.appendChild(tarjetaAvisos()); enlacesRegistro(); return; }
+      if(state.regPaso !== 2) return;
 
       const compCard = document.createElement('div');
       compCard.className = 'card pergamino contrato-registro compromiso-grupo';
@@ -10454,7 +10441,15 @@ lo que haces cada día es lo que vas a ser.`;
       }
       compEl.oninput = (e) => { state.compromisoDraft = e.target.value; limpiarFalta(e); };
 
-      enlacesRegistro();
+      if(tienePlan('sesiones')){
+        const grupo = document.createElement('button');
+        grupo.type = 'button';
+        grupo.id = 'pieGrupo';
+        grupo.style.cssText = 'margin-top:16px;width:100%;text-align:center;padding:14px 16px;border-radius:12px;background:#fff;border:2px solid #6B9362;color:#4E7446;font-weight:700;font-size:16px;cursor:pointer';
+        grupo.innerHTML = '<i data-ico=grupo></i>Ver mi grupo';
+        grupo.onclick = openGroupPanel;
+        app.appendChild(grupo);
+      }
       // (el enlace «¿Cómo cuenta la app mi cumplimiento?» se quitó el 14-10-2026: el nivel ya no va por puntos)
       const btnVolverCierre = compCard.querySelector('#btnVolverCierre');
       if(btnVolverCierre) btnVolverCierre.onclick = () => { state.editandoCierre = true; state.regPaso = 1; window.scrollTo(0,0); render(); };
