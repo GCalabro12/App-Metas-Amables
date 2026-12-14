@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.90 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.91 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1687,6 +1687,7 @@ header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#f
 .pl-pagar.sec{background:#fff;border:2px solid #E2DDD0;color:#2B2B2B}
 .pl-dudas{margin:10px 0 0;font-size:13px}.pl-dudas a{color:var(--ink-soft)}
 .pf-franja{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#fff;color:#2B2B2B;font:800 15px Karla,sans-serif;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.08);position:relative;z-index:2}
+.pf-franja.pf-hoy{gap:8px;padding-inline:clamp(10px,4vw,20px);font-size:clamp(12px,4.2vw,15px);white-space:nowrap;min-height:44px;box-sizing:border-box}
 .pf-franja span{display:flex;align-items:center;gap:8px}
 .mp-franja{margin:0;border-radius:0}
 .practi-bocadillo.latiendo{animation:latidoBocadillo 1.6s ease-in-out infinite;transform-origin:left center}
@@ -3123,7 +3124,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.90';
+  const APP_VERSION = 'V17.91';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6499,14 +6500,14 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     c.onclick = abrirPanelFacilitador;
     return c;
   }
-  // Franja blanca arriba del todo de Inicio, de lado a lado (solo moderadores): «Tienes N tareas para hoy» y el número en un círculo
+  // Franja blanca arriba del todo de Inicio, de lado a lado (solo moderadores): tareas de hoy y versión de la app
   function franjaPanelFacilitador(){
     if(!soyModerador()) return null;
     cargarPanelFac(false);
     const d = state.panelFac && state.panelFac.datos;
     const n = d ? (d.animos || []).length + personasAEscribir(d).length + (d.comunicados || []).length + pausasARecordar(d).length : null;
-    const tx = n === null ? 'Panel de control: cargando tus tareas…' : (n ? (n === 1 ? 'Tienes 1 tarea para hoy' : 'Tienes ' + n + ' tareas para hoy') : 'No tienes tareas para hoy');
-    const f = el('<div class="pf-franja" role="button" tabindex="0" aria-label="Abrir el panel de control"><span><i data-ico=llave></i>' + tx + '</span><small class="pf-ver">' + APP_VERSION + '</small><b class="pf-bola' + (n ? '' : ' cero') + '">' + (n === null ? '…' : (n || '✓')) + '</b></div>').firstElementChild;
+    const tx = n === null ? 'Cargando tus tareas…' : (n ? (n === 1 ? 'Tienes 1 tarea para hoy' : 'Tienes ' + n + ' tareas para hoy') : 'No tienes tareas para hoy');
+    const f = el('<div class="pf-franja pf-hoy" role="button" tabindex="0" aria-label="' + tx + '. Abrir el panel de control"><span>' + tx + '</span><small class="pf-ver">' + APP_VERSION + '</small></div>').firstElementChild;
     f.onclick = abrirPanelFacilitador;
     f.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abrirPanelFacilitador(); } };
     return f;
