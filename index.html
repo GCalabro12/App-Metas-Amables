@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.68 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.69 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1960,7 +1960,7 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .dc-c{width:92%;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:1.5px solid #E4DFD3;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font:700 clamp(12px,3.8vw,17px) Karla,sans-serif;color:#2B2B2B}
 .dc.con-ent .dc-c{width:88%}
 .dc-tic{display:flex;align-items:center;gap:1px;margin-top:1px;font:800 clamp(8px,2.4vw,11px) Karla,sans-serif}.dc-tic svg{width:clamp(12px,3.6vw,17px);height:auto}
-.dc.con-clima .dc-c,.dc.hecho .dc-c{border:0}.dc.hecho .dc-c{color:#fff}
+.dc.con-clima .dc-c{border:0}
 .dc.hoy .dc-c b{font-weight:900}.dc.futuro{opacity:.35}
 .card.cal-hoja{position:relative;margin-top:24px;padding-top:42px;border-color:#94bedc;overflow:visible}
 [data-vista="practicaSemanal"] .ps-recuadro.cal-hoja{--azul-calendario:#2F639B}
@@ -1984,6 +1984,7 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .cal-leyenda .simbolo svg{width:14px}
 .cal-leyenda .circulos{display:flex;gap:3px;flex:none;margin-top:3px;align-self:flex-start}
 .cal-leyenda .circulos i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.cal-leyenda .circulos i:only-child{box-shadow:inset 0 0 0 1px #888}
 .cal-leyenda .cal-info{display:block;margin:6px auto 0;padding:7px 16px;border:1px solid currentColor;border-radius:20px;font:700 14px Karla,sans-serif;background:transparent;color:var(--ink);cursor:pointer}
 .cal-leyenda [hidden]{display:none}
 .cal-leyenda{scroll-margin-top:100px}
@@ -3093,7 +3094,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.68';
+  const APP_VERSION = 'V17.69';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11155,10 +11156,9 @@ lo que haces cada día es lo que vas a ser.`;
   let calDiarioMes = null;   // primer día del mes que se está viendo
   // Debajo del mes: lo que cada semana se comprometió con el grupo y lo que hizo
   // Un día en los calendarios: cuadrado de esquinas rectas (borde del gris del entorno), círculo del color del clima
-  // (verde si solo regaste) y dentro el número del día. Sin registros: en blanco.
+  // (blanco sin emoción) y tilde independiente para la práctica.
   // Tilde de «práctica hecha» en los calendarios (tumbada, casi horizontal); toma el color del texto del círculo
   const TIC_DIA = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 6.5 L7 10 L18 2.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const verdeSoloPractica = '#6B9362';
   function leyendaCalendario(plegable = false){
     const colores = {tension:'Rojo', vital:'Naranja', agot:'Azul', calma:'Verde'};
     const circulos = (...tonos) => `<span class="circulos" aria-hidden="true">${tonos.map(c => `<i style="background:${c}"></i>`).join('')}</span>`;
@@ -11172,7 +11172,7 @@ lo que haces cada día es lo que vas a ser.`;
       ${plegable ? '<button type="button" class="cal-info" aria-expanded="false" aria-controls="calDetalle">Más info</button><div id="calDetalle" hidden>' : ''}
       <ul>${ENTORNOS.map(e => `<li><span class="muestra" aria-hidden="true" style="background:${e.c}"></span><span><b>${tonos[e.n-1]}:</b> ${e.t.toLowerCase()}.</span></li>`).join('')}</ul>
       <div><b><span class="simbolo" aria-hidden="true">○</span>El círculo.</b> Su color indica cómo te sentiste.</div>
-      <ul>${grupos}<li>${circulos(verdeSoloPractica)}<span><b>Verde grisáceo:</b> práctica hecha sin registrar una emoción.</span></li></ul>
+      <ul>${grupos}<li>${circulos('#fff')}<span>Emoción no registrada</span></li></ul>
       <div>El tono claro indica intensidad baja y el fuerte, alta. Si registraste dos emociones, cada una ocupa medio círculo.</div>
       <div><b><span class="simbolo">${TIC_DIA}</span>La tilde.</b> Marcaste que hiciste tu práctica trimestral.</div>
       ${plegable ? '<button type="button" class="cal-info" aria-expanded="true" aria-controls="calDetalle">Menos info</button></div>' : ''}
@@ -11185,8 +11185,8 @@ lo que haces cada día es lo que vas a ser.`;
   }
   function celdaDiaHTML(d, hoy, etiqueta, atributos, datos){
     const futuro = d > hoy, x = futuro ? { veces: 0, clima: null, ent: 0 } : (datos || datosDia(d));
-    const fondo = x.clima ? fondoAbono(x.clima) : x.veces ? verdeSoloPractica : '';
-    const cls = 'dc' + (x.ent ? ' con-ent' : '') + (x.clima ? ' con-clima' : x.veces ? ' hecho' : '') + (+d === +hoy ? ' hoy' : '') + (futuro ? ' futuro' : '');
+    const fondo = fondoAbono(x.clima);
+    const cls = 'dc' + (x.ent ? ' con-ent' : '') + (x.clima ? ' con-clima' : '') + (+d === +hoy ? ' hoy' : '') + (futuro ? ' futuro' : '');
     return '<' + etiqueta + ' class="' + cls + '"' + (atributos || '') + ' data-e="' + x.ent + '"' + (x.ent ? ' style="background:' + colorEntorno(x.ent) + ';border-color:' + colorEntorno(x.ent) + '"' : '') + '>'
       + '<span class="dc-c"' + (fondo ? ' style="background:' + fondo + '"' : '') + '><b>' + d.getDate() + '</b>'
       + (x.veces ? '<span class="dc-tic">' + TIC_DIA + '</span>' : '') + '</span></' + etiqueta + '>';
@@ -11260,15 +11260,19 @@ lo que haces cada día es lo que vas a ser.`;
         <p class="cd-msg" style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">${msg || (total ? 'Este mes: ' + total + (total === 1 ? ' día hecho' : ' días hechos') + (totalVeces > total ? ' · ' + totalVeces + ' veces' : '') : 'Aún no has marcado ningún día este mes.')}</p>`;
       const detalle = card.querySelector('#calDetalle');
       const [mas, menos] = card.querySelectorAll('.cal-info');
+      const desplegar = abierto => {
+        mas.hidden = abierto;
+        detalle.hidden = !abierto;
+        mas.setAttribute('aria-expanded', String(abierto));
+      };
+      desplegar(false);
       mas.onclick = () => {
-        mas.hidden = true;
-        detalle.hidden = false;
+        desplegar(true);
         detalle.tabIndex = -1;
         detalle.focus({preventScroll:true});
       };
       menos.onclick = () => {
-        detalle.hidden = true;
-        mas.hidden = false;
+        desplegar(false);
         mas.focus({preventScroll:true});
         card.querySelector('.cal-leyenda').scrollIntoView({block:'nearest'});
       };
