@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.66 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.67 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3093,7 +3093,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.66';
+  const APP_VERSION = 'V17.67';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13768,16 +13768,11 @@ lo que haces cada día es lo que vas a ser.`;
       lugar.hojas++;
       if(semana.cumple) lugar.flores++;
     }
-    // La leyenda acredita tiempo de uso y hojas, independientemente de los ascensos.
+    // Cinco semanas distintas con hoja bastan para mostrar el trimestre, sin cambiar los ascensos.
     const trimestresVisibles = {};
-    const diaCivil = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
     for(let q = trimestreInicio; q <= qHoy; q++){
-      const lunes = lunesDelTrimestre(q);
-      const inicioQ = diaCivil(lunes[0]), finQ = inicioQ + 7 * lunes.length;
-      const vividos = Math.min(diaCivil(hoyCivil), finQ) - Math.max(inicioQ, diaCivil(comienzo));
-      if(vividos < (finQ - inicioQ) * .75) continue;
-      const hojas = lunes.filter(l => l <= lunesHoy && sem[isoLocal(l)]).length;
-      if(hojas < 10) continue;
+      const hojas = lunesDelTrimestre(q).filter(l => l <= lunesHoy && sem[isoLocal(l)]).length;
+      if(hojas < 5) continue;
       const ano = Math.floor(q / 4);
       (trimestresVisibles[ano] ||= []).push(q % 4 + 1);
     }
