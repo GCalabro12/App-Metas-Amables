@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.88 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.89 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3119,7 +3119,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.88';
+  const APP_VERSION = 'V17.89';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4100,6 +4100,25 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   // Voces en español que tiene este dispositivo (cada móvil trae las suyas)
   function vocesEspanol(){
     try { return (window.speechSynthesis.getVoices() || []).filter(v => (IDIOMA === 'en' ? /^en/i : /^es/i).test(v.lang)); } catch(e){ return []; }
+  }
+
+  function configurarSelectorVoz(sel, alCambiar){
+    const llenar = () => {
+      let elegida = '';
+      try{ elegida = localStorage.getItem('lector_voz') || ''; }catch(e){}
+      const voces = vocesEspanol();
+      sel.replaceChildren(new Option(IDIOMA === 'en' ? 'Automatic' : 'Automática', ''));
+      for(const v of voces) sel.add(new Option(v.name + ' (' + v.lang + ')', v.voiceURI, false, v.voiceURI === elegida));
+      const aviso = sel.parentElement.querySelector('.habla-sin-voces');
+      if(aviso) aviso.hidden = voces.length > 0;
+    };
+    llenar();
+    // En algunos móviles la lista llega después de abrir la pantalla.
+    window.speechSynthesis.onvoiceschanged = () => { if(sel.isConnected) llenar(); };
+    sel.onchange = () => {
+      try{ localStorage.setItem('lector_voz', sel.value); }catch(e){ llenar(); return; }
+      if(alCambiar) alCambiar();
+    };
   }
 
   // Avatares que se pueden elegir en el Perfil (el Worker acepta la misma lista)
@@ -7848,13 +7867,17 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         <details class="ajuste-acc habla-ajustes">
           <summary><span><i data-ico=voz></i>${IDIOMA==='en'?'Voice settings':'Ajustes de voz'}</span></summary>
           <div class="habla-opciones">
+            <label class="ancho">${IDIOMA==='en'?'Voice':'Tipo de voz'}
+              <select id="hablaTipoVoz"></select>
+              <small class="habla-sin-voces" hidden>${IDIOMA==='en'?'Only the automatic voice is available on this device.':'Este dispositivo solo ofrece la voz automática.'}</small>
+            </label>
             <label>${IDIOMA==='en'?'Speed':'Velocidad'}
               <select id="hablaVel">${VELOCIDADES.map(v => `<option value="${v}">${textoVelocidad(v)}</option>`).join('')}</select>
             </label>
             <label>${IDIOMA==='en'?'Pitch':'Tono'}
               <select id="hablaTono">${TONOS.map((t,i) => `<option value="${t.v}">${IDIOMA==='en'?['Low','Normal','High'][i]:t.txt}</option>`).join('')}</select>
             </label>
-            <small class="ancho">${IDIOMA==='en'?'Speed and pitch also apply to your guides.':'La velocidad y el tono también se aplican a tus guías.'}</small>
+            <small class="ancho">${IDIOMA==='en'?'These settings also apply to your guides.':'Estos ajustes también se aplican a tus guías.'}</small>
             <button type="button" class="ancho theme-toggle-btn" id="hablaProbar">${IDIOMA==='en'?'Test voice':'Probar voz'}</button>
           </div>
           <button type="button" class="link-quiet" style="display:block;margin:0 auto 12px;color:inherit;font-weight:700" id="hablaMasCambios">${IDIOMA==='en'?'More settings':'Más cambios'} →</button>
@@ -7903,6 +7926,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(!('speechSynthesis' in window)){
       caja.querySelector('.habla-opciones').textContent = IDIOMA==='en'?'This browser cannot read aloud.':'Este navegador no permite leer en voz alta.';
       voz.hidden = true;
+    } else {
+      configurarSelectorVoz(caja.querySelector('#hablaTipoVoz'));
     }
     // Altavoz redondo: tachado = Prácti no habla en voz alta
     const ALTAVOZ = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
@@ -8760,18 +8785,8 @@ lo que haces cada día es lo que vas a ser.`;
       `;
       app.appendChild(vozCard);
       const sel = vozCard.querySelector('#vozSelect');
-      const llenarVoces = () => {
-        let elegida = '';
-        try{ elegida = localStorage.getItem('lector_voz') || ''; }catch(e){}
-        const voces = vocesEspanol();
-        sel.innerHTML = '<option value="">Automática</option>' + voces.map(v =>
-          `<option value="${escapeAttr(v.voiceURI)}" ${v.voiceURI === elegida ? 'selected' : ''}>${escapeAttr(v.name)} (${escapeAttr(v.lang)})</option>`).join('');
-      };
-      llenarVoces();
-      // En algunos móviles la lista de voces llega un poco después
-      window.speechSynthesis.onvoiceschanged = () => { if(document.body.contains(sel)) llenarVoces(); };
       const probar = () => speak('Hola, soy Prácti. Así sonará mi voz cuando te lea las guías.');
-      sel.onchange = () => { try{ localStorage.setItem('lector_voz', sel.value); }catch(e){} probar(); };
+      configurarSelectorVoz(sel, probar);
       vozCard.querySelectorAll('[data-tono]').forEach(b => b.onclick = () => {
         try{ localStorage.setItem('lector_tono', b.getAttribute('data-tono')); }catch(e){}
         vozCard.querySelectorAll('[data-tono]').forEach(x => x.classList.toggle('active', x === b));
