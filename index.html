@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.50 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.51 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3058,7 +3058,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.50';
+  const APP_VERSION = 'V17.51';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13640,6 +13640,34 @@ lo que haces cada día es lo que vas a ser.`;
     return {fase, altura:fase<0 || fase>1 ? Math.max(-1,(mitad-Math.abs(minutos-720))/40) : Math.sin(Math.PI*fase)};
   }
 
+  // Aproximación de Meeus, cap. 48. Ángulo a partir de la luna nueva.
+  function faseLunar(fecha){
+    const t = (fecha.getTime()/86400000 - 10957.5)/36525;
+    const rad = Math.PI/180, sin = Math.sin;
+    const d = (297.8501921 + 445267.1114034*t - .0018819*t*t)*rad;
+    const m = (357.5291092 + 35999.0502909*t - .0001536*t*t)*rad;
+    const l = (134.9633964 + 477198.8675055*t + .0087414*t*t)*rad;
+    const angulo = d + rad*(6.289*sin(l) - 2.1*sin(m) + 1.274*sin(2*d-l)
+      + .658*sin(2*d) + .214*sin(2*l) + .11*sin(d));
+    return {luz:(1-Math.cos(angulo))/2, creciente:sin(angulo)>=0};
+  }
+
+  function pintarLuna(luna, fecha, altura, sur, ancho, alto){
+    // Aparición gradual durante el crepúsculo. Posición decorativa.
+    const visible = Math.min(1,Math.max(0,-altura*3));
+    luna.setAttribute('opacity',visible);
+    if(!visible) return;
+    const {luz,creciente} = faseLunar(fecha);
+    const lado = creciente !== sur ? 1 : -1;
+    const tam = Math.min(1,alto/460,ancho/400);
+    luna.setAttribute('transform','translate('+(200+.412*ancho)+' '+(.275*alto)+') scale('+(lado*tam)+' '+tam+')');
+    // Semicírculo exterior y terminador elíptico.
+    const radio = 24*(1-2*luz);
+    const borde = 'M0 -24 A24 24 0 0 1 0 24 A'+Math.abs(radio)+' 24 0 0 '+(radio<0?1:0)+' 0 -24Z';
+    luna.querySelector('path').setAttribute('d',borde);
+    luna.querySelector('.fi-aura').setAttribute('opacity',.65*luz);
+  }
+
   function pintarSol(){
     clearTimeout(relojSolar);
     const fondo = document.getElementById('fondoVivo');
@@ -13650,7 +13678,7 @@ lo que haces cada día es lo que vas a ser.`;
     let ciudad = state.gamifica?.datosFormulario?.ciudad;
     try { ciudad = ciudad || JSON.parse(localStorage.getItem('fm_personales_'+state.me) || '{}').ciudad; } catch(e){}
     const punto = catalogoSolar && lugarSolar(catalogoSolar,String(ciudad || ''),Intl.DateTimeFormat().resolvedOptions().timeZone);
-    const {fase,altura} = arcoSolar(new Date(),punto);
+    const ahora = new Date(), {fase,altura} = arcoSolar(ahora,punto);
     const luz = Math.max(0,altura), alba = Math.min(1,1+altura);
     const mezcla = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
     const tono = (noche,oro,dia) => 'rgb('+mezcla(mezcla(noche,oro,alba),dia,Math.sqrt(luz)).join(',')+')';
@@ -13665,6 +13693,7 @@ lo que haces cada día es lo que vas a ser.`;
       const x=200-.405*w/escala*Math.cos(Math.PI*fase);
       const y=(.7*h-altura*(.7*h-Math.min(.16*h,52*escala)))/escala;
       sol.setAttribute('transform','translate('+x+' '+y+') scale('+Math.min(1,h/520/escala)+') translate(-350 -235)');
+      pintarLuna(fondo.querySelector('.fi-luna'),ahora,altura,!!punto && punto[0]<0,w/escala,h/escala);
       sol.style.opacity=Math.max(0,1+altura*3);
     }
     relojSolar=setTimeout(pintarSol,15000);
@@ -13697,6 +13726,9 @@ lo que haces cada día es lo que vas a ser.`;
       + '</g>'
       + '<g class="fi-sol"><g class="fi-rayos" opacity=".3">' + Array.from({ length: 12 }, (x, k) => { const a = k * Math.PI / 6, r2 = k % 2 ? 84 : 108; return '<line x1="' + (350 + Math.cos(a) * 46).toFixed(1) + '" y1="' + (235 + Math.sin(a) * 46).toFixed(1) + '" x2="' + (350 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (235 + Math.sin(a) * r2).toFixed(1) + '" stroke="#FFD98A" stroke-width="' + (k % 2 ? 2 : 3.5) + '" stroke-linecap="round"/>'; }).join('') + '</g>'
       + '<circle class="fi-halo" cx="350" cy="235" r="95" fill="url(#fiHalo)"/><circle cx="350" cy="235" r="32" fill="#FFCF73"/><circle cx="342" cy="226" r="10" fill="#FFF6D8" opacity=".6"/></g>'
+      + '<radialGradient id="fiLunaHalo"><stop stop-color="#D2E8FF"/><stop offset="1" stop-color="#A0CAFF" stop-opacity="0"/></radialGradient>'
+      + '<g class="fi-luna" opacity="0"><circle class="fi-aura" r="68" fill="url(#fiLunaHalo)"/>'
+      + '<circle r="24" fill="#28265B" stroke="#969CDC" stroke-opacity=".23" stroke-width=".6"/><path fill="#FFF6CF"/></g>'
       // Nubes alargadas
       + '<g class="fi-nube"><rect x="30" y="150" width="120" height="10" rx="5" fill="#F3C6E6" opacity=".35" transform="skewX(-25)"/><rect x="70" y="166" width="70" height="7" rx="3.5" fill="#F3C6E6" opacity=".28" transform="skewX(-25)"/></g>'
       + '<g class="fi-nube" style="animation-delay:-12s"><rect x="250" y="310" width="110" height="9" rx="4.5" fill="#F3C6E6" opacity=".3" transform="skewX(-25)"/></g>'
