@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.86 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.87 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -763,6 +763,13 @@ body [data-vista="panel"][data-sub=""] .ciclo-meta .ciclo-tit .info-i,body [data
 .frase-botones .btn-yes{flex:1;min-width:140px}
 
 .habla-caja{display:flex;flex-direction:column;align-items:center}
+.habla-ajustes{width:100%;margin-bottom:6px;border-radius:16px;background:white;color:#513984;border:1px solid #d5c8ec}
+.habla-ajustes.ajuste-acc>summary{padding:10px 15px}
+.habla-opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 15px 14px;font-weight:700}
+.habla-opciones .ancho{grid-column:1/-1}
+.habla-opciones select{width:100%;display:block;margin-top:4px;padding:8px;font:inherit;color:inherit;background:white;border:1px solid #baa9da;border-radius:10px}
+.habla-opciones input{accent-color:#795ab4;width:20px;height:20px;vertical-align:middle}
+.habla-opciones small{font-weight:400;color:#514961}
 .habla-burbuja{position:relative;width:100%;min-height:120px;background:#fff;border:3px solid #101010;border-radius:22px;padding:14px 18px;margin-top:6px;box-sizing:border-box}
 .habla-burbuja p{margin:0;font-size:18px;line-height:1.4;color:#101010}
 .habla-burbuja::after{content:"";position:absolute;left:46%;bottom:-18px;width:26px;height:26px;background:#fff;border-right:3px solid #101010;border-bottom:3px solid #101010;transform:rotate(45deg)}
@@ -3113,7 +3120,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.86';
+  const APP_VERSION = 'V17.87';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7839,6 +7846,20 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const delIdioma = habla.historial.filter(m => hablaIdiDe(m) === IDIOMA);
     const ultima = delIdioma.length ? delIdioma[delIdioma.length - 1].texto : HABLA_SALUDO;
     const caja = el(`<div class="habla-caja">
+        <details class="ajuste-acc habla-ajustes">
+          <summary><span><i data-ico=voz></i>${IDIOMA==='en'?'Voice settings':'Ajustes de voz'}</span></summary>
+          <div class="habla-opciones">
+            <label class="ancho"><input type="checkbox" id="hablaSonido"> ${IDIOMA==='en'?'Read replies aloud':'Leer respuestas en voz alta'}</label>
+            <label>${IDIOMA==='en'?'Speed':'Velocidad'}
+              <select id="hablaVel">${VELOCIDADES.map(v => `<option value="${v}">${textoVelocidad(v)}</option>`).join('')}</select>
+            </label>
+            <label>${IDIOMA==='en'?'Pitch':'Tono'}
+              <select id="hablaTono">${TONOS.map((t,i) => `<option value="${t.v}">${IDIOMA==='en'?['Low','Normal','High'][i]:t.txt}</option>`).join('')}</select>
+            </label>
+            <small class="ancho">${IDIOMA==='en'?'Speed and pitch also apply to your guides.':'La velocidad y el tono también se aplican a tus guías.'}</small>
+            <button type="button" class="ancho theme-toggle-btn" id="hablaProbar">${IDIOMA==='en'?'Test voice':'Probar voz'}</button>
+          </div>
+        </details>
         <div class="habla-burbuja"><p id="hablaTexto"></p></div>
         <div class="habla-medio">
           <button type="button" class="habla-practi" id="hablaPracti" aria-label="Prácti: tócale para que repita la respuesta"><span class="habla-anim"></span><span class="habla-pensando" aria-label="Prácti pensando"></span></button>
@@ -7861,9 +7882,23 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     caja.querySelector('#hablaQuedan').textContent = textoQuedan();
     hablaMicrofono(caja.querySelector('#hablaMic'), campo);
     const voz = caja.querySelector('#hablaVoz');
+    const sonido = caja.querySelector('#hablaSonido');
+    sonido.onchange = () => { if(sonido.checked !== habla.voz) voz.click(); };
+    for(const [id,clave,valor] of [['#hablaVel','lector_vel',velocidadLector()],['#hablaTono','lector_tono',tonoLector()]]){
+      const selector = caja.querySelector(id);
+      selector.value = String(valor);
+      selector.onchange = () => {
+        try{ localStorage.setItem(clave, selector.value); }catch(e){ selector.value = String(clave === 'lector_vel' ? velocidadLector() : tonoLector()); }
+      };
+    }
+    caja.querySelector('#hablaProbar').onclick = () => speak(IDIOMA==='en'?'Hello, I am Prácti. This is my voice.':'Hola, soy Prácti. Así sonará mi voz.');
+    if(!('speechSynthesis' in window)){
+      caja.querySelector('.habla-opciones').textContent = IDIOMA==='en'?'This browser cannot read aloud.':'Este navegador no permite leer en voz alta.';
+      voz.hidden = true;
+    }
     // Altavoz redondo: tachado = Prácti no habla en voz alta
     const ALTAVOZ = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
-    const pintaVoz = () => { voz.innerHTML = ALTAVOZ + (habla.voz ? '' : '<path d="M3 3l18 18" stroke="#B94A3A" stroke-width="2.6" stroke-linecap="round"/>') + '</svg>'; voz.classList.toggle('apagada', !habla.voz); voz.setAttribute('aria-label', habla.voz ? 'Voz activada: toca para silenciar a Prácti' : 'Voz desactivada: toca para que Prácti hable'); };
+    const pintaVoz = () => { sonido.checked = habla.voz; voz.innerHTML = ALTAVOZ + (habla.voz ? '' : '<path d="M3 3l18 18" stroke="#B94A3A" stroke-width="2.6" stroke-linecap="round"/>') + '</svg>'; voz.classList.toggle('apagada', !habla.voz); voz.setAttribute('aria-label', habla.voz ? 'Voz activada: toca para silenciar a Prácti' : 'Voz desactivada: toca para que Prácti hable'); };
     pintaVoz();
     voz.onclick = () => { habla.voz = !habla.voz; try { localStorage.setItem('habla_voz', habla.voz ? '1' : '0'); } catch(e){} pintaVoz();
       if(!habla.voz){ hablaCallar(); hablaBoca(false); }
