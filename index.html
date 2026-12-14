@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.81 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.82 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3113,7 +3113,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.81';
+  const APP_VERSION = 'V17.82';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10507,7 +10507,10 @@ lo que haces cada día es lo que vas a ser.`;
         function lineaResultado(estado, hechas, total){
           if(estado === ESTADO_SIN_OPORTUNIDADES) return '🍃 No se dieron las oportunidades que pensaba';
           const marca = (estado === ESTADO_CUMPLIDO) ? '✅' : '🔸';
-          return marca + ' Hice ' + hechas + ' de ' + total;
+          const cantidad = n => ['cero','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'][n] ?? n;
+          const practica = hechas === 1 ? ' práctica' : ' prácticas';
+          const compromiso = total === 1 ? 'una' : 'las ' + cantidad(total);
+          return marca + ' Hice ' + cantidad(hechas) + practica + ' de ' + compromiso + ' que me comprometí a hacer.';
         }
 
         let msg = '*MI LUNES DE COMPROMISO AMABLE*\n\n';
