@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.58 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.59 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -916,6 +916,12 @@ body.con-tabbar:has(.banda-fin-plan) #app{padding-bottom:calc(28vh + 80px)}
 .viaje-opcional{display:inline-block;font-size:11px;font-weight:700;color:#7B5FB8;background:#F1ECFC;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .progreso-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .progreso-dato{background:#fff;border:1.5px solid rgba(0,0,0,.08);border-radius:14px;padding:12px 14px}
+button.progreso-dato{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;cursor:pointer;min-width:0}
+button.progreso-dato::after{content:'⌄';position:absolute;right:10px;top:10px;color:var(--ink-soft)}
+button.progreso-dato[aria-expanded=true]{border-color:#8065c4}
+button.progreso-dato[aria-expanded=true]::after{transform:rotate(180deg)}
+.progreso-ayuda{grid-column:1/-1;position:relative;background:var(--surface);color:var(--ink);border:1px solid #9985d4;border-radius:14px;padding:14px 44px 14px 14px;font-size:15px;line-height:1.45}
+.progreso-ayuda button{position:absolute;top:2px;right:2px;width:40px;height:40px;border:none;background:transparent;color:inherit;font-size:26px;cursor:pointer}
 .progreso-dato b{display:block;font-size:28px;font-family:Nunito,serif;color:#4B3BC9;line-height:1.1}
 .progreso-dato span{font-size:13.5px;color:var(--ink-soft)}
 .progreso-fila{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;margin:0 0 10px}
@@ -3074,7 +3080,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.58';
+  const APP_VERSION = 'V17.59';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14384,6 +14390,19 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
     }
     const r0 = new Date(hoy); if(!diaHechoFecha(r0)) r0.setDate(r0.getDate() - 1);
     while(diaHechoFecha(r0) > 0 && racha < 400){ racha++; r0.setDate(r0.getDate() - 1); }
+    const dias = n => n + (n === 1 ? ' día' : ' días');
+    const acumulado = 'Este trimestre has registrado ' + dias(trimestre) + ' de práctica.';
+    const desde = new Date(hoy);
+    desde.setDate(desde.getDate() - (diaHechoFecha(hoy) ? 0 : 1) - racha + 1);
+    const explicaciones = [
+      acumulado + ' Tu racha actual es de ' + dias(racha) + '. Solo cuentan los días consecutivos, sin saltarte ninguno.' + (racha === 0 ? ' No hay práctica marcada ni hoy ni ayer.' : ' Si hoy aún no has practicado, contamos hasta ayer.')
+        + (racha && desde < iniTrim ? ' Esta racha empezó en el trimestre anterior.' : ''),
+      'Desde el lunes has practicado ' + dias(semana) + ' de los 7 de esta semana. Si practicas varias veces el mismo día, cuenta como un solo día.',
+      'En ' + monthNamesEs[hoy.getMonth()] + ' has registrado ' + dias(mes) + ' de práctica dentro de este trimestre. Pueden ser días separados.',
+      acumulado + ' Se suman todos los días desde el ' + fechaCorta(iniTrim) + ' en los que marcaste la práctica como hecha, aunque no sean consecutivos. Si solo registraste tu emoción o tu entorno, ese día no se suma.'
+    ];
+    const dato = (n, etiqueta, k) => '<button type="button" class="progreso-dato" aria-expanded="false" aria-controls="progAyuda' + k + '"><b>' + n + '</b><span>' + etiqueta + '</span></button>';
+    const ayuda = k => '<div class="progreso-ayuda" id="progAyuda' + k + '" hidden>' + escapeAttr(explicaciones[k]) + '<button type="button" aria-label="Cerrar explicación">×</button></div>';
     const rv = resumenViaje(), nv = state.nivel;
     const cab = el('<div class="topbar"><span></span><button class="hamburger-btn-text" aria-label="Menú"><i data-ico=menu></i>Menú</button></div>').firstElementChild;
     cab.querySelector('button').onclick = () => { state.prevView = state.view; state.menuOpen = true; render(); };
@@ -14397,10 +14416,10 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
         + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el nivel ' + (dm.nivel + 1) + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
         + (dm.nivel < 4 ? '<p class="mont-sub" style="font-size:13px">' + (IDIOMA === 'en' ? 'Badges change on January 1. Your first change requires two full quarters of app use.' : 'Las insignias cambian el 1 de enero. Para el primer cambio necesitas dos trimestres completos de uso.') + '</p>' : '') + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
-      + '<div class="progreso-dato"><b>' + racha + '</b><span>' + (racha === 1 ? 'día seguido' : 'días seguidos') + ' practicando</span></div>'
-      + '<div class="progreso-dato"><b>' + semana + '/7</b><span>días esta semana</span></div>'
-      + '<div class="progreso-dato"><b>' + mes + '</b><span>días en ' + monthNamesEs[hoy.getMonth()] + '</span></div>'
-      + '<div class="progreso-dato"><b>' + trimestre + '</b><span>días en este trimestre</span></div>'
+      + dato(racha, (racha === 1 ? 'día seguido' : 'días seguidos') + ' practicando', 0)
+      + dato(semana + '/7', 'días esta semana', 1) + ayuda(0) + ayuda(1)
+      + dato(mes, 'días en ' + monthNamesEs[hoy.getMonth()], 2)
+      + dato(trimestre, 'días en este trimestre', 3) + ayuda(2) + ayuda(3)
       + '</div>'
       + '<button type="button" class="card progreso-fila" id="progViaje"><span><i data-ico=brujula></i><b>Tu viaje</b>: ' + rv.hechos + ' de ' + rv.total + ' pasos (' + rv.pct + ' %)</span><span>›</span></button>'
       + (insigniasBloqueadas() ? '<button type="button" class="card progreso-fila" id="progNivel"><span>👑👑 <b>Insignias y niveles</b>: Plan Guías + Grupo</span><span>›</span></button>'
@@ -14408,6 +14427,20 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + '<div id="progCal"></div>'
       + '<button type="button" class="panel-link-btn" id="progHist" style="width:100%;border:2px solid #C0392B;background:#fff;color:#A93226;cursor:pointer;margin:12px 0 0">Mi historial de metas</button>'
       + '</div>').firstElementChild;
+    const datos = caja.querySelectorAll('.progreso-dato');
+    datos.forEach(b => {
+      const panel = caja.querySelector('#' + b.getAttribute('aria-controls'));
+      const cerrar = () => { panel.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+      panel.querySelector('button').onclick = () => { cerrar(); b.focus({preventScroll:true}); };
+      b.onclick = () => {
+        if(!panel.hidden) return cerrar();
+        datos.forEach(otro => otro.setAttribute('aria-expanded', 'false'));
+        caja.querySelectorAll('.progreso-ayuda').forEach(p => p.hidden = p !== panel);
+        b.setAttribute('aria-expanded', 'true');
+        const exceso = panel.getBoundingClientRect().bottom + (document.querySelector('.tabbar')?.offsetHeight || 0) + 10 - window.innerHeight;
+        if(exceso > 0) window.scrollBy(0, exceso);
+      };
+    });
     caja.querySelector('#progCal').appendChild(calendarioDiario());
     caja.querySelector('#progViaje').onclick = () => { state.view = 'viaje'; window.scrollTo(0,0); render(); };
     // Cada nivel de la montaña tendrá su historia; de momento, el primero (Guerrero, el rojo de abajo)
