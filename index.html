@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.64 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.65 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3088,7 +3088,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.64';
+  const APP_VERSION = 'V17.65';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8134,12 +8134,7 @@ lo que haces cada día es lo que vas a ser.`;
       + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + (z && z[0] ? letraPaso(z[0]) : '') + escapeAttr(titulo) + '</span></div></div>';
     hd.querySelector('.wordmark-nombre').onclick = () => { state.menuOpen = false; irAlPanel(); };
     hd.querySelector('#btnVolver').onclick = function(e){
-      // Solo retroceder dentro de la sesion actual. En una entrada directa queda el destino original.
-      const entrada = history.state;
-      if(entrada && entrada.sesionNav === sesionNav && entrada.anterior){
-        history.back();
-        return;
-      }
+      if(volverPantallaAnterior()) return;
       return accion.call(this, e);
     };
     app.prepend(hd);
@@ -9370,22 +9365,55 @@ lo que haces cada día es lo que vas a ser.`;
   // se vuelve a la pantalla anterior de la app en vez de cerrarla.
   let ultimaClaveNav = null, navDesdeHistorial = false, sesionNav = null;
   function claveNav(){ return [state.view, state.panelSub || '', state.altaPaso || '', state.menuOpen ? 1 : 0, state.view === 'resumenAnual' ? state.anoResumen || '' : ''].join('|'); }
+  // Conservar la ruta incluso si el WebView no guarda history.state.
+  let rutaNav = [], indiceNav = -1, usuarioNav = null, esperaNav = null;
   function anotarHistorial(){
+    if(!state.me || usuarioNav !== state.me || ['loading','pick'].includes(state.view)){
+      rutaNav = []; indiceNav = -1; ultimaClaveNav = null; usuarioNav = state.me;
+      sesionNav = Date.now() + '-' + Math.random();
+      navDesdeHistorial = false;
+      if(!state.me || ['loading','pick'].includes(state.view)) return;
+    }
+    const clave = claveNav();
+    if(navDesdeHistorial || clave === ultimaClaveNav){
+      ultimaClaveNav = clave;
+      navDesdeHistorial = false;
+      return;
+    }
+    const datos = { ma:true, sesionNav, indice: ++indiceNav, desdeViaje: !!state.desdeViaje,
+      volverUtil: !!state.volverUtil, view: state.view, panelSub: state.panelSub || null,
+      altaPaso: state.altaPaso || null, menuOpen: !!state.menuOpen, prevView: state.prevView || null,
+      anoResumen: state.view === 'resumenAnual' ? state.anoResumen : null };
+    rutaNav.length = indiceNav;
+    rutaNav.push(datos);
+    ultimaClaveNav = clave;
     try {
-      if(!state.me || ['loading', 'pick'].includes(state.view)){ ultimaClaveNav = null; navDesdeHistorial = false; return; }
-      const clave = claveNav();
-      if(clave !== ultimaClaveNav){
-        if(ultimaClaveNav === null) sesionNav = Date.now() + '-' + Math.random();
-        const datos = { ma: true, sesionNav, anterior: ultimaClaveNav !== null,
-                        desdeViaje: !!state.desdeViaje, volverUtil: !!state.volverUtil, view: state.view, panelSub: state.panelSub || null, altaPaso: state.altaPaso || null,
-                        menuOpen: !!state.menuOpen, prevView: state.prevView || null, anoResumen: state.view === 'resumenAnual' ? state.anoResumen : null };
-        if(navDesdeHistorial){ /* ya estamos en esa entrada */ }
-        else if(ultimaClaveNav === null) history.replaceState(datos, '');   // primera pantalla tras entrar: sin volver al login
-        else history.pushState(datos, '');
-        ultimaClaveNav = clave;
+      if(!indiceNav) history.replaceState(datos, '');
+      else history.pushState(datos, '');
+    } catch(e){ /* La flecha conserva la ruta local. */ }
+  }
+  function volverPantallaAnterior(){
+    if(esperaNav) return true;
+    if(indiceNav < 1 || usuarioNav !== state.me) return false;
+    const origen = rutaNav[indiceNav], destino = rutaNav[indiceNav-1];
+    const volverLocal = () => {
+      esperaNav = null;
+      if(rutaNav[indiceNav] !== origen) return;
+      // Si el navegador no retrocedio, sincronizar su entrada sin volver a consumirla.
+      destino.soloLocal = true;
+      try { history.replaceState(destino, ''); } catch(e){}
+      restaurarPantalla(destino);
+    };
+    try {
+      const entrada = history.state;
+      if(!origen.soloLocal && entrada && entrada.sesionNav === sesionNav && entrada.indice === indiceNav){
+        esperaNav = setTimeout(volverLocal, 600);
+        history.back();
+        return true;
       }
-    } catch(e){}
-    navDesdeHistorial = false;
+    } catch(e){ clearTimeout(esperaNav); }
+    volverLocal();
+    return true;
   }
   window.addEventListener('popstate', e => {
     if(juegoAbierto){ cerrarJuegoVallas(); return; }
@@ -9395,6 +9423,13 @@ lo que haces cada día es lo que vas a ser.`;
     const d = e.state;
     if(d && d.reto){ history.back(); return; }   // entrada vieja de un cartel: se salta
     if(!d || !d.ma || !state.me || !d.view || d.sesionNav !== sesionNav) return;
+    if(!rutaNav[d.indice] || rutaNav[d.indice].view !== d.view) return;
+    restaurarPantalla(rutaNav[d.indice]);
+  });
+  function restaurarPantalla(d){
+    clearTimeout(esperaNav);
+    esperaNav = null;
+    indiceNav = d.indice;
     state.desdeViaje = !!d.desdeViaje;
     state.volverUtil = !!d.volverUtil;
     state.view = d.view; state.panelSub = d.panelSub; state.altaPaso = d.altaPaso;
@@ -9402,7 +9437,7 @@ lo que haces cada día es lo que vas a ser.`;
     navDesdeHistorial = true;
     window.scrollTo(0, 0);
     render();
-  });
+  }
 
   function renderVista(){
     // Elimina cualquier overlay de menú que haya quedado huérfano en el body
@@ -10893,7 +10928,6 @@ lo que haces cada día es lo que vas a ser.`;
   }
   function renderHistorial(){
     renderBackTopbar();
-    app.querySelector('#btnVolver').onclick = () => { state.view = 'practicaSemanal'; window.scrollTo(0,0); render(); };
     const g = historialPracticas();
     const corta = d => d.getDate() + ' ' + d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '') + ' ' + d.getFullYear();
     const periodo = x => {
