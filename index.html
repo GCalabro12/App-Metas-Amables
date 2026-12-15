@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.94 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.95 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1632,6 +1632,8 @@ body:has(#app[data-vista="perfil"])::before{opacity:.22}
 .registro-puntos rect{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.1 9.9;animation:recorrerRegistro 1.2s linear infinite}
 @keyframes recorrerRegistro{to{stroke-dashoffset:-20}}
 .ps-reg-btn:active{background:#9E2A1F;transform:translateY(1px)}
+.ps-reg-btn.al-dia{background:#2E7D32;box-shadow:0 4px 12px rgba(46,125,50,.22);transform:none}
+.ps-reg-btn.al-dia .registro-puntos{display:none}
 @media(prefers-reduced-motion:reduce){.registro-puntos rect{animation:none}}
 .av-switch{position:relative;flex:none;width:50px;height:28px;padding:0;border:0;border-radius:14px;background:#C9C9C9;cursor:pointer;transition:background .2s}.av-switch span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}.av-switch.on{background:#8E2B2B}.av-switch.on span{left:25px}
 .av-detalle p{margin:8px 0 6px;font-size:14px;line-height:1.45}
@@ -3134,7 +3136,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.94';
+  const APP_VERSION = 'V17.95';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13044,7 +13046,13 @@ lo que haces cada día es lo que vas a ser.`;
     const seccion = riego && document.querySelector('.riego-capa .rp-seccion');
     b.hidden = !pendiente || (riego ? !seccion || seccion.getBoundingClientRect().bottom > 80 : fuera);
     const registro = document.querySelector('.ps-registra');
-    if(registro) registro.hidden = !pendiente;
+    if(registro){
+      registro.hidden = !state.datosOk;
+      registro.classList.toggle('al-dia', !pendiente);
+      const etiqueta = registro.querySelector('span');
+      const texto = pendiente ? enIdioma('Registra') : (IDIOMA === 'en' ? 'Up to date' : 'Registros al día');
+      if(etiqueta.textContent !== texto) etiqueta.textContent = texto;
+    }
     const reto = document.querySelector('.reto-registros');
     if(reto) reto.hidden = diasRegistradosReto() > RETO_DIAS;
     clearTimeout(b.relojRegistro);
