@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.95 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.96 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -839,7 +839,7 @@ header.top.con-idioma{flex-wrap:wrap}
 svg.escudo{vertical-align:-0.18em;flex:0 0 auto}
 .tres-areas .area{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#F1ECFC}.tres-areas .area b{font-size:16px}.tres-areas .area span{font-size:14px;line-height:1.4}
 body.con-fondo-nivel{background:#fff}
-body.con-fondo-vivo{background:#3A2A8C}
+body.con-fondo-vivo{background:#3A2A8C;isolation:isolate}
 /* Inicio con el fondo oscuro: los textos que van directamente sobre él, en claro */
 body.con-fondo-vivo .wordmark{color:#FFFFFF}
 .wordmark-nombre{display:inline-flex;align-items:center;gap:10px;font-family:'Anton',sans-serif;font-weight:400;font-size:24px;line-height:1;letter-spacing:.03em}
@@ -852,11 +852,30 @@ body.con-fondo-vivo .pi-seal,body.con-fondo-vivo .gp-seal{color:#CFC3F5;border-c
 body.con-fondo-vivo .pi-seal:hover{color:#FFFFFF;border-color:#4ADE80}body.con-fondo-vivo .gp-seal:hover{color:#FFFFFF;border-color:#8b5cf6}
 body.con-fondo-vivo .ciclo-flecha path{stroke:#FFFFFF}
 body.con-fondo-vivo .ciclo-flecha path[fill]{fill:#FFFFFF}
-.fondo-vivo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#2B1E78,#4632A6 40%,#7650BE 72%,#B8679E)}
+.fondo-vivo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#2B1E78,#4632A6 40%,#7650BE 72%,#B8679E)}
 .fondo-vivo svg{display:block;position:absolute;left:0;width:100%}
 .fondo-vivo .fv-cielo{top:0;height:100%;clip-path:inset(0 0 30% 0)}
 .fondo-vivo .fi-estrellas,.fondo-vivo .fi-vaga{opacity:var(--noche,1)}
 body.con-fondo-vivo .wordmark,body.con-fondo-vivo .lema,body.con-fondo-vivo .fecha-hoy,body.con-fondo-vivo .saludo-inicio > div:not(.practi-inicio){text-shadow:0 1px 4px #171444,0 0 8px #17144499}
+/* El cielo recibe toques por los huecos de Inicio, nunca a través de una tarjeta. */
+:where(body.con-fondo-vivo #app){position:relative;pointer-events:none}
+:where(body.con-fondo-vivo #app > *){pointer-events:auto}
+.fondo-vivo .fi-toque{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+.fi-toque:focus-visible{outline:3px solid white;box-shadow:0 0 0 5px #352577}
+.info-panel:has(.astro-ciudad){max-height:90dvh;overflow-y:auto}
+.astro-ciudad{margin-bottom:14px;font-size:15px}
+.astro-ciudad summary{cursor:pointer;text-align:center;color:#3c4298;font-weight:700;text-decoration:underline;padding:4px}
+.astro-ciudad label{display:block;font-weight:700;margin:6px 0}
+.astro-ciudad input,.astro-ciudad button{width:100%;font-size:16px;background:white;color:#29265e;border:1px solid #9695b8;border-radius:10px;padding:10px}
+.astro-ciudad button{cursor:pointer;color:#2856aa;font-weight:700;margin-top:8px;border-color:#2856aa}
+.astro-ciudad small{font-size:14px;display:block;margin-top:5px}
+.astro-ciudad [role=alert]{color:#a22623}
+.astro-titulo{display:block;text-align:center;font:800 23px/1.25 Nunito,sans-serif;color:#302666}
+.astro-detalle{display:block;color:#57546b;text-align:center;margin:4px 0 16px;font-size:15px}
+.astro-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:12px;border-radius:12px;background:#f1effb;color:#352975;font-weight:700}
+.astro-fila small{display:block;font-weight:400;font-size:14px}
+.astro-fila.sol{background:#fff3d6;color:#754408}
+.astro-fila strong{font-size:18px;text-align:right}
 .fondo-vivo .fv-suelo{bottom:0;height:30vh}
 body.con-fondo-nivel::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--velo-nivel,rgba(255,255,255,.55)),var(--velo-nivel,rgba(255,255,255,.55))),var(--fondo-nivel) center/cover no-repeat}
 .musica-oficial{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#FFF3C4,#FFD9E6);border:2px solid #101010;border-radius:16px;padding:12px 14px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #101010}
@@ -3136,7 +3155,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.95';
+  const APP_VERSION = 'V17.96';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14063,7 +14082,7 @@ lo que haces cada día es lo que vas a ser.`;
     const partes = ciudad.split(/[,;()/]|\s+-\s+/).map(normal).filter(Boolean);
     let nombre = partes[0] || '';
     const alias = {'ciudad de mexico':'mexico city',cdmx:'mexico city','santiago de chile':'santiago','bogota d c':'bogota','nueva york':'new york city','londres':'london','lisboa':'lisbon'};
-    let pais = partes[partes.length-1];
+    let pais = partes.length>1 ? partes[partes.length-1] : '';
     let filas = datos.cities[alias[nombre] || nombre];
     if(!Array.isArray(filas) && nombre.includes(' ')){
       const corte = nombre.lastIndexOf(' ');
@@ -14071,20 +14090,26 @@ lo que haces cada día es lo que vas a ser.`;
       const base = nombre.slice(0,corte);
       filas = datos.cities[alias[base] || base];
     }
-    if(Array.isArray(filas)){
-      let fila;
-      if(pais && filas.length > 1 && Intl.DisplayNames){
-        const regiones = new Intl.DisplayNames(['es'],{type:'region'});
-        fila = filas.find(([cc]) => cc.toLowerCase() === pais || normal(regiones.of(cc)) === pais);
-      }
-      return (fila || filas[0]).slice(1);
+    if(!Array.isArray(filas)) return null;
+    if(pais){
+      const idiomas = Intl.DisplayNames ? ['es','en'].map(lang => new Intl.DisplayNames([lang],{type:'region'})) : [];
+      const fila = filas.find(([cc]) => cc.toLowerCase()===pais || idiomas.some(n => normal(n.of(cc))===pais));
+      if(fila) return fila.slice(1);
+      if(!zona) return null;
     }
-    return datos.zones[zona];
+    if(filas.length===1) return filas[0].slice(1);
+    // Para perfiles antiguos sin país, elegir la coincidencia más cercana a la zona horaria.
+    // En el formulario se pide el país para evitar guardar una ciudad homónima.
+    const ref = datos.zones[zona];
+    if(!ref) return null;
+    const distancia = ([,lat,lon]) => Math.hypot(lat-ref[0],(lon-ref[1])*Math.cos(ref[0]*Math.PI/180));
+    return filas.reduce((a,b) => distancia(a)<distancia(b) ? a : b).slice(1);
   }
 
   // Ecuación del tiempo y declinación solar de NOAA (solareqns.PDF).
   function arcoSolar(fecha, punto){
     const rad = Math.PI/180;
+    let salida, puesta;
     let minutos = fecha.getHours()*60 + fecha.getMinutes() + fecha.getSeconds()/60, mitad = 360;
     if(punto){
       const [lat,lon] = punto, local = new Date(+fecha + lon*240000);
@@ -14094,12 +14119,17 @@ lo que haces cada día es lo que vas a ser.`;
       const eq = 229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g));
       const dec = .006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
       const c = cos(90.833*rad)/(cos(lat*rad)*cos(dec))-tan(lat*rad)*tan(dec);
-      if(c >= 1) return {fase:0, altura:-1};
+      if(c >= 1) return {fase:0, altura:-1, polar:-1};
+      if(c <= -1) return {fase:.5, altura:1, polar:1};
       minutos = (local.getUTCHours()*60+local.getUTCMinutes()+local.getUTCSeconds()/60+eq+1440)%1440;
-      mitad = 4*acos(Math.max(-1,c))/rad;
+      mitad = 4*acos(c)/rad;
+      // El mismo mediodía solar que mueve el dibujo, convertido a la hora del dispositivo.
+      const mediodia = Date.UTC(y,local.getUTCMonth(),local.getUTCDate(),12) - (4*lon + eq)*60000;
+      salida = new Date(mediodia - mitad*60000);
+      puesta = new Date(mediodia + mitad*60000);
     }
     const fase = .5+(minutos-720)/(2*mitad);
-    return {fase, altura:fase<0 || fase>1 ? Math.max(-1,(mitad-Math.abs(minutos-720))/40) : Math.sin(Math.PI*fase)};
+    return {fase, salida, puesta, altura:fase<0 || fase>1 ? Math.max(-1,(mitad-Math.abs(minutos-720))/40) : Math.sin(Math.PI*fase)};
   }
 
   // Aproximación de Meeus, cap. 48. Ángulo a partir de la luna nueva.
@@ -14111,18 +14141,142 @@ lo que haces cada día es lo que vas a ser.`;
     const l = (134.9633964 + 477198.8675055*t + .0087414*t*t)*rad;
     const angulo = d + rad*(6.289*sin(l) - 2.1*sin(m) + 1.274*sin(2*d-l)
       + .658*sin(2*d) + .214*sin(2*l) + .11*sin(d));
-    return {luz:(1-Math.cos(angulo))/2, creciente:sin(angulo)>=0};
+    return {angulo, luz:(1-Math.cos(angulo))/2, creciente:sin(angulo)>=0};
   }
 
-  function pintarLuna(luna, fecha, altura, sur, ancho, alto){
+  // Buscar los próximos cruces de 0°, 90°, 180° y 270° desde la medianoche local.
+  // Se cuentan fechas del calendario, incluso en los cambios de hora.
+  function calendarioLunar(fecha){
+    const inicio = new Date(fecha.getFullYear(),fecha.getMonth(),fecha.getDate());
+    const dia = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+    const vuelta = Math.PI*2, base = faseLunar(inicio).angulo;
+    const fases = [0,1,2,3].map(i => {
+      const paso = i*Math.PI/2;
+      const objetivo = paso + vuelta*Math.ceil((base-paso)/vuelta);
+      let a = +inicio, b = a + 32*86400000;
+      while(b-a > 1000){
+        const m = (a+b)/2;
+        if(faseLunar(new Date(m)).angulo < objetivo) a=m; else b=m;
+      }
+      const cuando = new Date(b);
+      return {cuando, dias:dia(cuando)-dia(inicio)};
+    });
+    const hoy = fases.findIndex(f => f.dias===0);
+    const indice = hoy>=0 ? 2*hoy : 2*Math.floor(((faseLunar(fecha).angulo/vuelta%1+1)%1)*4)+1;
+    return {indice,nueva:fases[0],llena:fases[2]};
+  }
+
+  function ciudadDelCielo(){
+    let ciudad = state.gamifica?.datosFormulario?.ciudad;
+    try {
+      ciudad = localStorage.getItem('ciudadCielo_'+state.me) || ciudad ||
+        JSON.parse(localStorage.getItem('fm_personales_'+state.me) || '{}').ciudad;
+    } catch(e){}
+    return String(ciudad || '').trim();
+  }
+
+  function editorCiudad(capa, esLuna, ciudad){
+    const en = IDIOMA === 'en';
+    const editor = document.createElement('details');
+    editor.className = 'astro-ciudad';
+    editor.open = !ciudad;
+    const resumen = en ? (ciudad?'Change city':'Enter your city') : (ciudad?'Cambiar ciudad':'Indica tu ciudad');
+    editor.innerHTML = '<summary>'+resumen+'</summary><form><label for="ciudad-cielo">'+
+      (en?'City and country':'Ciudad y país')+'</label><input id="ciudad-cielo" autocomplete="address-level2" placeholder="'+
+      (en?'Madrid, Spain':'Madrid, España')+'" required maxlength="100"><small role="alert"></small><small>'+
+      (en?'Saved on this device for the sky only.':'Se guarda en este dispositivo solo para el cielo.')+
+      '</small><button type="submit">'+(en?'Save city':'Guardar ciudad')+'</button></form>';
+    if(esLuna && ciudad) editor.querySelector('summary').textContent += ' · ' + ciudad;
+    const campo = editor.querySelector('input'), aviso = editor.querySelector('[role=alert]');
+    campo.value = ciudadDelCielo();
+    campo.oninput = () => { aviso.textContent = ''; };
+    editor.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const valor = campo.value.trim();
+      if(!catalogoSolar){
+        pintarSol();
+        aviso.textContent = en?'Loading cities. Try again shortly.':'Cargando ciudades. Inténtalo de nuevo en unos segundos.';
+        return;
+      }
+      const lugar = lugarSolar(catalogoSolar,valor);
+      if(!lugar){
+        const coincide = lugarSolar(catalogoSolar,valor,Intl.DateTimeFormat().resolvedOptions().timeZone);
+        aviso.textContent = coincide ? (en?'Include the country, e.g. Madrid, Spain.':'Indica también el país, por ejemplo Madrid, España.')
+          : (en?'City not found. Check the name or try a nearby city.':'No encuentro esa ciudad. Revisa el nombre o prueba con una ciudad cercana.');
+        return;
+      }
+      try { localStorage.setItem('ciudadCielo_'+state.me,valor); }
+      catch(err){ aviso.textContent = en?'Could not save your city.':'No se ha podido guardar la ciudad.'; return; }
+      pintarSol();
+      infoCielo(esLuna,lugar,valor);
+    };
+    capa.querySelector('.info-ok').before(editor);
+  }
+
+  function infoCielo(esLuna, punto, ciudad){
+    const ahora = new Date(), en = IDIOMA === 'en';
+    const fecha = d => d.toLocaleDateString(en?'en-GB':'es-ES',{day:'numeric',month:'long'});
+    let titulo, detalle, filas = '';
+    if(esLuna){
+      const {indice,nueva,llena} = calendarioLunar(ahora);
+      titulo = (en ? ['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent']
+        : ['Luna nueva','Luna creciente','Cuarto creciente','Luna gibosa creciente','Luna llena','Luna gibosa menguante','Cuarto menguante','Luna menguante'])[indice];
+      detalle = fecha(ahora) + ' · ' + Math.round(faseLunar(ahora).luz*100) + (en?'% illuminated':' % iluminada');
+      const fila = (nombre,{cuando,dias}) => {
+        const falta = en ? (dias===0?'Today':dias===1?'In 1 day':'In '+dias+' days')
+          : (dias===0?'Hoy':dias===1?'Falta 1 día':'Faltan '+dias+' días');
+        return '<span class="astro-fila"><span>'+nombre+'<small>'+fecha(cuando)+'</small></span><strong>'+falta+'</strong></span>';
+      };
+      filas = fila(en?'New moon':'Luna nueva',nueva) + fila(en?'Full moon':'Luna llena',llena);
+    } else {
+      const {salida,puesta,polar} = arcoSolar(ahora,punto);
+      titulo = en?'Sun today':'El sol de hoy';
+      detalle = fecha(ahora) + ' · ' + (ciudad || (en?'Your time zone':'Tu zona horaria'));
+      if(polar) detalle += polar>0 ? (en?' · Midnight sun':' · Sol de medianoche') : (en?' · Polar night':' · Noche polar');
+      else if(!salida) detalle = en?'Location unavailable':'Ubicación no disponible';
+      else {
+        const hora = d => new Date(Math.round(+d/60000)*60000).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+        const fila = (nombre,d) => '<span class="astro-fila sol">'+nombre+'<strong>'+hora(d)+'</strong></span>';
+        filas = fila(en?'Sunrise':'Sale a las',salida) + fila(en?'Sunset':'Se pone a las',puesta);
+        filas += '<small class="astro-detalle">'+(en?'Approximate times on your device clock':'Horas aproximadas según el reloj de tu dispositivo')+'</small>';
+      }
+    }
+    abrirInfo('<strong class="astro-titulo">'+titulo+'</strong><span class="astro-detalle">'+escapeAttr(detalle)+'</span>'+filas);
+    const capa = document.querySelector('.info-capa');
+    editorCiudad(capa,esLuna,ciudad);
+    capa.setAttribute('aria-label',titulo);
+    capa.onkeydown = e => { if(e.key==='Escape') capa.remove(); };
+    capa.querySelector('.info-ok').focus({preventScroll:true});
+  }
+
+  function toqueCielo(fondo, esLuna, x, y, radio, punto, ciudad){
+    let boton = fondo.querySelector('.fi-toque');
+    if(!boton){
+      boton = document.createElement('button');
+      boton.type='button';
+      boton.className='fi-toque';
+      boton.setAttribute('aria-haspopup','dialog');
+      fondo.appendChild(boton);
+    }
+    const en = IDIOMA==='en';
+    boton.setAttribute('aria-label',esLuna ? (en?'Moon phase':'Fase lunar') : (en?'Sunrise and sunset':'Salida y puesta del sol'));
+    const diametro = Math.max(48,2*radio);
+    boton.style.height = diametro+'px';
+    boton.style.width = Math.min(diametro,2*x,2*(fondo.clientWidth-x))+'px';
+    boton.style.left = x+'px';
+    boton.style.top = y+'px';
+    boton.onclick = () => infoCielo(esLuna,punto,ciudad);
+  }
+
+  function pintarLuna(luna, fecha, altura, sur, cima, escala){
     // Aparición gradual durante el crepúsculo. Posición decorativa.
     const visible = Math.min(1,Math.max(0,-altura*3));
     luna.setAttribute('opacity',visible);
     if(!visible) return;
     const {luz,creciente} = faseLunar(fecha);
     const lado = creciente !== sur ? 1 : -1;
-    const tam = Math.min(1,alto/460,ancho/400);
-    luna.setAttribute('transform','translate('+(200+.412*ancho)+' '+(.275*alto)+') scale('+(lado*tam)+' '+tam+')');
+    const tam = 1/escala;
+    luna.setAttribute('transform','translate(200 '+cima/escala+') scale('+(lado*tam)+' '+tam+')');
     // Semicírculo exterior y terminador elíptico.
     const radio = 24*(1-2*luz);
     const borde = 'M0 -24 A24 24 0 0 1 0 24 A'+Math.abs(radio)+' 24 0 0 '+(radio<0?1:0)+' 0 -24Z';
@@ -14137,9 +14291,11 @@ lo que haces cada día es lo que vas a ser.`;
     if(!catalogoSolar && !cargaSolar){
       cargaSolar = fetch('ciudades-solares.json',{cache:'force-cache'}).then(r=>r.json()).then(d=>{ catalogoSolar=d; pintarSol(); }).catch(()=>{ cargaSolar=null; });
     }
-    let ciudad = state.gamifica?.datosFormulario?.ciudad;
-    try { ciudad = ciudad || JSON.parse(localStorage.getItem('fm_personales_'+state.me) || '{}').ciudad; } catch(e){}
-    const punto = catalogoSolar && lugarSolar(catalogoSolar,String(ciudad || ''),Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const ciudad = ciudadDelCielo();
+    const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const identificada = catalogoSolar && lugarSolar(catalogoSolar,ciudad,zona);
+    const punto = identificada || catalogoSolar?.zones[zona];
+    const lugar = identificada ? ciudad : '';
     const ahora = new Date(), {fase,altura} = arcoSolar(ahora,punto);
     const luz = Math.max(0,altura), alba = Math.min(1,1+altura);
     const mezcla = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -14154,21 +14310,27 @@ lo que haces cada día es lo que vas a ser.`;
     if(escala){
       // Al acercarse al mediodía el disco se recoge en el hueco entre el nombre y la primera tarjeta.
       const cab = app.querySelector('header.top');
-      const hayAvisos = !!app.querySelector('.anual-entrada, .boton-instalar-arriba');
-      const radioAlto = hayAvisos ? 23 : 29;
-      // Sin avisos reservamos el espacio todo el día. Con avisos solo se amplía al subir el sol.
-      const espacio = hayAvisos ? 28 + 26*Math.min(1,luz*1.6) : 68;
+      const radioAlto = 28;
+      const espacio = 72;
       if(cab) cab.style.marginBottom = Math.round(espacio)+'px';
       const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
       const giro = Math.cos(Math.PI*fase);
       const lateral = giro * (1.5 - .5*giro*giro);
       const margen = Math.max(16, Math.min(.095*w, (w-app.clientWidth)/2+10));
-      const x = 200 - (w/2-margen)*lateral/escala;
-      const y = (altura<0 ? .7*h-altura*.55*h : cima+(.7*h-cima)*Math.pow(1-altura,2.4))/escala;
+      // En móvil el arco se aplana al llegar al hueco entre cabecera y tarjetas.
+      const estrecho = (w-app.clientWidth)/2 < 52;
+      const subida = Math.pow(1-luz,estrecho ? 7 : 2.4);
+      const libre = Math.min(1,Math.max(0,((.7*h-cima)*subida-4)/18));
+      const borde = estrecho ? 28 - 14*libre : margen;
+      const giroVisible = estrecho ? lateral + (Math.sign(lateral)-lateral)*libre : lateral;
+      const x = 200 - (w/2-borde)*giroVisible/escala;
+      const y = (altura<0 ? .7*h-altura*.55*h : cima+(.7*h-cima)*subida)/escala;
       const radio = Math.min(32*escala,h/16, margen+10);
       const tamSol = (radio+(radioAlto-radio)*Math.pow(luz,2))/(32*escala);
       sol.setAttribute('transform','translate('+x+' '+y+') scale('+tamSol+') translate(-350 -235)');
-      pintarLuna(fondo.querySelector('.fi-luna'),ahora,altura,!!punto && punto[0]<0,w/escala,h/escala);
+      pintarLuna(fondo.querySelector('.fi-luna'),ahora,altura,!!punto && punto[0]<0,cima,escala);
+      if(altura<0) toqueCielo(fondo,true,w/2,cima,24,punto,lugar);
+      else toqueCielo(fondo,false,w/2+(x-200)*escala,y*escala,32*tamSol*escala,punto,lugar);
       sol.style.opacity=Math.max(0,1+altura*3);
     }
     relojSolar=setTimeout(pintarSol,15000);
@@ -14203,7 +14365,7 @@ lo que haces cada día es lo que vas a ser.`;
       + '<circle class="fi-halo" cx="350" cy="235" r="95" fill="url(#fiHalo)"/><circle cx="350" cy="235" r="32" fill="#FFCF73"/><circle cx="342" cy="226" r="10" fill="#FFF6D8" opacity=".6"/></g>'
       + '<radialGradient id="fiLunaHalo"><stop stop-color="#D2E8FF"/><stop offset="1" stop-color="#A0CAFF" stop-opacity="0"/></radialGradient>'
       + '<g class="fi-luna" opacity="0"><circle class="fi-aura" r="68" fill="url(#fiLunaHalo)"/>'
-      + '<circle r="24" fill="#28265B" stroke="#969CDC" stroke-opacity=".23" stroke-width=".6"/><path fill="#FFF6CF"/></g>'
+      + '<circle r="24" fill="#28265B" stroke="#969CDC" stroke-opacity=".72" stroke-width="1"/><path fill="#FFF6CF"/></g>'
       // Nubes alargadas
       + '<g class="fi-nube"><rect x="30" y="150" width="120" height="10" rx="5" fill="#F3C6E6" opacity=".35" transform="skewX(-25)"/><rect x="70" y="166" width="70" height="7" rx="3.5" fill="#F3C6E6" opacity=".28" transform="skewX(-25)"/></g>'
       + '<g class="fi-nube" style="animation-delay:-12s"><rect x="250" y="310" width="110" height="9" rx="4.5" fill="#F3C6E6" opacity=".3" transform="skewX(-25)"/></g>'
