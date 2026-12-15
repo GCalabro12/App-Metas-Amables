@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.93 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.94 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3134,7 +3134,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.93';
+  const APP_VERSION = 'V17.94';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9644,6 +9644,10 @@ lo que haces cada día es lo que vas a ser.`;
     restaurarPantalla(rutaNav[d.indice]);
   });
   function restaurarPantalla(d){
+    // Solo el retroceso desde la entrada creada por el lápiz recupera el registro.
+    const origen = rutaNav[indiceNav];
+    const posicionRegistro = d.indice === indiceNav - 1 ? origen?.registroDesdeLapiz : undefined;
+    document.querySelector('.riego-capa')?.retirarParaNavegar?.();
     clearTimeout(esperaNav);
     esperaNav = null;
     indiceNav = d.indice;
@@ -9654,6 +9658,11 @@ lo que haces cada día es lo que vas a ser.`;
     navDesdeHistorial = true;
     window.scrollTo(0, 0);
     render();
+    if(posicionRegistro !== undefined){
+      const registro = abrirMomentoRiego();
+      registro.scrollTop = posicionRegistro;
+      botonRegistra();
+    }
   }
 
   function renderVista(){
@@ -13132,14 +13141,29 @@ lo que haces cada día es lo que vas a ser.`;
     // Abajo del todo, el mismo «Ir a Amable Meta» que arriba (la semana se repinta en su sitio, así que este botón sigue el último)
     const irAbajo = el('<button type="button" class="riego-ir-abajo">Ir a Amable Meta</button>').firstElementChild;
     capa.appendChild(irAbajo);
-    const quitar = () => { capa.remove(); document.body.classList.remove('riego-abierto'); try { botonRegistra(); } catch(err){} try { apagarSintoniaSuave(1200); } catch(err){} setTimeout(() => { try { comprobarReto(); } catch(err){} }, 350); };
+    const retirarParaNavegar = () => {
+      capa.remove();
+      document.body.classList.remove('riego-abierto');
+      try { botonRegistra(); } catch(err){}
+      try { apagarSintoniaSuave(1200); } catch(err){}
+    };
+    capa.retirarParaNavegar = retirarParaNavegar;
+    const quitar = () => {
+      retirarParaNavegar();
+      setTimeout(() => { try { comprobarReto(); } catch(err){} }, 350);
+    };
     const editarTrimestral = capa.querySelector('.rp-meta-caja button');
     if(editarTrimestral) editarTrimestral.onclick = () => {
-      quitar();
+      const posicion = capa.scrollTop;
+      retirarParaNavegar();
       state.view = 'panel';
       state.panelSub = 's4';
       state.menuOpen = false;
+      // Hace falta una entrada propia incluso si Tus metas estaba debajo del registro.
+      ultimaClaveNav = null;
       render();
+      const entrada = rutaNav[indiceNav];
+      if(entrada) entrada.registroDesdeLapiz = posicion;
       const objetivo = app.querySelector('.meta-guia-sec');
       if(objetivo){
         objetivo.style.scrollMarginTop = 'calc(68px + env(safe-area-inset-top))';
@@ -13163,6 +13187,7 @@ lo que haces cada día es lo que vas a ser.`;
       }
     };
     if(!hecho && e.anim) try { animarPlanta(capa.querySelector('.riego-img'), e.anim, true); } catch(err){}
+    return capa;
   }
   // ===== Abona tu meta: registrar cómo te sientes (autoconocerse). Regar = practicar; abonar = conocer lo que sientes =====
   // Cuatro cuadrantes (energía × agrado, como el Mood Meter de Yale), dos emociones en cada uno.
