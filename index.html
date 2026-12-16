@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.58 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.59 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -960,6 +960,11 @@ body.con-fondo-vivo .ciclo-flecha path[fill]{fill:#FFFFFF}
 .fondo-vivo .fi-astros{top:0;height:70%;opacity:var(--noche,1)}
 .fondo-vivo .fi-prado{top:50%;height:calc(50% - 78px);overflow:hidden;opacity:var(--noche,1)}
 .fondo-vivo .fi-cometa{opacity:0}
+.fi-sombra-anillo{fill:none;stroke:#9C574C;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:17 83;opacity:.8}
+@keyframes fiOrbitaAnillo{to{stroke-dashoffset:-100}}
+@media (prefers-reduced-motion:no-preference){
+  .fondo-vivo.nocturno .fi-sombra-anillo{animation:fiOrbitaAnillo 8s linear infinite}
+}
 .fondo-vivo.nocturno .fi-avion,.fondo-vivo.nocturno .fi-vuelo{display:none}
 .fondo-vivo:not(.nocturno) .fi-astros,.fondo-vivo:not(.nocturno) .fi-prado{display:none}
 @media (prefers-reduced-motion:reduce){.fondo-vivo .fi-cometa{display:none}}
@@ -3316,7 +3321,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.58';
+  const APP_VERSION = 'V18.59';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14921,7 +14926,9 @@ lo que haces cada día es lo que vas a ser.`;
     // Semicírculo exterior y terminador elíptico.
     const radio = 24*(1-2*luz);
     const borde = 'M0 -24 A24 24 0 0 1 0 24 A'+Math.abs(radio)+' 24 0 0 '+(radio<0?1:0)+' 0 -24Z';
-    luna.querySelector('path').setAttribute('d',borde);
+    luna.querySelector('#fiFaseLunar path').setAttribute('d',borde);
+    // Las manchas permanecen en su sitio al pasar de creciente a menguante.
+    luna.querySelector('.fi-crateres').setAttribute('transform','scale('+lado+' 1)');
     luna.querySelector('.fi-aura').setAttribute('opacity',.65*luz);
   }
 
@@ -15080,7 +15087,10 @@ lo que haces cada día es lo que vas a ser.`;
       const estilo = brillo || i%6===0 ? 'class="fi-luz" style="animation-delay:-'+(i*.37).toFixed(2)+'s"' : 'opacity="'+(.48+tipo*.11)+'"';
       return '<circle cx="'+x.toFixed(2)+'%" cy="'+(100*Math.pow(y,1.45)).toFixed(2)+'%" r="'+(brillo?1.6:.62+tipo*.14)+'" fill="'+color+'" '+estilo+'/>';
     }).join('');
+    // Dos mitades sincronizadas: el planeta tapa el tramo posterior del anillo.
+    const sombra = '<ellipse class="fi-sombra-anillo" rx="18" ry="4.6" pathLength="100"/>';
     return '<svg class="fi-astros" aria-hidden="true"><defs>'
+      + '<clipPath id="fiAnilloFrontal"><rect x="-20" width="40" height="7"/></clipPath>'
       + '<radialGradient id="fiPlaneta" cx=".28" cy=".2" r=".84"><stop stop-color="#fff5c8"/><stop offset=".58" stop-color="#f6c577"/><stop offset="1" stop-color="#af685c"/></radialGradient>'
       + '<linearGradient id="fiCola"><stop stop-color="#7bbaff" stop-opacity="0"/><stop offset=".7" stop-color="#a8e7ff" stop-opacity=".6"/><stop offset="1" stop-color="#fff"/></linearGradient>'
       + '<radialGradient id="fiNucleo"><stop stop-color="white"/><stop offset=".3" stop-color="#b9f4ff" stop-opacity=".75"/><stop offset="1" stop-color="#509bff" stop-opacity="0"/></radialGradient></defs>'
@@ -15088,9 +15098,10 @@ lo que haces cada día es lo que vas a ser.`;
       + '<g class="fi-cometa"><path fill="url(#fiCola)" d="M0 -2 Q-32 -5 -89 -1 Q-30 -1 0 2Z"/>'
       + '<path fill="url(#fiCola)" opacity=".6" d="M0 0 Q-38 3 -68 13 Q-28 5 0 2Z"/>'
       + '<circle r="12" fill="url(#fiNucleo)"/><circle r="3.3" fill="white"/></g>'
-      + '<g class="fi-saturno"><ellipse rx="18" ry="4.6" fill="none" stroke="#eba77a" stroke-width="2.4"/>'
+      + '<g class="fi-saturno"><ellipse rx="18" ry="4.6" fill="none" stroke="#eba77a" stroke-width="2.4"/>' + sombra
       + '<circle r="10" fill="url(#fiPlaneta)"/><path d="M-8 -5 Q0 -3 8 -5 M-8 5 Q0 7 8 5" stroke="#a96055" opacity=".4" fill="none" stroke-width="1.5"/>'
-      + '<path d="M-18 0 A18 4.6 0 0 0 18 0" fill="none" stroke="#ffe0a6" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
+      + '<path d="M-18 0 A18 4.6 0 0 0 18 0" fill="none" stroke="#ffe0a6" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<g clip-path="url(#fiAnilloFrontal)">' + sombra + '</g></g></svg>';
   }
 
   function fondoInicioSVG(nivel){
@@ -15117,7 +15128,12 @@ lo que haces cada día es lo que vas a ser.`;
       + '<circle class="fi-halo" cx="350" cy="235" r="95" fill="url(#fiHalo)"/><circle cx="350" cy="235" r="32" fill="#FFCF73"/><circle cx="342" cy="226" r="10" fill="#FFF6D8" opacity=".6"/></g>'
       + '<radialGradient id="fiLunaHalo"><stop stop-color="#D2E8FF"/><stop offset="1" stop-color="#A0CAFF" stop-opacity="0"/></radialGradient>'
       + '<g class="fi-luna" opacity="0"><circle class="fi-aura" r="68" fill="url(#fiLunaHalo)"/>'
-      + '<circle r="24" fill="#28265B" stroke="#969CDC" stroke-opacity=".72" stroke-width="1"/><path fill="#FFF6CF"/></g>'
+      + '<circle r="24" fill="#28265B" stroke="#969CDC" stroke-opacity=".72" stroke-width="1"/>'
+      + '<clipPath id="fiFaseLunar"><path/></clipPath><g clip-path="url(#fiFaseLunar)"><circle r="24" fill="#FFF6CF"/>'
+      + '<g class="fi-crateres" fill="#777985" opacity=".34">'
+      + '<ellipse cx="-15" cy="-7" rx="3.1" ry="3.8"/><circle cx="-10" cy="-11" r="1.5"/><circle cx="-5" cy="8" r="2.4"/>'
+      + '<ellipse cx="6" cy="-14" rx="3.3" ry="2.5"/><circle cx="15" cy="-6" r="2.1"/><circle cx="18" cy="0" r="1.2"/>'
+      + '<ellipse cx="11" cy="11" rx="3.5" ry="3"/><circle cx="6" cy="15" r="1.4"/><circle cx="-16" cy="10" r="1.7"/></g></g></g>'
       // Dos nubes juntas a la altura de la Luna y otras dos más bajas.
       + '<g class="fi-nubes" fill="#F3C6E6">'
       + '<g class="fi-nube"><rect width="120" height="10" rx="5" opacity=".35" transform="skewX(-25)"/><rect x="40" y="16" width="70" height="7" rx="3.5" opacity=".28" transform="skewX(-25)"/></g>'
