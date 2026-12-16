@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.15 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.16 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -527,8 +527,11 @@ button, input, textarea, select{ font-family:inherit; }
 .meta-guia-sec .panel-link-btn.honey{background:#6B9362 !important;color:#fff !important}
 .meta-guia-sec .panel-link-btn{width:100%;border:0;cursor:pointer}
 .meta-guia-sec .panel-link-btn.fm-abrir:not(.honey){border:2px solid #6B9362;color:#3E7A2E;background:#fff}
-.meta-guia-sec [data-modo="nueva"]{display:flex;align-items:center;justify-content:center;padding-inline:5px;font-size:clamp(12px,4vw,14px)}
-.meta-guia-sec [data-modo="nueva"] span::after{content:"\00a0→"}
+.meta-guia-sec .panel-link-btn[data-modo="cambiar"]{border:2px solid #30582B}
+.meta-guia-sec .panel-link-btn:is([data-modo],.meta-terminar){display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:5px;font-size:clamp(12px,4vw,14px);text-wrap:balance}
+@media(max-width:370px){.meta-guia-sec [data-modo="cambiar"] > span{max-width:11em}}
+.meta-guia-sec .panel-link-btn svg.mi-tx{width:18px;height:18px;margin:0;flex:none;color:inherit}
+.meta-guia-sec .panel-link-btn:is([data-modo],.meta-terminar) > span::after{content:"\00a0→"}
 .meta-guia-sec .meta-terminar{border:2px solid #C9942D;color:#754408;background:#FFF4D6}
 .meta-guia-sec p[style*="honey-tint"]{background:#EAF4E4 !important}
 .meta-guia-sec .meta-actual{background:#EAF4E4;border-color:#6B9362}.meta-guia-sec .meta-actual span{color:#3E7A2E}
@@ -3173,7 +3176,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.15';
+  const APP_VERSION = 'V18.16';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10401,9 +10404,9 @@ lo que haces cada día es lo que vas a ser.`;
           ${cambios > 1 ? '<h4 style="margin:14px 0 4px">' + (IDIOMA === 'en' ? 'Change my quarterly goal:' : 'Cambiar mi meta trimestral:') + '</h4>' : ''}
           <p style="margin-top:0;font-size:13px;color:var(--ink-soft)">${reglaMeta}</p>
           ${cambios > 1 ? `
-            <button type="button" class="panel-link-btn honey fm-abrir" data-modo="cambiar"><i data-ico=lapiz></i>Modificar algo de mi meta actual</button>
+            <button type="button" class="panel-link-btn honey fm-abrir" data-modo="cambiar"><i data-ico=lapiz></i><span>Modificar algo de mi meta actual</span></button>
             <button type="button" class="panel-link-btn fm-abrir" data-modo="nueva"><i data-ico=brote></i><span>Empezar una meta nueva</span></button>` : ''}
-          ${metaFinal.texto ? `<button type="button" class="panel-link-btn meta-terminar"><i data-ico=trofeo></i>${metaFinal.hecho ? 'Ver historial de metas' : 'Ya terminé mi meta'}</button>` : ''}`;
+          ${metaFinal.texto ? `<button type="button" class="panel-link-btn meta-terminar"><i data-ico=trofeo></i><span>${metaFinal.hecho ? 'Ver historial de metas' : 'Ya terminé mi meta'}</span></button>` : ''}`;
         const resumen = bloqueMetaCorta(true);
         if(resumen) s2.querySelector('.metas-sub').after(resumen);
         if(metaFinal.texto) s2.querySelector('.meta-terminar').onclick = abrirPasoFinalMeta;
