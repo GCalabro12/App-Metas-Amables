@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.57 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.58 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3316,7 +3316,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.57';
+  const APP_VERSION = 'V18.58';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10520,7 +10520,7 @@ lo que haces cada día es lo que vas a ser.`;
           if(resumen.querySelector('.planta-lapiz')){
             const ayuda = document.createElement('p');
             ayuda.className = 'meta-ayuda-resumen';
-            ayuda.textContent = IDIOMA === 'en' ? 'Tap the pencil to edit your summary and schedule.' : 'Toca el lápiz para cambiar el resumen y cuándo lo harás.';
+            ayuda.textContent = IDIOMA === 'en' ? 'Tap the pencil to edit your summary and choose when and where to practise.' : 'Toca el lápiz para editar el resumen y elegir cuándo y dónde practicar.';
             resumen.before(ayuda);
           }
         }
@@ -13389,7 +13389,7 @@ lo que haces cada día es lo que vas a ser.`;
       // Como «Tu meta sencilla» (15-11-2026, Gustavo): el título fuera, en el recuadro verde solo la meta y, debajo, la práctica en verde
       + '<div class="rp-seccion"><p class="abonar-tit rp-tit-guia"><i data-ico=diana></i>Tu meta trimestral con guía</p>'
       + ((meta || practica) ? '<p class="rp-meta-caja"><button type="button" class="ms-lapiz-reg" aria-label="Ir a la meta trimestral con guía en Tus metas"><i data-ico=lapiz></i></button>' + escapeAttr(meta || practica) + '</p>' : '')
-      + (horario ? '<p class="rp-practica-sem">' + (IDIOMA === 'en' ? 'When: ' : 'Cuándo: ') + escapeAttr(horario) + '</p>' : '')
+      + (horario ? '<p class="rp-practica-sem">' + etiquetaPlanTrimestral() + ' · ' + escapeAttr(horario) + '</p>' : '')
       + (practicaAparte && practica !== horario ? '<p class="rp-practica-sem">Tu práctica: ' + escapeAttr(practica) + '</p>' : '')
       + '<p class="riego-consejo">' + escapeAttr(consejo) + '</p>'
       + '<div class="riego-escena"><span class="riego-sol"></span><span class="riego-mariposa">🦋</span><span class="riego-brillo b1"></span><span class="riego-brillo b2"></span><span class="riego-brillo b3"></span>'
@@ -13814,6 +13814,11 @@ lo que haces cada día es lo que vas a ser.`;
   function diasMeta(plan){
     return DIAS_SEMANA.filter(l => Array.isArray(plan?.dias) && plan.dias.includes(l));
   }
+  function etiquetaPlanTrimestral(){
+    const en = IDIOMA === 'en';
+    if(!state.gamifica?.datosFormulario?.planMeta?.cuando) return en ? 'Days' : 'Días';
+    return en ? 'When and where' : 'Cuándo y dónde';
+  }
   function horarioTrimestral(){
     const plan = state.gamifica?.datosFormulario?.planMeta;
     const dias = diasMeta(plan);
@@ -13825,8 +13830,8 @@ lo que haces cada día es lo que vas a ser.`;
     const en = IDIOMA === 'en';
     const resumen = campoResumenHoy(ref, previo, true);
     const dias = diasMeta(plan);
-    const zona = el('<div class="meta-plan"><label>' + (en ? 'When will you do it?' : '¿Cuándo lo harás?')
-      + '<textarea maxlength="100" rows="2" placeholder="' + (en ? 'E.g. After lunch, for 20 minutes' : 'Ej. Después de comer, durante 20 minutos') + '"></textarea></label>'
+    const zona = el('<div class="meta-plan"><label>' + (en ? 'When and where will you practise for your goal?' : '¿Cuándo y dónde harás la práctica de tu meta?')
+      + '<textarea maxlength="100" rows="2" placeholder="' + (en ? 'E.g. After lunch, in the living room' : 'Ej. Después de comer, en el salón de casa') + '"></textarea></label>'
       + '<div role="group" aria-labelledby="meta-dias-titulo"><div id="meta-dias-titulo">' + (en ? 'Which days? (optional)' : '¿Qué días? (opcional)') + '</div>'
       + '<div class="ms-elegir">' + DIAS_SEMANA.map(l => '<button type="button" class="ms-elige' + (dias.includes(l) ? ' on' : '')
       + '" aria-pressed="' + dias.includes(l) + '" aria-label="' + nombreDia(l) + '" data-l="' + l + '">' + letraVer(l) + '</button>').join('') + '</div></div></div>').firstElementChild;
@@ -13857,9 +13862,9 @@ lo que haces cada día es lo que vas a ser.`;
     const cuando = horario ? '<small class="plan-trimestral">' + escapeAttr(horario) + '</small>' : '';
     if(!editable) return el('<span><span class="planta-meta">«' + escapeAttr(texto) + '»</span>' + cuando + '</span>').firstElementChild;
     const boton = state.gamifica?.datosFormulario?.metaTexto
-      ? '<button type="button" class="planta-lapiz" aria-label="' + (en ? 'Edit goal summary and schedule' : 'Editar resumen y horario de la meta') + '"><i data-ico=lapiz></i></button>' : '';
+      ? '<button type="button" class="planta-lapiz" aria-label="' + (en ? 'Edit goal summary, time and place' : 'Editar el resumen, el horario y el lugar de la práctica') + '"><i data-ico=lapiz></i></button>' : '';
     const meta = el('<div class="meta-actual"><span>' + icoMenu('diana') + (en ? 'Your goal summary' : 'Tu meta resumida') + boton + '</span>«' + escapeAttr(texto) + '»'
-      + (horario ? '<p><b>' + (en ? 'When' : 'Cuándo') + '</b> · ' + escapeAttr(horario) + '</p>' : '') + '</div>').firstElementChild;
+      + (horario ? '<p><b>' + etiquetaPlanTrimestral() + '</b> · ' + escapeAttr(horario) + '</p>' : '') + '</div>').firstElementChild;
     const lapiz = meta.querySelector('.planta-lapiz');
     if(lapiz) lapiz.onclick = ev => {
       ev.stopPropagation();
