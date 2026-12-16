@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.60 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.61 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3329,7 +3329,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.60';
+  const APP_VERSION = 'V18.61';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13367,7 +13367,7 @@ lo que haces cada día es lo que vas a ser.`;
     const riego = !!document.querySelector('.riego-capa');
     const fuera = !state.me || state.view !== 'panel' || !!state.panelSub || state.menuOpen || !!document.querySelector('.mostrar-capa');
     const pendiente = tocaRecordarRegistro();
-    b.hidden = riego || fuera || !pendiente;
+    b.hidden = riego || fuera || !pendiente || !!app.querySelector('.portada.sin-metas');
     observadorRegistro?.disconnect();
     const principal = app.querySelector('.portada-registra');
     if(!b.hidden && principal && window.IntersectionObserver){
@@ -14117,6 +14117,7 @@ lo que haces cada día es lo que vas a ser.`;
     const definida = !!(formularioEnviado() || state.guiaTexto || textosCiclo().meta);
     const portada = document.createElement('div');
     portada.className = 'ciclo portada';
+    portada.classList.toggle('sin-metas', state.datosOk && !definida && !sencillasActivas().length);
     const bloque = (clase, titulo, destino, ayuda, destacar) => {
       const seccion = document.createElement('section');
       seccion.className = 'portada-bloque ' + clase + (destacar ? ' actual' : '');
