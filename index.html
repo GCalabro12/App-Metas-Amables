@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.96 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.97 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3155,7 +3155,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.96';
+  const APP_VERSION = 'V17.97';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14227,7 +14227,9 @@ lo que haces cada día es lo que vas a ser.`;
           : (dias===0?'Hoy':dias===1?'Falta 1 día':'Faltan '+dias+' días');
         return '<span class="astro-fila"><span>'+nombre+'<small>'+fecha(cuando)+'</small></span><strong>'+falta+'</strong></span>';
       };
-      filas = fila(en?'New moon':'Luna nueva',nueva) + fila(en?'Full moon':'Luna llena',llena);
+      const filaNueva = fila(en?'New moon':'Luna nueva',nueva);
+      const filaLlena = fila(en?'Full moon':'Luna llena',llena);
+      filas = llena.cuando < nueva.cuando ? filaLlena + filaNueva : filaNueva + filaLlena;
     } else {
       const {salida,puesta,polar} = arcoSolar(ahora,punto);
       titulo = en?'Sun today':'El sol de hoy';
