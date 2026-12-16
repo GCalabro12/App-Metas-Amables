@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.71 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.72 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -453,6 +453,8 @@ button, input, textarea, select{ font-family:inherit; }
 .portada-metas-hoy li,.leyenda-hoy{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:310px){.portada-metas-hoy strong.meta-texto{letter-spacing:-.025em}.portada .portada-metas-hoy li{gap:4px}}
 .portada-metas-hoy strong,.leyenda-hoy strong{font-weight:800}
+.portada .ciclo-meta .resumen-dos-lineas,.meta-actual .resumen-dos-lineas,.portada-metas-hoy .resumen-dos-lineas{display:block;font-weight:800;line-height:1.28;overflow-wrap:anywhere;text-wrap:balance}
+.portada-metas-hoy .resumen-dos-lineas{flex:1;min-width:0}
 .portada-metas-hoy li::before,.leyenda-hoy::before{content:'–';flex:none}
 .leyenda-hoy:last-of-type{margin-bottom:10px}
 .info-panel:has(.leyenda-hoy){max-height:88vh;overflow-y:auto}
@@ -3343,7 +3345,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.71';
+  const APP_VERSION = 'V18.72';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14003,16 +14005,51 @@ lo que haces cada día es lo que vas a ser.`;
     return { ...resumen, horario };
   }
   // Una única versión breve para Inicio y Metas. La descripción original sigue en el formulario.
+  // Ajustar al ancho real, también cuando se abre una tarjeta oculta o cambia la fuente.
+  function ajustarResumenTrimestral(nodo){
+    if(!nodo.clientWidth) return;
+    nodo.style.removeProperty('font-size');
+    const estilo = getComputedStyle(nodo);
+    const cabe = () => nodo.scrollHeight <= 2 * parseFloat(estilo.lineHeight) + parseFloat(estilo.paddingBottom) + parseFloat(estilo.paddingTop) + 1
+      && nodo.scrollWidth <= nodo.clientWidth + 1;
+    if(cabe()) return;
+    let max = parseFloat(estilo.fontSize), min = 6;
+    while(max - min > .15){
+      const medio = (min + max)/2;
+      nodo.style.fontSize = medio + 'px';
+      if(cabe()) min = medio;
+      else max = medio;
+    }
+    nodo.style.fontSize = min + 'px';
+  }
+  function medirResumenTrimestral(nodo){
+    nodo.classList.add('resumen-dos-lineas');
+    if(window.ResizeObserver){
+      let ancho = 0;
+      const observador = new ResizeObserver(([entrada]) => {
+        if(ancho === entrada.contentRect.width) return;
+        ancho = entrada.contentRect.width;
+        ajustarResumenTrimestral(nodo);
+      });
+      observador.observe(nodo);
+    } else requestAnimationFrame(() => ajustarResumenTrimestral(nodo));
+  }
+  document.fonts?.addEventListener('loadingdone', () => document.querySelectorAll('.resumen-dos-lineas').forEach(ajustarResumenTrimestral));
   function bloqueMetaCorta(editable = false){
     const texto = nombreMetaTrimestral();
     if(!texto) return null;
     const en = IDIOMA === 'en', horario = horarioTrimestral();
     const cuando = horario ? '<small class="plan-trimestral">' + escapeAttr(horario) + '</small>' : '';
-    if(!editable) return el('<span><span class="planta-meta">«' + escapeAttr(texto) + '»</span>' + cuando + '</span>').firstElementChild;
+    if(!editable){
+      const bloque = el('<span><span class="planta-meta">«' + escapeAttr(texto) + '»</span>' + cuando + '</span>').firstElementChild;
+      medirResumenTrimestral(bloque.querySelector('.planta-meta'));
+      return bloque;
+    }
     const boton = state.gamifica?.datosFormulario?.metaTexto
       ? '<button type="button" class="planta-lapiz" aria-label="' + (en ? 'Edit goal summary, time and place' : 'Editar el resumen, el horario y el lugar de la práctica') + '"><i data-ico=lapiz></i></button>' : '';
-    const meta = el('<div class="meta-actual"><span>' + icoMenu('diana') + (en ? 'Your goal summary' : 'Tu meta resumida') + boton + '</span>«' + escapeAttr(texto) + '»'
+    const meta = el('<div class="meta-actual"><span>' + icoMenu('diana') + (en ? 'Your goal summary' : 'Tu meta resumida') + boton + '</span><strong>«' + escapeAttr(texto) + '»</strong>'
       + (horario ? '<p><b>' + etiquetaPlanTrimestral() + '</b> · ' + escapeAttr(horario) + '</p>' : '') + '</div>').firstElementChild;
+    medirResumenTrimestral(meta.querySelector('strong'));
     const lapiz = meta.querySelector('.planta-lapiz');
     if(lapiz) lapiz.onclick = ev => {
       ev.stopPropagation();
@@ -14182,6 +14219,7 @@ lo que haces cada día es lo que vas a ser.`;
       const texto = document.createElement(n ? 'span' : 'strong');
       texto.className = 'meta-texto';
       texto.textContent = nombre;
+      if(!n) medirResumenTrimestral(texto);
       fila.setAttribute('aria-label',tipoMetaHoy(n) + ', ' + nombre);
       fila.appendChild(texto);
       lista.appendChild(fila);
@@ -14233,6 +14271,7 @@ lo que haces cada día es lo que vas a ser.`;
       breve.type = 'button';
       breve.className = 'portada-breve';
       breve.textContent = notas.get(seccion);
+      if(seccion === metas && definida) medirResumenTrimestral(breve);
       seccion.append(breve, detalle);
       delete boton.dataset.ir;
       boton.classList.add('portada-desplegar');
