@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.66 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.67 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1031,6 +1031,17 @@ body.con-fondo-nivel::before{content:"";position:fixed;inset:0;z-index:-1;backgr
 .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;font:700 12.5px Karla,sans-serif;color:#8A8F98;cursor:pointer;padding:4px 0}
 .tabbar svg{width:26px;height:26px}
 .tabbar button.activa{color:#4B3BC9}
+.tabbar button{min-width:0;font-size:clamp(10px,3.35vw,12.5px)}
+body .tabbar button[data-tab="registrar"]{--gota:#B5201B;color:var(--gota);font-weight:800}
+body .tabbar button[data-tab="registrar"].al-dia{--gota:#28723A}
+body .tabbar button[data-tab="registrar"]:disabled{--gota:#757981}
+.tabbar [data-tab="registrar"] svg{color:white;background:var(--gota);border-radius:50%;box-sizing:border-box;width:38px;height:38px;margin-top:-12px;padding:7px;box-shadow:0 0 0 3px #fff,0 2px 6px #0002}
+body.theme-dark .tabbar button[data-tab="registrar"]{color:#ffaaa4}
+body.theme-dark .tabbar button[data-tab="registrar"].al-dia{color:#9edba7}
+body.theme-dark .tabbar [data-tab="registrar"] svg{box-shadow:0 0 0 3px #1E1E24}
+.portada .inicio-utilidades{display:flex;width:100%;align-items:center;gap:10px;padding:14px 16px;border:0;border-radius:16px;background:#EDE5FC;color:#57378E;font:800 18px/1.3 Nunito,sans-serif}
+.inicio-utilidades svg{width:24px;height:24px}
+.inicio-utilidades span{margin-left:auto;font-size:24px;line-height:1}
 body.con-tabbar #app{padding-bottom:96px}
 body.con-tabbar .banda-fin-plan{bottom:calc(62px + env(safe-area-inset-bottom))}
 body.con-tabbar .musica-barra{bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -1553,11 +1564,7 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 /* «Tu meta con guía» en un recuadro verde con letra blanca, muy visible (15-11-2026, Gustavo) */
 .riego-capa .rp-tit-guia{text-align:left;color:#3E7A2E}
 .riego-capa .rp-meta-caja{display:flow-root;overflow-wrap:anywhere;margin:10px 0 6px;padding:12px 14px;border-radius:12px;background:#6B9362;color:#fff;text-align:left;font:800 clamp(18px,5vw,21px)/1.3 Karla,sans-serif}
-/* Botón rojo «Registra» (15-11-2026, Gustavo): siempre a la vista arriba a la derecha; abre «Registra cada día».
-   Dentro de «Registra cada día», si se ha bajado, lleva otra vez a «Tu meta con guía» */
-.registra-flota{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:9600;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:20px;background:#C0392B;color:#fff;font:800 15px Karla,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
-.registra-flota svg{width:18px;height:18px}
-.reto-registros[hidden],.ps-reg-btn[hidden],.registra-flota[hidden]{display:none}
+.reto-registros[hidden],.ps-reg-btn[hidden]{display:none}
 .rp-seccion .riego-escena{margin:10px auto 4px;width:min(240px,64vw)}
 /* Tu práctica de hoy y la semana, en un solo recuadro: una flecha señala los días */
 .rp-flecha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 6px;margin:8px 0 0;font:700 15px Karla,sans-serif;color:#2F5A23}
@@ -3333,7 +3340,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.66';
+  const APP_VERSION = 'V18.67';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4582,7 +4589,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     } catch(e){}
     return o;
   }
-  // «Utilidades» ya no se puede ocultar (26-11-2026, Gustavo: está siempre abajo como botón); si alguien la tenía oculta, vuelve a verse
+  // «Utilidades» ya no se puede ocultar (26-11-2026, Gustavo: está en Inicio o en la barra inferior); si alguien la tenía oculta, vuelve a verse
   function oculto(k){ return k !== 'util' && ocultos().includes(k); }
   function aplicarClasesMostrar(){
     const h = document.documentElement;
@@ -13358,29 +13365,24 @@ lo que haces cada día es lo que vas a ser.`;
     ayer.setDate(ayer.getDate() - 1);
     return !tieneRegistroEnFecha(ayer);
   }
-  let observadorRegistro;
+  let relojRegistro;
+  function hayPracticasPendientes(){
+    let faltan = false;
+    if(state.datosOk) recorrerMetasHoy(ahoraRegistro(), (n, nombre, registrado) => { if(nombre && !registrado) faltan = true; });
+    return faltan;
+  }
+  function actualizarGota(){
+    const gota = document.querySelector('.tabbar [data-tab="registrar"]');
+    if(!gota) return;
+    const falta = hayPracticasPendientes();
+    gota.disabled = !state.datosOk;
+    gota.classList.toggle('al-dia', state.datosOk && !falta);
+    const estado = !state.datosOk ? 'Cargando' : falta ? 'Prácticas pendientes' : 'Registros al día';
+    gota.setAttribute('aria-label', IDIOMA === 'en' ? 'Log · ' + (!state.datosOk ? 'Loading' : falta ? 'Pending practices' : 'Up to date') : 'Registra · ' + estado);
+  }
   function botonRegistra(){
-    let b = document.querySelector('.registra-flota');
-    if(!b){
-      b = document.createElement('button');
-      b.type = 'button'; b.className = 'registra-flota';
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="currentColor"/></svg><span>Registra</span>';
-      b.onclick = () => abrirMomentoRiego();
-      document.body.appendChild(b);
-    }
-    const riego = !!document.querySelector('.riego-capa');
-    const fuera = !state.me || state.view !== 'panel' || !!state.panelSub || state.menuOpen || !!document.querySelector('.mostrar-capa');
+    actualizarGota();
     const pendiente = tocaRecordarRegistro();
-    b.hidden = riego || fuera || !pendiente || !!app.querySelector('.portada.sin-metas');
-    observadorRegistro?.disconnect();
-    const principal = app.querySelector('.portada-registra');
-    if(!b.hidden && principal && window.IntersectionObserver){
-      // El acceso flotante solo hace falta cuando el botón de Inicio queda fuera de la vista.
-      observadorRegistro = new IntersectionObserver(([entrada], observador) => {
-        if(observador === observadorRegistro && principal.isConnected) b.hidden = entrada.intersectionRatio >= .9;
-      }, {rootMargin:'0px 0px -80px 0px',threshold:.9});
-      observadorRegistro.observe(principal);
-    } else observadorRegistro = null;
     const registro = document.querySelector('.ps-registra');
     if(registro){
       registro.hidden = !state.datosOk;
@@ -13391,12 +13393,12 @@ lo que haces cada día es lo que vas a ser.`;
     }
     const reto = document.querySelector('.reto-registros');
     if(reto) reto.hidden = diasRegistradosReto() > RETO_DIAS;
-    clearTimeout(b.relojRegistro);
+    clearTimeout(relojRegistro);
     if(state.me){
       const ahora = new Date(), siguiente = new Date(ahora);
-      siguiente.setHours(12, 0, 0, 0);
+      siguiente.setHours(ahora.getHours() < HORA_CAMBIO_DIA || ahora.getHours() >= 12 ? HORA_CAMBIO_DIA : 12, 0, 0, 0);
       if(siguiente <= ahora) siguiente.setDate(siguiente.getDate() + 1);
-      b.relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.portada, .riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
+      relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.portada, .riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
     }
   }
   function abrirMomentoRiego(abrirEnAbonar){
@@ -13999,8 +14001,26 @@ lo que haces cada día es lo que vas a ser.`;
       ? 'Only goals scheduled for today appear here. When you mark one as done, it disappears until its next scheduled day. You can still review or change your entry.<br><br>Log your day even if you did not practise. Tap the plant to see your week, commitments and notes.'
       : 'Aquí solo ves las metas que te tocan hoy. Cuando marcas una como hecha, desaparece hasta la próxima vez que te toque. Puedes revisar o corregir tus marcas en el registro.<br><br>Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.');
   }
+  function recorrerMetasHoy(fecha, poner){
+    const hoy = isoLocal(fecha);
+    const dia = DIAS_SEMANA[(fecha.getDay() + 6) % 7];
+    const trimestre = metaFinalViaje();
+    const dias = diasMeta(state.gamifica?.datosFormulario?.planMeta);
+    if((!dias.length || dias.includes(dia)) && trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)){
+      poner(0, nombreMetaTrimestral(), diaFalloFecha(fecha));
+    }
+    sencillasActivas().forEach((m, i) => {
+      if(m.desde > hoy || !diasPlanSencilla(m).includes(dia)) return;
+      const estado = estadoDiaSencilla(m, hoy);
+      if(estado === 'hecho' || estado === 'libre') return;
+      const veces = vecesSemanaSencilla(m);
+      if(veces && hechosSemanaSencilla(m) >= veces) return;
+      poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre), estado === 'fallo');
+    });
+  }
   let cambioMetasHoy;
   function actualizarMetasHoy(lista = document.querySelector('.portada-metas-hoy')){
+    actualizarGota();
     if(!lista) return;
     const fecha = ahoraRegistro(), hoy = isoLocal(fecha), en = IDIOMA === 'en';
     const titulo = lista.previousElementSibling;
@@ -14031,20 +14051,7 @@ lo que haces cada día es lo que vas a ser.`;
       lista.appendChild(fila);
     };
     lista.replaceChildren();
-    const dia = DIAS_SEMANA[(fecha.getDay() + 6) % 7];
-    const trimestre = metaFinalViaje();
-    const dias = diasMeta(state.gamifica?.datosFormulario?.planMeta);
-    if((!dias.length || dias.includes(dia)) && trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)){
-      poner(0, nombreMetaTrimestral(), diaFalloFecha(fecha));
-    }
-    sencillasActivas().forEach((m, i) => {
-      if(m.desde > hoy || !diasPlanSencilla(m).includes(dia)) return;
-      const estado = estadoDiaSencilla(m, hoy);
-      if(estado === 'hecho' || estado === 'libre') return;
-      const veces = vecesSemanaSencilla(m);
-      if(veces && hechosSemanaSencilla(m) >= veces) return;
-      poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre), estado === 'fallo');
-    });
+    recorrerMetasHoy(fecha, poner);
     lista.dataset.pendientes = pendientes;
     const breve = lista.closest('.portada-dia').querySelector('.portada-breve');
     if(breve) breve.textContent = resumenDiaInicio(pendientes);
@@ -14118,7 +14125,6 @@ lo que haces cada día es lo que vas a ser.`;
     const definida = !!(formularioEnviado() || state.guiaTexto || textosCiclo().meta);
     const portada = document.createElement('div');
     portada.className = 'ciclo portada';
-    portada.classList.toggle('sin-metas', state.datosOk && !definida && !sencillasActivas().length);
     const bloque = (clase, titulo, destino, ayuda, destacar) => {
       const seccion = document.createElement('section');
       seccion.className = 'portada-bloque ' + clase + (destacar ? ' actual' : '');
@@ -14208,6 +14214,9 @@ lo que haces cada día es lo que vas a ser.`;
         window.scrollTo({top, behavior:'instant'});
       }
     }
+    if(mostrarMejoraEnBarra()){
+      portada.insertAdjacentHTML('beforeend', '<button type="button" class="inicio-utilidades" data-ir="utilidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + BRUJULA_TAB + '</svg>' + (en ? 'Utilities' : 'Utilidades') + '<span aria-hidden="true">›</span></button>');
+    }
     ordenarPortada(portada, metas, dia, progreso, definida, toca === 'a');
     portada.querySelectorAll('button[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     return portada;
@@ -14233,9 +14242,10 @@ lo que haces cada día es lo que vas a ser.`;
 
   function actualizarBotonRegistro(boton){
     const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
-    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my practices' : 'Registrar mis prácticas');
+    const completo = !hayPracticasPendientes() && (ultimo === 0 || sencillasActivas().some(m => !!estadoDiaSencilla(m,hoyISO())));
+    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : completo ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my practices' : 'Registrar mis prácticas');
     boton.disabled = !state.datosOk;
-    boton.classList.toggle('al-dia', ultimo === 0);
+    boton.classList.toggle('al-dia', completo);
     boton.innerHTML = icoMenu('gota') + '<span style="text-wrap:balance">' + accion + '</span>';
     boton.querySelector('svg').classList.add('mi-tx');
   }
@@ -15118,9 +15128,7 @@ lo que haces cada día es lo que vas a ser.`;
       const radioAlto = 28;
       const espacio = 72;
       const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
-      // Reservar sitio para los anillos entre «Registra» y la primera tarjeta.
-      const registro = noche && document.querySelector('.registra-flota:not([hidden])');
-      const saturnoY = Math.max(cima+15, registro ? registro.getBoundingClientRect().bottom+20 : 0);
+      const saturnoY = cima + 15;
       if(cab) cab.style.marginBottom = Math.max(espacio,espacio/2+saturnoY-cima+20)+'px';
       fondo.classList.toggle('nocturno',noche);
       fondo.querySelector('.fi-saturno').setAttribute('transform','translate('+w*.79+' '+saturnoY+') rotate(-24) scale(.8)');
@@ -16011,6 +16019,10 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       b.innerHTML = esImg ? '<img src="' + escapeAttr(av) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + (av ? av : escapeAttr(inicialesDe(state.me))) + '</span>';
     });
   }
+  const BRUJULA_TAB = '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>';
+  function mostrarMejoraEnBarra(){
+    return !MODO_IOS && (soyModerador() || !tienePlan('sesiones'));
+  }
   function barraInferior(){
     document.querySelectorAll('.tabbar').forEach(b => b.remove());
     // Sale en todas las pantallas de dentro (también en las segundas: 0, a, b, c, d, guía, contrato…),
@@ -16028,18 +16040,18 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       inicio: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
       viaje: '<path d="M4 20 10 9l3 5 2-3 5 9z"/><circle cx="16.5" cy="5.5" r="2"/>',
       progreso: '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 3.5-4"/><circle cx="12" cy="13" r="1.2"/>',
-      descubre: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'
+      descubre: BRUJULA_TAB,
+      registrar: '<path fill="currentColor" stroke="none" d="M12 1C10 5 4 11 4 15a8 8 0 0 0 16 0c0-4-6-10-8-14Z"/>'
     };
     ic.plan = '<path d="M3.5 8.5 8 12.5 12 5.5l4 7 4.5-4-2 10.5h-13z"/><path d="M6 21h12"/>';
     // En el modo iOS la pantalla de planes no está disponible.
-    const mostrarMejora = !MODO_IOS && (soyModerador() || !tienePlan('sesiones'));
-    const nombres = { ...(mostrarMejora ? { plan: 'Mejora' } : { inicio: 'Inicio' }),
-      viaje: 'Viaje', descubre: 'Utilidades', progreso: 'Progreso' };
-    if(oculto('util')) delete nombres.descubre;   // «Mostrar» sin Utilidades
+    const nombres = { inicio: 'Inicio', viaje: 'Viaje', registrar: IDIOMA === 'en' ? 'Log' : 'Registra', progreso: 'Progreso',
+      ...(mostrarMejoraEnBarra() ? { plan: 'Mejora' } : { descubre: 'Utilidades' }) };
     const nav = document.createElement('nav'); nav.className = 'tabbar'; nav.setAttribute('aria-label', 'Secciones');
     nav.innerHTML = Object.keys(nombres).map(k => '<button type="button" data-tab="' + k + '" class="' + (k === tab ? 'activa' : '') + '"' + (k === tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[k] + '</svg><span>' + nombres[k] + '</span></button>').join('');
     nav.querySelectorAll('button').forEach(b => b.onclick = () => {
       const k = b.dataset.tab;
+      if(k === 'registrar'){ abrirMomentoRiego(); return; }
       state.panelSub = null; state.volverUtil = false; state.desdeViaje = false;
       if(k === 'plan'){ state.prevView = 'panel'; state.view = 'planes'; window.scrollTo(0,0); render(); return; }
       state.view = k === 'inicio' ? 'panel' : k === 'descubre' ? 'utilidades' : k;
