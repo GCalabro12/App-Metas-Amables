@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.17 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.18 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1188,7 +1188,8 @@ body.theme-dark .guia-ancha details.duo-item[open] .guia-lector{background:#1E1E
 .planta-edita{margin:8px 0 6px}.planta-edita textarea{width:100%;box-sizing:border-box;min-height:62px;padding:8px 10px;border:1.5px solid #A0703C;border-radius:10px;font:italic 600 15px/1.35 Nunito,serif;color:#4F7A43;background:#fff;resize:vertical}
 .planta-edita-bt{display:flex;gap:8px;margin-top:6px}.planta-edita-bt button{flex:1;padding:9px;border-radius:10px;font:700 14px Karla,sans-serif;cursor:pointer}
 .planta-edita-bt .ok{background:#8A5A2E;color:#fff;border:none}.planta-edita-bt .no{background:#fff;color:#6B4A26;border:1.5px solid #A0703C}
-.planta-edita small{display:block;margin-top:4px;font-size:12px;color:var(--ink-soft)}
+.planta-edita small{display:block;margin-bottom:6px;font-size:13px;color:var(--ink-soft)}
+.planta-edita output{display:block;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .planta-fila{display:flex;gap:12px;align-items:center}
 .planta-card[role="button"]{cursor:pointer}
 .planta-reg{display:block;cursor:pointer;margin:0 0 6px;padding:12px 14px;border-radius:12px;background:#C0392B;color:#fff;font:800 16px Karla,sans-serif;text-align:center}
@@ -3176,7 +3177,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.17';
+  const APP_VERSION = 'V18.18';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13557,10 +13558,15 @@ lo que haces cada día es lo que vas a ser.`;
     const lapiz = meta.querySelector('.planta-lapiz');
     if(lapiz) lapiz.onclick = ev => {
       ev.stopPropagation();
-      const caja = el('<div class="planta-edita"><textarea maxlength="100" aria-label="Tu meta en pocas palabras"></textarea><small>Puedes modificar la descripción de tu meta (máximo 100 caracteres).</small>'
+      const caja = el('<div class="planta-edita"><small id="meta-ayuda">Puedes modificar la descripción de tu meta (máximo 100 caracteres).</small>'
+        + '<textarea id="meta-resumen" maxlength="100" aria-label="Tu meta en pocas palabras" aria-describedby="meta-ayuda"></textarea><output for="meta-resumen"></output>'
         + '<div class="planta-edita-bt"><button type="button" class="no">Cancelar</button><button type="button" class="ok">Guardar</button></div></div>').firstElementChild;
       const ta = caja.querySelector('textarea');
       ta.value = mt.replace(/…$/, '');
+      const contador = caja.querySelector('output');
+      const contar = () => { contador.value = ta.value.length + '/' + ta.maxLength; };
+      ta.addEventListener('input', contar);
+      contar();
       ['click', 'keydown', 'touchend'].forEach(tipo => caja.addEventListener(tipo, e2 => e2.stopPropagation()));
       meta.replaceWith(caja); ta.focus();
       caja.querySelector('.no').onclick = () => caja.replaceWith(meta);
