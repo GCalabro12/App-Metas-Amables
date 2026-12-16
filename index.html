@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.06 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.07 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1475,9 +1475,6 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .ciclo-meta .meta-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
 .ciclo-meta .opcion-tx .meta-etq{font:800 14px/1.2 Karla,sans-serif;color:#4A3A12}
 .ciclo-meta .meta-fila .etiqueta-recibida{display:inline-block;margin:0;flex:none}
-.letra-paso{display:inline;flex:none;margin-right:.3em}
-.letra-paso i{font:inherit;font-style:normal;color:currentColor;text-transform:uppercase}
-.letra-paso::after{content:'.'}
 .ciclo-btn.tit-arriba{grid-template-columns:1fr auto}.tit-arriba .ciclo-tit{grid-column:1}.tit-arriba .opcion-tx{grid-column:1}.tit-arriba .opcion-flecha{grid-column:2}
 .guia-sub{justify-content:flex-end}
 [data-vista="panel"][data-sub=""] .opcion-inicio .opcion-flecha{display:none}
@@ -1625,7 +1622,7 @@ body:has(#app[data-vista="perfil"])::before{opacity:.22}
 [data-vista="formMeta"] #fmSig,[data-vista="formMeta"] #fmEnviar{position:fixed;left:16px;right:16px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom));margin:0 !important;z-index:55}
 [data-vista="formMeta"]:has(#fmAtras) #fmSig,[data-vista="formMeta"]:has(#fmAtras) #fmEnviar{left:118px}
 [data-vista="formMeta"] #fmAtras{position:fixed;left:16px;width:92px;bottom:calc(78px + env(safe-area-inset-bottom));margin:0 !important;z-index:55;height:48px;border-radius:14px;background:#F3EEFC;color:#5B3FA8;font:800 15px Karla,sans-serif;text-decoration:none;display:flex !important;align-items:center;justify-content:center}
-/* 26-10-2026 (3): títulos de Inicio lo más grandes que quepan («C. Registro y compromiso», el más largo, de lado a lado); la ⓘ, más pequeña y debajo de la letra */
+/* 26-10-2026 (3): títulos de Inicio lo más grandes que quepan («Registro y compromiso», el más largo, de lado a lado); la ⓘ, más pequeña y debajo del título */
 [data-vista="panel"][data-sub=""] .tit-arriba .ciclo-tit,[data-vista="panel"][data-sub=""] .card.guia-semana .ritual-tit,[data-vista="panel"][data-sub=""] .planta-card .planta-tit,[data-vista="panel"][data-sub=""] .planta-inicio .planta-tit,[data-vista="panel"][data-sub=""] .ciclo-formacion .opcion-tx > b{font-size:min(calc((100vw - 78px) / 15.4), 28px) !important;padding-right:0 !important;position:relative;overflow:visible}
 [data-vista="panel"][data-sub=""] .ciclo-btn .info-i,[data-vista="panel"][data-sub=""] .ciclo-formacion .info-i,[data-vista="panel"][data-sub=""] .planta-card .info-i,[data-vista="panel"][data-sub=""] .card.guia-semana .info-i{position:absolute !important;left:0 !important;right:auto !important;top:100% !important;margin:5px 0 0 !important;width:21px;height:21px}
 [data-vista="panel"][data-sub=""] .info-i svg{width:21px;height:21px}
@@ -1682,7 +1679,7 @@ html.modo-ios .tabbar button[data-tab="plan"],html.modo-ios #btnInsigniaPlanes,h
 .insta-pie{display:flex;justify-content:center;align-items:center;gap:12px;margin:10px 0 0}.insta-pie .cab-insta{margin:0;width:32px;height:32px}.insta-pie .cab-insta svg{width:20px;height:20px}
 .pl-titulo{font-size:clamp(30px,8.5vw,36px) !important;margin:4px 0 10px !important;text-align:center !important}
 header.top.cab-fija{position:sticky;top:0;z-index:40;background:#fff;margin-top:-1px;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%);padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
-/* Cabecera fija de zona (12-11-2026, Gustavo): UN solo renglón: flecha «<» morada a la izquierda, solo el logo y el título («C. Registro»). Se queda arriba al deslizar */
+/* Cabecera fija de zona (12-11-2026, Gustavo): UN solo renglón: flecha «<» morada a la izquierda, solo el logo y el título («Registro»). Se queda arriba al deslizar */
 header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#fff;margin-bottom:10px;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(env(safe-area-inset-top,0px) + 6px) calc(50vw - 50%) 6px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
 .cab-zona .cz-fila{display:flex;align-items:center;justify-content:flex-start;gap:10px}
 .cab-zona .wordmark-nombre{cursor:pointer}
@@ -3170,7 +3167,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.06';
+  const APP_VERSION = 'V18.07';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8371,31 +8368,31 @@ lo que haces cada día es lo que vas a ser.`;
   }
 
   // Cabecera fija de zona (12-11-2026, Gustavo): un solo renglón estrecho con la flecha «<» en violeta (volver), el icono de la app
-  // (sin el nombre) y el título de la zona («C. Registro»). Se queda arriba al deslizar. Vale para Metas, Guía semanal, Registro, Grupo apoyo, Utilidades y Progreso.
+  // (sin el nombre) y el título de la zona («Registro»). Se queda arriba al deslizar. Vale para Metas, Guía semanal, Registro, Grupo apoyo, Utilidades y Progreso.
   // Se pone al acabar de pintar la pantalla: quita la cabecera, el «Volver» y el título que traía cada una y deja esta en su lugar.
   function cabeceraDeZona(){
     if(!state.me) return;
     const v = state.view, s = state.panelSub;
-    const z = v === 'panel' && s === 's4' ? ['a', 'Metas', '#5B3A9B']
-      : v === 'practicas' || (v === 'panel' && s === 's3') ? ['b', 'Guía semanal', '#2F5F96']
-      : v === 'practicaSemanal' ? ['c', 'Registro', '#B0201A']
-      : v === 'calendarioPracticas' ? ['', 'Emociones y práctica trimestral', '#B0201A']
-      : v === 'historial' ? ['', 'Mi historial de metas', '#B0201A']
-      : v === 'contrato' ? ['', 'Contrato compromiso', '#B0201A']
-      : (v === 'panel' && s === 's1') || ['checkin', 'sesionesCal', 'group', 'situacion'].includes(v) ? ['d', 'Grupo apoyo', '#2E6B1F']   // 26-11-2026: también «Mi grupo», calendario de sesiones, compromiso del lunes y situación del grupo
-      : v === 'panel' && s === 's2' ? ['', 'Sesiones online', '#2E6B1F']
-      : v === 'utilidades' ? ['', 'Utilidades', '#5B3FA8']
-      : v === 'progreso' ? ['', 'Progreso', '']
-      : v === 'perfil' ? ['', 'Perfil', '']
-      : v === 'viaje' ? ['', 'Pasos del viaje', '']
-      : v === 'panel' && s === 's5' ? ['', 'Formación', '#5B3FA8']
+    const z = v === 'panel' && s === 's4' ? ['Metas', '#5B3A9B']
+      : v === 'practicas' || (v === 'panel' && s === 's3') ? ['Guía semanal', '#2F5F96']
+      : v === 'practicaSemanal' ? ['Registro', '#B0201A']
+      : v === 'calendarioPracticas' ? ['Emociones y práctica trimestral', '#B0201A']
+      : v === 'historial' ? ['Mi historial de metas', '#B0201A']
+      : v === 'contrato' ? ['Contrato compromiso', '#B0201A']
+      : (v === 'panel' && s === 's1') || ['checkin', 'sesionesCal', 'group', 'situacion'].includes(v) ? ['Grupo apoyo', '#2E6B1F']   // 26-11-2026: también «Mi grupo», calendario de sesiones, compromiso del lunes y situación del grupo
+      : v === 'panel' && s === 's2' ? ['Sesiones online', '#2E6B1F']
+      : v === 'utilidades' ? ['Utilidades', '#5B3FA8']
+      : v === 'progreso' ? ['Progreso', '']
+      : v === 'perfil' ? ['Perfil', '']
+      : v === 'viaje' ? ['Pasos del viaje', '']
+      : v === 'panel' && s === 's5' ? ['Formación', '#5B3FA8']
       : null;
     if((v === 'panel' && !s) || ['pick','loading','bienvenidaAlta'].includes(v)) return;
-    const titulo = z ? z[1] : ({
+    const titulo = z ? z[0] : ({
       resumenAnual:'Resumen anual', frases:'Frases motivadoras', formMeta:'Mi meta', panelFac:'Panel de control',
       celebrate:'Celebración', reflect:'Reflexión', sinoportunidades:'Balance semanal'
     })[v] || app.querySelector('.titulo-pantalla')?.textContent.trim() || 'Amable Meta';
-    const color = z ? z[2] : '#5B3FA8';
+    const color = z ? z[1] : '#5B3FA8';
     const viejo = app.querySelector('.topbar #btnVolver') || app.querySelector('.back-btn.volver-alto') || app.querySelector('.back-btn.volver-arriba');
     const accion = (viejo && viejo.onclick) || irAlPanel;
 
@@ -8403,7 +8400,7 @@ lo que haces cada día es lo que vas a ser.`;
     const hd = document.createElement('header');
     hd.className = 'top cab-zona';
     hd.innerHTML = '<div class="cz-fila">' + botonAtrasHTML('btnVolver') + '<b class="wordmark-nombre cz-logo" role="button" aria-label="Ir a Inicio"><img class="wordmark-ico" src="icon-192.png" alt=""></b>'
-      + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + (z && z[0] ? letraPaso(z[0]) : '') + escapeAttr(titulo) + '</span></div></div>';
+      + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + escapeAttr(titulo) + '</span></div></div>';
     hd.querySelector('.wordmark-nombre').onclick = () => { state.menuOpen = false; irAlPanel(); };
     hd.querySelector('#btnVolver').onclick = function(e){
       if(volverPantallaAnterior()) return;
@@ -10151,9 +10148,9 @@ lo que haces cada día es lo que vas a ser.`;
         opciones.className = 'ciclo';
         const tx = textosCiclo();
         const corto = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
-        const boton = (ir, clase, icono, titulo, sub, extra, candado) =>
+        const boton = (ir, clase, titulo, sub, extra, candado) =>
           '<button type="button" class="opcion-inicio ciclo-btn tit-arriba ' + clase + '" data-ir="' + ir + '">'
-          + '<b class="ciclo-tit">' + letraPaso(({ a: 'b', b: 'c', cpc: 'd' })[icono] || '') + titulo + '</b>'
+          + '<b class="ciclo-tit">' + titulo + '</b>'
           + '<span class="opcion-tx"><small>' + sub + '</small>' + (extra || '') + '</span>'
           + '<span class="opcion-flecha">' + (candado || '›') + '</span></button>';
         // Orden de arriba abajo: primero la meta, después a → b → c → d
@@ -10172,13 +10169,13 @@ lo que haces cada día es lo que vas a ser.`;
         // Con guía y sin candado, el paso «a» es la tarjeta azul «Tu guía de esta semana» (con su práctica)
         const guiaEnTarjeta = !!state.guiaTexto && !practicaBloqueada;
         // Paso b: la tarjeta «Registro y compromiso» (planta, clima y registrar); si no se puede, el botón de siempre
-        const botonB = boton('sB', 'ciclo-b' + act('b'), 'b', 'Registro y compromiso',
+        const botonB = boton('sB', 'ciclo-b' + act('b'), 'Registro y compromiso',
                 (tx.practica ? '<span class="ciclo-dato">' + escapeAttr(corto(tx.practica, 110)) + '</span>' : registraLunes() ? 'La defines en tu compromiso del lunes' : 'Marca cada día que la hagas')
                 + (vecesTx ? '<br><span style="font-weight:700">' + vecesTx + '</span>' : ''), '', false);
         const ip = inicioProgresivo(), verC = !ip || ip.c, verD = !ip || ip.d;
         opciones.innerHTML =
           '<div role="button" tabindex="0" class="opcion-inicio ciclo-btn tit-arriba ciclo-meta' + (metaHecha ? ' hecha' : ' pendiente') + act('meta') + '" data-ir="s4">'
-          + '<b class="ciclo-tit">' + letraPaso('a') + 'Tus metas' + (metaHecha ? infoBoton('Aquí se guardan tus metas: tu <b>meta con guía</b>, definida para el ' + trimestreMeta()
+          + '<b class="ciclo-tit">Tus metas' + (metaHecha ? infoBoton('Aquí se guardan tus metas: tu <b>meta con guía</b>, definida para el ' + trimestreMeta()
                 + (sencillasActivas().length ? (sencillasActivas().length === 1 ? ', y tu <b>' + TXT_SENCILLA.toLowerCase() + '</b>' : ', y tus <b>' + sencillasActivas().length + ' ' + TXT_SENCILLAS.toLowerCase() + '</b>') : '') + '.'
                 + (limiteMetaIntentos() > 1 ? ' Puedes cambiar la meta hasta ' + limiteMetaIntentos() + ' veces por trimestre.' : '')) : '') + '</b>'
           + '<span class="opcion-tx">'
@@ -10188,12 +10185,12 @@ lo que haces cada día es lo que vas a ser.`;
           + '</span><span class="opcion-flecha">›</span></div>'
           + flechaAbajo
           + (guiaEnTarjeta ? '<div class="hueco-guia-semana"></div>'
-             : boton('s3', 'ciclo-a' + (practicaBloqueada ? ' bloqueada' : '') + act('a'), 'a', 'Guía semanal', subGuia,
+             : boton('s3', 'ciclo-a' + (practicaBloqueada ? ' bloqueada' : '') + act('a'), 'Guía semanal', subGuia,
                 state.guiaTexto ? etiquetaLecturaGuia() : '', practicaBloqueada && '👑'))
           + (verC ? flechaAbajo + '<div class="hueco-planta"></div><div class="hueco-progreso" style="margin-top:12px"></div>' : '')
           + (!verD ? '' : flechaAbajo
           // c y d juntos: el registro del lunes y, con el plan de sesiones, la próxima sesión
-          + boton('s1', 'ciclo-c' + (sinSesiones ? ' bloqueada' : '') + (act('c') || act('d')), 'cpc', 'Grupo de apoyo' + infoBoton('Con el <b>' + (MODO_IOS ? 'grupo de apoyo' : 'Plan Guías + Grupo') + '</b>, cada <b>lunes</b> haces tu compromiso de la semana (cuántas veces vas a practicar) y, además, nos vemos en grupo cada 15 días por videollamada para ayudarnos.'),
+          + boton('s1', 'ciclo-c' + (sinSesiones ? ' bloqueada' : '') + (act('c') || act('d')), 'Grupo de apoyo' + infoBoton('Con el <b>' + (MODO_IOS ? 'grupo de apoyo' : 'Plan Guías + Grupo') + '</b>, cada <b>lunes</b> haces tu compromiso de la semana (cuántas veces vas a practicar) y, además, nos vemos en grupo cada 15 días por videollamada para ayudarnos.'),
                 sinSesiones
                   ? (MODO_IOS ? 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días, con tu facilitador.' : 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días. Plan Guías + Grupo')
                   : [(registroPendienteEstaSemana() && [1, 2].includes(new Date().getDay())) ? '<i data-ico=lapiz></i><b>Compromiso pendiente:</b> aún no has dicho cuántas veces practicarás esta semana'
@@ -12987,8 +12984,6 @@ lo que haces cada día es lo que vas a ser.`;
   // Empieza plegada (solo el título) con «Ampliar ▼»; desplegada, «Reducir ▲» la pliega y el botón abre la guía semanal completa
   let guiaSemanaAbierta = false;
   // Botón ⓘ: al tocarlo explica la tarjeta en una ventanita, sin abrirla (26-10-2026, Gustavo)
-  // Letra del paso de Inicio (a, b, c, d) en un círculo del color de su título (26-10-2026, Gustavo: más ordenado y moderno)
-  function letraPaso(l){ return '<span class="letra-paso" aria-hidden="true"><i>' + l + '</i></span>'; }
   function infoBoton(html){ return '<span class="info-i" role="button" tabindex="0" aria-label="Más información" data-info="' + escapeAttr(html) + '">'
     + '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.2" r="1.6" fill="currentColor"/><path d="M12 10.6v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>'; }
   function abrirInfo(html){
@@ -13015,7 +13010,7 @@ lo que haces cada día es lo que vas a ser.`;
     const c = document.createElement('div'); c.className = 'card ritual-card guia-semana ciclo-a';
     // La guía es el tutor (el palo) de la planta: la sostiene para que crezca recta y no se tuerza. Va en el azul de la guía
     const icono = '<span class="guia-semana-ico">' + iconoCiclo('a') + '</span>';   // b · Tu guía de esta semana
-    c.innerHTML = '<p class="ritual-tit">' + letraPaso('b') + 'Tu guía de esta semana' + infoBoton('Aquí tienes la guía de esta semana: lo que vas a trabajar y <b>tu práctica</b>. Toca «Guía resumida» para verla aquí mismo, o «Guía completa» para leerla entera.') + '</p>'
+    c.innerHTML = '<p class="ritual-tit">Tu guía de esta semana' + infoBoton('Aquí tienes la guía de esta semana: lo que vas a trabajar y <b>tu práctica</b>. Toca «Guía resumida» para verla aquí mismo, o «Guía completa» para leerla entera.') + '</p>'
       + '<div class="guia-sub">' + etiquetaLecturaGuia() + '</div>' + (extraHTML || '')
       + '<div class="guia-acciones"><button type="button" class="ritual-guia">' + (IDIOMA === 'en' ? 'Full guide' : 'Guía completa') + '</button>'
       + '<button type="button" class="ritual-guia guia-resumen-btn" aria-controls="resumen-guia-inicio" aria-expanded="' + guiaSemanaAbierta + '">' + (IDIOMA === 'en' ? 'Guide summary' : 'Guía resumida') + '</button></div>'
@@ -13579,7 +13574,7 @@ lo que haces cada día es lo que vas a ser.`;
       progresoTxt = '<button type="button" class="planta-prog"><span class="planta-mini" aria-hidden="true">' + mini + '</span>'
         + '<span>En tu planta trimestral llevas<br><b>' + sr + (sr === 1 ? ' semana' : ' semanas') + '</b> registrando.<span class="planta-masinfo">Más info ›</span></span></button>';
     }
-    const t = el('<div class="card planta-card ciclo-b"><div class="registro-superior" role="button" tabindex="0"><b class="planta-tit">' + letraPaso('c') + 'Registro y compromiso' + infoBoton('Aquí <b>registras cada día</b> tus sentimientos, tu entorno y si hiciste tu práctica: así riegas tu meta. Toca la parte superior para ver tu semana, tu compromiso y tu calendario.') + '</b>'
+    const t = el('<div class="card planta-card ciclo-b"><div class="registro-superior" role="button" tabindex="0"><b class="planta-tit">Registro y compromiso' + infoBoton('Aquí <b>registras cada día</b> tus sentimientos, tu entorno y si hiciste tu práctica: así riegas tu meta. Toca la parte superior para ver tu semana, tu compromiso y tu calendario.') + '</b>'
       + '<div class="planta-fila"><span class="planta-fig" title="El tutor de tu planta es tu guía semanal">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</span>'
       + '<div class="planta-tx">' + estadoReg + '</div></div></div>' + progresoTxt
       + '</div>').firstElementChild;
