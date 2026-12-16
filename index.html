@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.22 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.23 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -522,6 +522,8 @@ button, input, textarea, select{ font-family:inherit; }
    meta sencilla 1 en dorado (marrón claro) y meta sencilla 2 en marrón oscuro: bordes, títulos y botones */
 .panel-section.meta-guia-sec{border-color:#6B9362}
 .meta-guia-sec .metas-sub{color:#3E7A2E}
+.meta-guia-sec .meta-separador{border:0;border-top:1px solid #A8BFA2;margin:20px 0}
+.meta-guia-sec .meta-cambios-titulo{margin:0 0 10px;font:800 16px/1.25 Karla,sans-serif;text-transform:uppercase;color:#3E7A2E}
 .meta-guia-sec .meta-confirmacion{margin:0 0 12px;text-wrap:balance}
 .meta-guia-sec .meta-ayuda-resumen{margin:12px 0 6px;font-size:14px;color:var(--ink-soft)}
 .meta-confirmacion time{white-space:nowrap;font-weight:700}
@@ -3179,7 +3181,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.22';
+  const APP_VERSION = 'V18.23';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10401,8 +10403,8 @@ lo que haces cada día es lo que vas a ser.`;
           + enviado.toLocaleDateString(IDIOMA === 'en' ? 'en-GB' : 'es-ES', {day:'numeric', month:'long'});
         s2.innerHTML = `
           <h3 class="metas-sub"><i data-ico=brote></i>Meta trimestral con guía</h3>
+          ${cambios > 1 ? '<h4 class="meta-cambios-titulo">' + (IDIOMA === 'en' ? 'Change my quarterly goal:' : 'Cambiar mi meta trimestral:') + '</h4>' : ''}
           <p class="meta-confirmacion"><i data-ico=hecho></i>${confirmacion}${enviado ? ' <time datetime="' + isoLocal(enviado) + '">' + fechaEnvio + '</time>' : ''}.</p>
-          ${cambios > 1 ? '<h4 style="margin:14px 0 4px">' + (IDIOMA === 'en' ? 'Change my quarterly goal:' : 'Cambiar mi meta trimestral:') + '</h4>' : ''}
           <p style="margin-top:0;font-size:13px;color:var(--ink-soft)">${reglaMeta}</p>
           ${cambios > 1 ? `
             <button type="button" class="panel-link-btn fm-abrir" data-modo="cambiar"><i data-ico=lapiz></i><span>Ir al formulario para modificar algo de mi meta actual</span></button>
@@ -10410,7 +10412,10 @@ lo que haces cada día es lo que vas a ser.`;
           ${metaFinal.texto ? `<button type="button" class="panel-link-btn meta-terminar"><i data-ico=trofeo></i><span>${metaFinal.hecho ? 'Ver historial de metas' : 'Ya terminé mi meta'}</span></button>` : ''}`;
         const resumen = bloqueMetaCorta(true);
         if(resumen){
-          s2.querySelector('.meta-confirmacion').after(resumen);
+          s2.querySelector('.metas-sub').after(resumen);
+          const linea = document.createElement('hr');
+          linea.className = 'meta-separador';
+          resumen.after(linea);
           if(resumen.querySelector('.planta-lapiz')){
             const ayuda = document.createElement('p');
             ayuda.className = 'meta-ayuda-resumen';
