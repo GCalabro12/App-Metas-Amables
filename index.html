@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.50 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.51 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1284,14 +1284,15 @@ body.theme-dark .cuenta-caracteres.al-limite{color:#FF8989}
 .guia-proximas .duo-texto span,.guia-proximas .duo-texto small{display:block;font-size:14px;font-size:clamp(12px,6cqi,16px)}
 .guia-proximas .duo-texto small{margin-top:3px;font-weight:500}
 body.riego-abierto{overflow:hidden}
-.riego-capa{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;padding:60px 22px 28px;background:linear-gradient(180deg,#F4C9C4 0%,#FBE9E6 45%,#EEF5E6 75%,#D9EFCB 100%);overflow-y:auto;text-align:center;font-family:Karla,sans-serif;color:#1F3A18}
-.riego-cerrar,.riego-son{position:absolute;top:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.8);font-size:19px;cursor:pointer;color:#2F5A23}
-.riego-cerrar{left:14px}.riego-son{right:14px}.riego-son{display:grid;place-items:center}
+.riego-capa{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;--rp-margen:22px;padding:0 var(--rp-margen) calc(28px + env(safe-area-inset-bottom,0px));scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));background:linear-gradient(180deg,#F4C9C4 0%,#FBE9E6 45%,#EEF5E6 75%,#D9EFCB 100%);overflow-y:auto;text-align:center;font-family:Karla,sans-serif;color:#1F3A18}
+.riego-capa > header.top.cab-zona{align-self:stretch;flex:none;margin:0 calc(-1 * var(--rp-margen)) 10px;padding-inline:var(--rp-margen)}
+.riego-capa .cab-zona .cz-fila{max-width:816px;margin:auto;gap:clamp(5px,2vw,10px)}
+@media(max-width:350px){.riego-capa > header.top.cab-zona{padding-inline:10px}}
+.riego-son{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:0;background:transparent;cursor:pointer;color:#2F5A23}
 .riego-son .mi-tx{margin:0}
 .riego-son:not(.sonando)::after{content:"";position:absolute;width:27px;height:2.5px;border-radius:3px;background:currentColor;box-shadow:0 0 0 1px white;transform:rotate(-45deg);pointer-events:none}
 .rp-hora-tip,.rp-hora{margin:4px 0 0;font:14px/1.4 Karla,sans-serif;color:#5B5550;text-align:center}.rp-hora{color:#154B94}.rp-hora-btn{border:0;border-radius:999px;background:#1A5FD1;color:#fff;font:700 14px Karla,sans-serif;padding:6px 14px;margin-left:6px;cursor:pointer}.rp-hora-sel{font:14px Karla,sans-serif;padding:4px 6px;margin-left:6px;border-radius:8px;border:1px solid #9C9C9C}
-@media (max-width:430px){.riego-capa{padding-left:14px;padding-right:14px}.riego-capa .riego-tit{font-size:26px}.rp-hora-tip,.rp-hora{font-size:13px}.rp-hora-btn{font-size:13px;padding:5px 11px}.riego-capa .abonar-tit{font-size:18px}.riego-capa .abonar-sub{font-size:13.5px}}
-.riego-tit{margin:0 0 4px;font:700 clamp(22px,6.5vw,30px)/1.2 Nunito,serif;color:#2F5A23}
+@media (max-width:430px){.riego-capa{--rp-margen:14px}.rp-hora-tip,.rp-hora{font-size:13px}.rp-hora-btn{font-size:13px;padding:5px 11px}.riego-capa .abonar-tit{font-size:18px}.riego-capa .abonar-sub{font-size:13.5px}}
 .riego-escena{position:relative;width:min(300px,78vw);margin:12px auto 6px;flex:none}
 .riego-escena img,.riego-escena .planta-anim{width:100%;height:auto;display:block;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(47,90,35,.18);animation:riego-mece 5s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes riego-mece{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
@@ -1385,7 +1386,6 @@ body.riego-abierto .avisos-capa{z-index:9600}
 /* Títulos de «Registra cada día» en mayúsculas (10-11-2026, Gustavo) */
 .riego-capa .abonar-tit{text-transform:uppercase;letter-spacing:.04em;font-size:16px;font-weight:900}
 .rp-opcional{display:block;margin-top:2px;font:600 14px/1.3 Karla,sans-serif;color:#4D6644}
-.riego-capa .riego-tit{text-transform:uppercase;letter-spacing:.03em;font-weight:900;font-size:clamp(20px,6.2vw,28px)}
 .metas-sub{margin:2px 0 10px;font:800 17px Karla,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#5B4A1E}
 .metas-cab{display:flex;align-items:center;justify-content:center;gap:14px;margin:-4px 0 12px}.metas-cab .panel-badge{margin:0;flex-wrap:nowrap}
 /* «← Volver» arriba en las segundas pantallas (12-11-2026): ocupa el hueco entre la cabecera y el dibujo, sin empujarlo casi hacia abajo */
@@ -3286,7 +3286,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.50';
+  const APP_VERSION = 'V18.51';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8495,6 +8495,19 @@ lo que haces cada día es lo que vas a ser.`;
   // Cabecera fija de zona (12-11-2026, Gustavo): un solo renglón estrecho con la flecha «<» en violeta (volver), el icono de la app
   // (sin el nombre) y el título de la zona («Registro»). Se queda arriba al deslizar. Vale para Metas, Guía semanal, Registro, Grupo apoyo, Utilidades y Progreso.
   // Se pone al acabar de pintar la pantalla: quita la cabecera, el «Volver» y el título que traía cada una y deja esta en su lugar.
+  function crearCabeceraZona(titulo, color, idAtras = 'btnVolver', antesDeInicio){
+    const hd = document.createElement('header');
+    hd.className = 'top cab-zona';
+    hd.innerHTML = '<div class="cz-fila">' + botonAtrasHTML(idAtras) + '<button type="button" class="wordmark-nombre cz-logo" aria-label="Ir a Inicio" title="Ir a Inicio"><img class="wordmark-ico" src="icon-192.png" alt=""></button>'
+      + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + escapeAttr(titulo) + '</span></div></div>';
+    hd.querySelector('.cz-logo').onclick = () => {
+      antesDeInicio?.();
+      state.menuOpen = false; state.volverUtil = false; state.desdeViaje = false;
+      irAlPanel();
+    };
+    return hd;
+  }
+
   function cabeceraDeZona(){
     if(!state.me) return;
     const v = state.view, s = state.panelSub;
@@ -8522,14 +8535,7 @@ lo que haces cada día es lo que vas a ser.`;
     const accion = (viejo && viejo.onclick) || irAlPanel;
 
     app.querySelectorAll('header.top, .topbar, .back-btn.volver-alto, .back-btn.volver-arriba, .registro-cab, .metas-cab, .grupo-cab, .titulo-pantalla, .prog-cab .viaje-titulo').forEach(e => e.remove());
-    const hd = document.createElement('header');
-    hd.className = 'top cab-zona';
-    hd.innerHTML = '<div class="cz-fila">' + botonAtrasHTML('btnVolver') + '<button type="button" class="wordmark-nombre cz-logo" aria-label="Ir a Inicio" title="Ir a Inicio"><img class="wordmark-ico" src="icon-192.png" alt=""></button>'
-      + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + escapeAttr(titulo) + '</span></div></div>';
-    hd.querySelector('.cz-logo').onclick = () => {
-      state.menuOpen = false; state.volverUtil = false; state.desdeViaje = false;
-      irAlPanel();
-    };
+    const hd = crearCabeceraZona(titulo, color);
     hd.querySelector('#btnVolver').onclick = function(e){
       if(volverPantallaAnterior()) return;
       return accion.call(this, e);
@@ -9526,10 +9532,10 @@ lo que haces cada día es lo que vas a ser.`;
       // Pantallas grandes (pausa de reflexión, meta lograda o sin interés): deslizar pasa de pantalla; nunca mueve lo de debajo
       const rfc = document.querySelector('.reflexion-capa');
       if(rfc){ const f = dx < 0 ? rfc._sig : rfc._ant; if(typeof f === 'function') f(); return; }
-      // Registros amables abierto: deslizar a cualquier lado vuelve a Amable Meta (como su botón); si hay otra ventana encima, no se toca
+      // Deslizar cierra el registro igual que su flecha si no hay otra ventana encima.
       const registros = document.querySelector('.riego-capa');
       if(registros){
-        if(!document.querySelector('.amable-capa, .reto-capa')){ const b = registros.querySelector('.riego-cerrar'); if(b) b.click(); }
+        if(!document.querySelector('.amable-capa, .reto-capa')){ const b = registros.querySelector('#btnVolverRegistro'); if(b) b.click(); }
         return;
       }
       if(!state.me || state.menuOpen || ['loading','pick'].includes(state.view)) return;
@@ -9817,9 +9823,9 @@ lo que haces cada día es lo que vas a ser.`;
     restaurarPantalla(rutaNav[d.indice]);
   });
   function restaurarPantalla(d){
-    // Solo el retroceso desde la entrada creada por el lápiz recupera el registro.
+    // Vuelve al mismo punto del registro tras abrir el calendario o editar la meta.
     const origen = rutaNav[indiceNav];
-    const posicionRegistro = d.indice === indiceNav - 1 ? origen?.registroDesdeLapiz : undefined;
+    const posicionRegistro = d.indice === indiceNav - 1 ? origen?.posicionRegistro : undefined;
     document.querySelector('.riego-capa')?.retirarParaNavegar?.();
     clearTimeout(esperaNav);
     esperaNav = null;
@@ -9833,8 +9839,12 @@ lo que haces cada día es lo que vas a ser.`;
     render();
     if(posicionRegistro !== undefined){
       const registro = abrirMomentoRiego();
-      registro.scrollTop = posicionRegistro;
-      botonRegistra();
+      // Espera al montaje de los iconos para que se pueda volver hasta el final de la lista.
+      requestAnimationFrame(() => {
+        if(!registro.isConnected) return;
+        registro.scrollTop = posicionRegistro;
+        botonRegistra();
+      });
     }
   }
 
@@ -13315,9 +13325,7 @@ lo que haces cada día es lo que vas a ser.`;
     let receta = ''; try { receta = recetaTexto(historiaGuardada('brecha')); } catch(err){}
     const consejo = receta ? 'Tu receta: «' + receta + '»' : CONSEJOS_RIEGO[new Date().getDate() % CONSEJOS_RIEGO.length];
     const hecho = diaHechoFecha(ahoraRegistro()) > 0, e = estadoPlanta();
-    const capa = el('<div class="riego-capa" role="dialog" aria-label="Riega tu meta">'
-      + '<button type="button" class="riego-cerrar" aria-label="Cerrar">✕</button><button type="button" class="riego-son" aria-label="Música"><i data-ico=altavoz></i></button>'
-      + '<h2 class="riego-tit">Registra cada día</h2>'
+    const capa = el('<div class="riego-capa" role="dialog" aria-labelledby="tituloRegistroDiario">'
       + '<p class="rp-hora-tip">Mejor siempre a la misma hora.</p><p class="rp-hora"></p>'
       // Como «Tu meta sencilla» (15-11-2026, Gustavo): el título fuera, en el recuadro verde solo la meta y, debajo, la práctica en verde
       + '<div class="rp-seccion"><p class="abonar-tit rp-tit-guia"><i data-ico=check></i>Tu meta trimestral con guía</p>'
@@ -13398,7 +13406,6 @@ lo que haces cada día es lo que vas a ser.`;
     try { if(ent) capa.appendChild(ent); if(clima) capa.appendChild(clima); } catch(e){}
     try { diagDiasSencillas(capa); } catch(e){}
     const verMes = el('<button type="button" class="panel-link-btn rp-vermes" style="width:min(420px,100%);flex:none;box-sizing:border-box;border:2px solid #6B9362;background:#fff;color:#3E7A2E;cursor:pointer;margin:12px 0 0"><i data-ico=calendario></i>Ver calendario de tu meta trimestral</button>').firstElementChild;
-    verMes.onclick = () => { const desde = state.view; quitar(); state.prevView = desde; state.view = 'calendarioPracticas'; window.scrollTo(0, 0); render(); };
     capa.appendChild(verMes);
     try { capa.appendChild(tarjetaAvisosMovil()); } catch(e){ console.error('Avisos:', e); }
     const retirarParaNavegar = () => {
@@ -13412,26 +13419,46 @@ lo que haces cada día es lo que vas a ser.`;
       retirarParaNavegar();
       setTimeout(() => { try { comprobarReto(); } catch(err){} }, 350);
     };
-    const editarTrimestral = capa.querySelector('.rp-meta-caja button');
-    if(editarTrimestral) editarTrimestral.onclick = () => {
+    const abrirDesdeRegistro = (vista, seccion = null) => {
       const posicion = capa.scrollTop;
-      retirarParaNavegar();
-      state.view = 'panel';
-      state.panelSub = 's4';
+      if(vista === 'calendarioPracticas'){
+        state.prevView = state.view;
+        quitar();
+      } else retirarParaNavegar();
+      state.view = vista;
+      state.panelSub = seccion;
       state.menuOpen = false;
-      // Hace falta una entrada propia incluso si Tus metas estaba debajo del registro.
+      // Hace falta una entrada propia incluso si la misma pantalla estaba debajo del registro.
       ultimaClaveNav = null;
+      window.scrollTo(0, 0);
       render();
       const entrada = rutaNav[indiceNav];
-      if(entrada) entrada.registroDesdeLapiz = posicion;
+      if(entrada) entrada.posicionRegistro = posicion;
+    };
+    verMes.onclick = () => abrirDesdeRegistro('calendarioPracticas');
+    const editarTrimestral = capa.querySelector('.rp-meta-caja button');
+    if(editarTrimestral) editarTrimestral.onclick = () => {
+      abrirDesdeRegistro('panel', 's4');
       const objetivo = app.querySelector('.meta-guia-sec');
       if(objetivo){
         objetivo.style.scrollMarginTop = 'calc(68px + env(safe-area-inset-top))';
         objetivo.scrollIntoView({block:'start'});
       }
     };
-    capa.querySelector('.riego-cerrar').onclick = () => { quitar(); state.view = 'panel'; state.panelSub = null; window.scrollTo(0, 0); render(); };
-    const son = capa.querySelector('.riego-son');
+    const cabecera = crearCabeceraZona('Registra cada día', '#B0201A', 'btnVolverRegistro', quitar);
+    cabecera.querySelector('.cz-titulo').id = 'tituloRegistroDiario';
+    cabecera.querySelector('.cz-atras').onclick = () => {
+      // El registro se superpone a la vista de origen sin añadir una entrada al historial.
+      const y = window.scrollY;
+      quitar();
+      if((state.view === 'panel' && !state.panelSub) || state.view === 'practicaSemanal'){
+        render();
+        window.scrollTo(0, y);
+      }
+    };
+    const son = el('<button type="button" class="riego-son" aria-label="Música"><i data-ico=altavoz></i></button>').firstElementChild;
+    cabecera.querySelector('.cz-fila').appendChild(son);
+    capa.prepend(cabecera);
     actualizarAltavozRiego();
     son.onclick = () => {
       if(son.classList.contains('sonando')){
