@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.54 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.55 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2011,7 +2011,10 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .planta-info{background:none;border:0;color:#214E82;padding:6px 2px;font:inherit;text-decoration:underline;cursor:pointer}
 .planta-cartel[role=button]{cursor:pointer}
 .planta-cartel:focus-visible rect{stroke:#ffca28;stroke-width:3}
-.planta-abeja{pointer-events:none;transform:translateX(-40px)}
+/* La abeja atraviesa también el margen de la planta, hasta el borde interior de la tarjeta. */
+.planta-dibujo,.planta-compa-svg{margin-inline:-16px;padding-inline:16px;overflow:hidden}
+.planta-dibujo > svg,.planta-compa-svg > svg{overflow:visible}
+.planta-abeja{pointer-events:none;opacity:0}
 @media(prefers-reduced-motion:reduce){.planta-abeja{display:none}}
 .planta-escena{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .planta-fondo > :not(.planta-escena){position:relative;z-index:1}
@@ -3299,7 +3302,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.54';
+  const APP_VERSION = 'V18.55';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -15065,7 +15068,8 @@ lo que haces cada día es lo que vas a ser.`;
         return '<g class="pe-pajaros">' + [[0, 0, 0.55, 0.9], [-22, 10, 0.45, 0.8]].map(([dx, dy, e, t]) => '<g transform="translate(' + dx + ' ' + dy + ') scale(' + e + ')"><path d="' + ARRIBA + '" fill="#8D7BC0"><animate attributeName="d" dur="' + t + 's" repeatCount="indefinite" values="' + ARRIBA + ';' + ABAJO + ';' + ARRIBA + '" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path></g>').join('') + '</g>'; })()
       // Montañas lejanas y colinas con bancales
       + '<path d="M0 360 L55 318 L100 338 L165 280 L215 326 L270 296 L330 330 L400 300 V470 H0 Z" fill="#E3D7F6"/>'
-      + '<path d="M165 280 L152 296 L165 292 L176 298 Z M270 296 L261 308 L270 305 L279 309 Z" fill="#FFFFFF" opacity=".9"/>'
+      // Cada extremo de la nieve coincide con la pendiente de su ladera.
+      + '<path class="pe-nieve" d="M145.5 297.4 L165 280 L185 298.4 L172 294 L168 297 L162 292 Z M248 308 L270 296 L294 309.6 L279 306 L273 309 L267 304 Z" fill="#fff" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/>'
       + '<path d="M0 410 Q90 378 180 402 T400 392 V470 H0 Z" fill="' + PAISAJE[0] + '"/>'
       + '<path d="M0 424 Q90 394 180 416 T400 406 M0 438 Q90 410 180 430 T400 420" fill="none" stroke="' + PAISAJE[1] + '" stroke-width="2"/>'
       + [[106, 402], [124, 406], [278, 408], [296, 404], [20, 414], [250, 410]].map(([x, y]) => [x, y, PAISAJE[5], PAISAJE[6]]).map(([x, y, c, o]) => '<path d="M' + x + ' ' + (y - 22) + ' L' + (x - 8) + ' ' + (y + 4) + ' L' + (x + 8) + ' ' + (y + 4) + ' Z" fill="' + c + '"/><path d="M' + x + ' ' + (y - 22) + ' L' + x + ' ' + (y + 4) + ' L' + (x + 8) + ' ' + (y + 4) + ' Z" fill="' + o + '"/>').join('')
@@ -15163,30 +15167,61 @@ lo que haces cada día es lo que vas a ser.`;
       const m = flor.transform.baseVal.getItem(0).matrix;
       return {x:m.e, y:m.f-12};
     });
-    let x = svg.viewBox.baseVal.width + 18, y = destinos[0].y + 22;
-    const ruta = [], giros = [];
-    destinos.push({x:-18, y:destinos[destinos.length-1].y-24});
-    destinos.forEach(({x:finX, y:finY}, i) => {
-      const dx = finX-x, dy = finY-y;
-      const sentido = dx > 0 ? -1 : 1;
+    let angulo = Math.random() < .5 ? 1 : -1;
+    function volar(espera){
+      if(!abeja.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Medimos en unidades SVG para que la entrada y la salida alcancen ambos bordes incluso en tablet.
+      const vista = svg.viewBox.baseVal, dibujo = svg.getBoundingClientRect();
+      if(!dibujo.width) return;
+      const marco = svg.parentElement.getBoundingClientRect(), escala = vista.width / dibujo.width;
+      const izquierda = (marco.left - dibujo.left)*escala - 20;
+      const derecha = (marco.right - dibujo.left)*escala + 20;
+      const azar = (min,max) => min + Math.random()*(max-min);
+      const altura = y => Math.max(30, Math.min(vista.height-20, y));
+      const salida = {x:izquierda, y:altura(destinos[destinos.length-1].y - angulo*azar(40,105))};
+      let x = derecha, y = altura(destinos[0].y + angulo*azar(40,105));
+      angulo *= -1;
+      const ruta = [], giros = [];
+      let sentido = 1, anteriorX = x, anteriorY = y;
       const paso = (px,py) => {
-        ruta.push({transform:'translate('+px+'px,'+py+'px)'});
+        const vx = px-anteriorX, vy = py-anteriorY;
+        if(Math.abs(vx) > .85) sentido = vx > 0 ? -1 : 1;
+        const inclinacion = -sentido * Math.max(-18, Math.min(18, vy*3));
+        ruta.push({transform:'translate('+px+'px,'+py+'px) rotate('+inclinacion+'deg)',opacity:1});
         giros.push({transform:'scaleX('+sentido+')',easing:'steps(1,end)'});
+        anteriorX = px; anteriorY = py;
       };
-      // Arco suave y una breve pausa sobre cada flor.
-      const n = Math.ceil(Math.hypot(dx,dy)/9)+6;
-      for(let j=0; j<=n; j++){
-        const t = j/n, u = t*t*(3-2*t);
-        paso(x+dx*u, y+dy*u-18*Math.sin(Math.PI*t));
+      paso(x,y);
+      for(const destino of [...destinos,salida]){
+        const dx = destino.x-x, dy = destino.y-y, distancia = Math.hypot(dx,dy);
+        // Ondular en la dirección perpendicular evita un ascenso recto entre flores alineadas.
+        const amplitud = Math.min(46, 16+distancia*.14)*azar(.8,1.08);
+        const fase = azar(-.6,.6) + (Math.random()<.5 ? 0 : Math.PI);
+        const ondas = azar(1.05,1.35) + distancia/280;
+        const n = Math.ceil(16+distancia/7);
+        for(let j=1; j<=n; j++){
+          const t = j/n, u = t*t*(3-2*t), arco = Math.sin(Math.PI*t);
+          const desvio = amplitud*arco*arco*Math.sin(2*Math.PI*ondas*t+fase);
+          paso(x+dx*u-dy/distancia*desvio, altura(y+dy*u+dx/distancia*desvio-12*arco));
+        }
+        x=destino.x; y=destino.y;
+        if(destino !== salida){
+          // Revolotea brevemente sobre los pétalos antes de reemprender el vuelo.
+          const pausa = Math.round(azar(9,14));
+          for(let j=1;j<=pausa;j++){
+            const t = 2*Math.PI*j/pausa;
+            paso(x+2*Math.sin(t),y+1.6*(1-Math.cos(t)));
+          }
+        }
       }
-      x=finX; y=finY;
-      if(i<flores.length) for(let j=1; j<=10; j++) paso(x, y+2*Math.sin(j*Math.PI/5));
-    });
-    const tiempo = {delay:350, duration:ruta.length*80};
-    abeja.animate(ruta, tiempo);
-    abeja.firstElementChild.animate(giros, tiempo);
-    abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.45)'}],
-      {delay:tiempo.delay, duration:80, iterations:ruta.length, direction:'alternate'});
+      const tiempo = {delay:espera, duration:ruta.length*55};
+      const vuelo = abeja.animate(ruta,tiempo);
+      abeja.firstElementChild.animate(giros,tiempo);
+      abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
+        {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
+      vuelo.onfinish = () => volar(azar(1800,2800));
+    }
+    volar(250);
   }
 
   function plantaSVG(b, paso, etiquetas, semanasMostrar = 0){
