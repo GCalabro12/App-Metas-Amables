@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.98 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.99 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -855,7 +855,12 @@ body.con-fondo-vivo .ciclo-flecha path[fill]{fill:#FFFFFF}
 .fondo-vivo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#2B1E78,#4632A6 40%,#7650BE 72%,#B8679E)}
 .fondo-vivo svg{display:block;position:absolute;left:0;width:100%}
 .fondo-vivo .fv-cielo{top:0;height:100%;clip-path:inset(0 0 30% 0)}
-.fondo-vivo .fi-estrellas,.fondo-vivo .fi-vaga{opacity:var(--noche,1)}
+.fondo-vivo .fi-astros{top:0;height:70%;opacity:var(--noche,1)}
+.fondo-vivo .fi-prado{top:50%;height:calc(50% - 78px);overflow:hidden;opacity:var(--noche,1)}
+.fondo-vivo .fi-cometa{opacity:0}
+.fondo-vivo.nocturno .fi-avion,.fondo-vivo.nocturno .fi-vuelo{display:none}
+.fondo-vivo:not(.nocturno) .fi-astros,.fondo-vivo:not(.nocturno) .fi-prado{display:none}
+@media (prefers-reduced-motion:reduce){.fondo-vivo .fi-cometa{display:none}}
 body.con-fondo-vivo .wordmark,body.con-fondo-vivo .lema,body.con-fondo-vivo .fecha-hoy,body.con-fondo-vivo .saludo-inicio > div:not(.practi-inicio){text-shadow:0 1px 4px #171444,0 0 8px #17144499}
 /* El cielo recibe toques por los huecos de Inicio, nunca a través de una tarjeta. */
 :where(body.con-fondo-vivo #app){position:relative;pointer-events:none}
@@ -3157,7 +3162,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.98';
+  const APP_VERSION = 'V17.99';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14294,10 +14299,38 @@ lo que haces cada día es lo que vas a ser.`;
     luna.querySelector('.fi-aura').setAttribute('opacity',.65*luz);
   }
 
+  // Cada paso del cometa renueva el origen, la inclinación, el sentido y la pausa.
+  function animarCometa(fondo, cima, primera = true){
+    const cometa = fondo.querySelector('.fi-cometa');
+    if(!cometa?.animate || !cometa.getAnimations || !fondo.isConnected) return;
+    if(document.hidden || !fondo.classList.contains('nocturno') || matchMedia('(prefers-reduced-motion: reduce)').matches){
+      cometa.getAnimations().forEach(a => a.cancel());
+      return;
+    }
+    if(cometa.getAnimations().some(a => a.playState !== 'finished')) return;
+    const azar = (min,max) => min + Math.random()*(max-min);
+    const w = fondo.clientWidth, limite = fondo.clientHeight*.35;
+    const derecha = Math.random()<.5;
+    const x = w*(derecha ? azar(-.04,.22) : azar(.78,1.04));
+    const dx = (derecha ? w+90 : -90)-x;
+    const diagonal = Math.random()<.6;
+    const alto = Math.min(cima,limite-14);
+    const y = diagonal ? azar(5,alto*.58) : Math.min(limite-5,alto+azar(-26,22));
+    const dy = diagonal ? Math.min(limite-y-5,azar(.12,.34)*Math.abs(dx)) : 0;
+    const direccion = ' rotate('+Math.atan2(dy,dx)+'rad)';
+    const punto = t => 'translate('+(x+dx*t)+'px,'+(y+dy*t)+'px)'+direccion;
+    const paso = cometa.animate([
+      {transform:punto(0),opacity:0},{transform:punto(.1),opacity:1,offset:.1},
+      {transform:punto(.82),opacity:1,offset:.82},{transform:punto(1),opacity:0}
+    ],{duration:azar(4200,6500),delay:primera ? azar(1800,3500) : azar(16000,32000)});
+    paso.onfinish = () => animarCometa(fondo,cima,false);
+  }
+
   function pintarSol(){
     clearTimeout(relojSolar);
     const fondo = document.getElementById('fondoVivo');
-    if(!fondo || document.hidden) return;
+    if(!fondo) return;
+    if(document.hidden){ animarCometa(fondo); return; }
     if(!catalogoSolar && !cargaSolar){
       cargaSolar = fetch('ciudades-solares.json',{cache:'force-cache'}).then(r=>r.json()).then(d=>{ catalogoSolar=d; pintarSol(); }).catch(()=>{ cargaSolar=null; });
     }
@@ -14324,6 +14357,9 @@ lo que haces cada día es lo que vas a ser.`;
       const espacio = 72;
       if(cab) cab.style.marginBottom = Math.round(espacio)+'px';
       const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
+      fondo.classList.toggle('nocturno',altura<0);
+      fondo.querySelector('.fi-saturno').setAttribute('transform','translate('+w*.79+' '+(cima-6)+') rotate(-24) scale(.8)');
+      animarCometa(fondo,cima);
       const giro = Math.cos(Math.PI*fase);
       const lateral = giro * (1.5 - .5*giro*giro);
       const margen = Math.max(16, Math.min(.095*w, (w-app.clientWidth)/2+10));
@@ -14347,6 +14383,32 @@ lo que haces cada día es lo que vas a ser.`;
   }
   window.addEventListener('resize',pintarSol);
   document.addEventListener('visibilitychange',pintarSol);
+  // Un campo de estrellas estable entre visitas. Solo algunas titilan.
+  function cieloNocturno(){
+    let semilla = 2473;
+    const azar = () => (semilla = semilla*16807%2147483647)/2147483647;
+    const estrellas = Array.from({length:126},(_,i) => {
+      const x = ((i%14)+.09+.82*azar())*100/14;
+      const y = (Math.floor(i/14)+.09+.82*azar())/9;
+      const brillo = i%11===0;
+      const tipo = i%5;
+      const color = ['#d3dfff','#fff6cd','#ffffff','#b7cfff','#fff'][tipo];
+      const estilo = brillo || i%6===0 ? 'class="fi-luz" style="animation-delay:-'+(i*.37).toFixed(2)+'s"' : 'opacity="'+(.48+tipo*.11)+'"';
+      return '<circle cx="'+x.toFixed(2)+'%" cy="'+(100*Math.pow(y,1.45)).toFixed(2)+'%" r="'+(brillo?1.6:.62+tipo*.14)+'" fill="'+color+'" '+estilo+'/>';
+    }).join('');
+    return '<svg class="fi-astros" aria-hidden="true"><defs>'
+      + '<radialGradient id="fiPlaneta" cx=".28" cy=".2" r=".84"><stop stop-color="#fff5c8"/><stop offset=".58" stop-color="#f6c577"/><stop offset="1" stop-color="#af685c"/></radialGradient>'
+      + '<linearGradient id="fiCola"><stop stop-color="#7bbaff" stop-opacity="0"/><stop offset=".7" stop-color="#a8e7ff" stop-opacity=".6"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+      + '<radialGradient id="fiNucleo"><stop stop-color="white"/><stop offset=".3" stop-color="#b9f4ff" stop-opacity=".75"/><stop offset="1" stop-color="#509bff" stop-opacity="0"/></radialGradient></defs>'
+      + '<g class="fi-estrellas">'+estrellas+'</g>'
+      + '<g class="fi-cometa"><path fill="url(#fiCola)" d="M0 -2 Q-32 -5 -89 -1 Q-30 -1 0 2Z"/>'
+      + '<path fill="url(#fiCola)" opacity=".6" d="M0 0 Q-38 3 -68 13 Q-28 5 0 2Z"/>'
+      + '<circle r="12" fill="url(#fiNucleo)"/><circle r="3.3" fill="white"/></g>'
+      + '<g class="fi-saturno"><ellipse rx="18" ry="4.6" fill="none" stroke="#eba77a" stroke-width="2.4"/>'
+      + '<circle r="10" fill="url(#fiPlaneta)"/><path d="M-8 -5 Q0 -3 8 -5 M-8 5 Q0 7 8 5" stroke="#a96055" opacity=".4" fill="none" stroke-width="1.5"/>'
+      + '<path d="M-18 0 A18 4.6 0 0 0 18 0" fill="none" stroke="#ffe0a6" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
+  }
+
   function fondoInicioSVG(nivel){
     const C = [['#A84D68', '#8C3D57', '#D06A80', '#A54A61'], ['#B07A2C', '#8F6222', '#D59A3E', '#A6762A'], ['#B05C38', '#90482B', '#D4794B', '#A35834'],
       ['#3B7C65', '#2E6352', '#55A07E', '#3A7860'], ['#6A4FAD', '#543B90', '#8A6CCB', '#6449A5']][nivel == null ? 0 : nivel];
@@ -14368,9 +14430,6 @@ lo que haces cada día es lo que vas a ser.`;
       + '<linearGradient id="fiEstela" x1="12" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
       + '<radialGradient id="fiLuz"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".35" stop-color="#FFE45C" stop-opacity=".7"/><stop offset="1" stop-color="#FFD24D" stop-opacity="0"/></radialGradient></defs>';
     const cielo = '<svg class="fv-cielo" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + defs + estilo
-      + '<g class="fi-estrellas">'
-      + [[30, 40], [90, 90], [150, 30], [220, 70], [270, 24], [370, 60], [40, 200], [120, 250], [200, 180], [300, 140], [80, 380], [240, 420], [380, 330]].map(([x, y], k) => '<circle class="fi-luz" cx="' + x + '" cy="' + y + '" r="' + (k % 3 ? 1.2 : 1.8) + '" fill="#FFFFFF" style="animation-delay:-' + (k * 0.7).toFixed(1) + 's"/>').join('')
-      + '</g>'
       + '<g class="fi-sol"><g class="fi-rayos" opacity=".3">' + Array.from({ length: 12 }, (x, k) => { const a = k * Math.PI / 6, r2 = k % 2 ? 84 : 108; return '<line x1="' + (350 + Math.cos(a) * 46).toFixed(1) + '" y1="' + (235 + Math.sin(a) * 46).toFixed(1) + '" x2="' + (350 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (235 + Math.sin(a) * r2).toFixed(1) + '" stroke="#FFD98A" stroke-width="' + (k % 2 ? 2 : 3.5) + '" stroke-linecap="round"/>'; }).join('') + '</g>'
       + '<circle class="fi-halo" cx="350" cy="235" r="95" fill="url(#fiHalo)"/><circle cx="350" cy="235" r="32" fill="#FFCF73"/><circle cx="342" cy="226" r="10" fill="#FFF6D8" opacity=".6"/></g>'
       + '<radialGradient id="fiLunaHalo"><stop stop-color="#D2E8FF"/><stop offset="1" stop-color="#A0CAFF" stop-opacity="0"/></radialGradient>'
@@ -14388,8 +14447,6 @@ lo que haces cada día es lo que vas a ser.`;
       + '<g transform="translate(0 290)"><g class="fi-vuelo b">' + gaviota(0, 0, 0.6, 1) + gaviota(22, 10, 0.5, 0.85) + '</g></g>'
       + '<g transform="translate(0 470)"><g class="fi-vuelo c">' + gaviota(0, 0, 0.65, 0.95) + '</g></g>'
       + '<g transform="translate(0 620)"><g class="fi-vuelo d">' + gaviota(0, 0, 0.55, 0.9) + gaviota(20, 12, 0.45, 0.8) + '</g></g>'
-      // Luciérnagas que vagan por los dos bordes
-      + [[12, 160], [388, 210], [16, 300], [384, 380], [10, 450], [390, 520], [14, 600], [386, 660]].map(([x, y], k) => luciernaga(x, y, k)).join('')
       + '</svg>';
     const suelo = '<svg class="fv-suelo" viewBox="0 -60 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + estilo
       + '<path d="M0 60 L60 10 L110 32 L180 -40 L230 10 L290 -28 L350 18 L400 -10 V200 H0 Z" fill="#5B45AE"/>'
@@ -14397,9 +14454,13 @@ lo que haces cada día es lo que vas a ser.`;
       + '<path d="M0 110 Q90 80 190 104 T400 92 V200 H0 Z" fill="' + C[0] + '"/>'
       + pino(40, 110, 1) + pino(64, 114, 0.8) + pino(338, 102, 1.1) + pino(362, 108, 0.85) + pino(212, 106, 0.7)
       + '<path d="M0 162 Q110 136 220 158 T400 148 V200 H0 Z" fill="' + C[1] + '" opacity=".75"/>'
-      + [[70, 136], [210, 160], [330, 126]].map(([x, y], k) => luciernaga(x, y, k + 8)).join('')
       + '</svg>';
-    return cielo + suelo;
+    // Coordenadas relativas a la pantalla para no cortar las luces en móviles estrechos.
+    const prado = '<svg class="fi-prado" aria-hidden="true">'
+      + [11,30,46,63,79,94].map((y,i) => luciernaga(10,y+'%',i)).join('')
+      + '<g transform="translate(-11 0)">'+[16,25,40,58,74,90].map((y,i) => luciernaga('100%',y+'%',i+8)).join('')+'</g>'
+      + [[9,69],[18,92],[27,74],[67,87],[81,60],[92,85]].map(([x,y],i) => luciernaga(x+'%',y+'%',i+16)).join('')+'</svg>';
+    return cieloNocturno() + cielo + suelo + prado;
   }
   // Fondo de «Tu planta de este trimestre»: la planta crece en un bancal de la montaña. Alrededor, lo que usa quien la cuida:
   // la regadera (que gotea), un saco de tierra de abono con su pala, macetas de barro y un frasco de semillas.
