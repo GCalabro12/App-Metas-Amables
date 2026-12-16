@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.19 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.20 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -523,6 +523,7 @@ button, input, textarea, select{ font-family:inherit; }
 .panel-section.meta-guia-sec{border-color:#6B9362}
 .meta-guia-sec .metas-sub{color:#3E7A2E}
 .meta-guia-sec .meta-confirmacion{margin:0 0 12px;text-wrap:balance}
+.meta-guia-sec .meta-ayuda-resumen{margin:12px 0 6px;font-size:14px;color:var(--ink-soft)}
 .meta-confirmacion time{white-space:nowrap;font-weight:700}
 .meta-guia-sec .panel-link-btn.honey{background:#6B9362 !important;color:#fff !important}
 .meta-guia-sec .panel-link-btn{width:100%;border:0;cursor:pointer}
@@ -3177,7 +3178,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.19';
+  const APP_VERSION = 'V18.20';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10409,7 +10410,15 @@ lo que haces cada día es lo que vas a ser.`;
             <button type="button" class="panel-link-btn fm-abrir" data-modo="nueva"><i data-ico=brote></i><span>Empezar una meta nueva</span></button>` : ''}
           ${metaFinal.texto ? `<button type="button" class="panel-link-btn meta-terminar"><i data-ico=trofeo></i><span>${metaFinal.hecho ? 'Ver historial de metas' : 'Ya terminé mi meta'}</span></button>` : ''}`;
         const resumen = bloqueMetaCorta(true);
-        if(resumen) s2.querySelector('.meta-confirmacion').after(resumen);
+        if(resumen){
+          s2.querySelector('.meta-confirmacion').after(resumen);
+          if(resumen.querySelector('.planta-lapiz')){
+            const ayuda = document.createElement('p');
+            ayuda.className = 'meta-ayuda-resumen';
+            ayuda.textContent = IDIOMA === 'en' ? 'You can edit your goal summary.' : 'Puedes modificar la descripción de tu meta resumida.';
+            resumen.before(ayuda);
+          }
+        }
         if(metaFinal.texto) s2.querySelector('.meta-terminar').onclick = abrirPasoFinalMeta;
       } else s2.innerHTML = `
         <h3 class="metas-sub"><i data-ico=brote></i>Meta trimestral con guía</h3>
@@ -13538,13 +13547,29 @@ lo que haces cada día es lo que vas a ser.`;
   function registradoHoy(){
     return tieneRegistroEnFecha(ahoraRegistro());
   }
-  // La meta tal como se ve en la app: el resumen corto (de la IA o corregido por la persona) o, si no hay, sus palabras
+  // Vista breve inmediata mientras llega el resumen del servidor o si la IA está desactivada.
+  // No se guarda como edición personal ni sustituye el texto del formulario.
+  function resumenLocalMeta(texto){
+    const original = texto.replace(/\s+/g,' ').trim();
+    if(original.length < 100) return original;
+    const accion = original.replace(/^(?:(?:para |durante )?este trimestre[, ]+)?(?:(?:mi (?:meta|objetivo|propósito)(?: para este trimestre)? es|me gustaría|quiero|me propongo|my goal is to|i want to) +)/i, '') || original;
+    const idea = accion.split(/(?:[.!?;] |,? (?:porque|con el fin de|para que|because|so that) )/i)[0].trim();
+    let breve = idea.length >= 20 ? idea : accion;
+    breve = breve.charAt(0).toUpperCase() + breve.slice(1);
+    if(breve.length < 100) return breve;
+    const corte = breve.lastIndexOf(' ',98);
+    const base = corte > 0 ? breve.slice(0,corte) : breve.slice(0,98).replace(/[\uD800-\uDBFF]$/, '');
+    return base.replace(/[,;:]$/, '') + '…';
+  }
   function metaVisibleTexto(){
     let mt = ''; try { mt = metaFinalViaje().texto; } catch(err){}
     const dfm = (state.gamifica && state.gamifica.datosFormulario) || {};
     const marca = t => 'v2:' + String(t || '').length + ':' + String(t || '').slice(0, 40);   // la misma marca que pone el Worker
-    if(dfm.metaCorta && dfm.metaTexto && mt === String(dfm.metaTexto).trim() && dfm.metaCortaDe === marca(dfm.metaTexto)) mt = dfm.metaCorta;
-    return String(mt || '').trim();
+    if(dfm.metaCorta && dfm.metaTexto && mt === String(dfm.metaTexto).trim() && dfm.metaCortaDe === marca(dfm.metaTexto)){
+      const guardado = String(dfm.metaCorta).trim();
+      if(guardado && (dfm.metaCortaPropia || guardado.length < 100)) return guardado;
+    }
+    return resumenLocalMeta(mt);
   }
   // Inicio solo muestra el resumen. En Metas se edita sin tocar la meta original.
   function bloqueMetaCorta(editable = false){
@@ -13568,8 +13593,10 @@ lo que haces cada día es lo que vas a ser.`;
       ta.addEventListener('input', contar);
       contar();
       ['click', 'keydown', 'touchend'].forEach(tipo => caja.addEventListener(tipo, e2 => e2.stopPropagation()));
+      const ayuda = meta.previousElementSibling;
+      if(ayuda?.classList.contains('meta-ayuda-resumen')) ayuda.hidden = true;
       meta.replaceWith(caja); ta.focus();
-      caja.querySelector('.no').onclick = () => caja.replaceWith(meta);
+      caja.querySelector('.no').onclick = () => { caja.replaceWith(meta); if(ayuda) ayuda.hidden = false; };
       caja.querySelector('.ok').onclick = async () => {
         const texto = ta.value.replace(/\s+/g, ' ').trim();
         if(!texto){ ta.focus(); return; }
@@ -15999,7 +16026,11 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
           try { localStorage.setItem('ma_form_ts_' + state.me, String(Date.now())); } catch(e){}
           // Igual que lo guarda el Worker: plazo y meta, para el aviso de «¿La conseguiste?»
           const dfm = Object.assign({}, state.gamifica.datosFormulario || {});
+          const metaAnterior = dfm.metaTexto;
           dfm.plazo = fm.r['1502404995'] || ''; dfm.metaTexto = (fm.r['785855484'] || fm.r['649833281'] || '').slice(0, 600); dfm.fechaMeta = iso; delete dfm.plazoRespondido;
+          if(metaAnterior !== dfm.metaTexto){
+            delete dfm.metaCorta; delete dfm.metaCortaDe; delete dfm.metaCortaPropia;
+          }
           // Los datos personales se quedan guardados para la meta siguiente (también en este móvil, por si el servidor aún no los tiene)
           const pers = {};
           [['ciudad', '82527459'], ['genero', '1313109576'], ['edad', '838787571']].forEach(([k, id]) => { const v = String(fm.r[id] || '').trim(); if(v){ dfm[k] = v; pers[k] = v; } });
