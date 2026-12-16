@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.03 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.04 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1428,6 +1428,7 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .reto-registros[hidden],.ps-reg-btn[hidden],.registra-flota[hidden]{display:none}
 .rp-seccion .riego-escena{margin:10px auto 4px;width:min(240px,64vw)}
 /* Tu práctica de hoy y la semana, en un solo recuadro: una flecha señala los días */
+.rp-flecha .rp-no{color:#AE2924;font-weight:800}
 .rp-flecha{margin:8px 0 0;font:700 15px Karla,sans-serif;color:#2F5A23}.rp-flecha span{display:block;font-size:30px;line-height:1;margin-top:2px;animation:flechaBaja 1.6s ease-in-out infinite}
 @keyframes flechaBaja{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .riego-capa .rp-seccion .rp-semana{width:100%;margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
@@ -3162,7 +3163,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.03';
+  const APP_VERSION = 'V18.04';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4571,7 +4572,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     'No se trata de no fallar, sino de volver.',
     'Hoy es un buen día para avanzar un poquito.',
     'Tu práctica te está esperando, {n}.',
-    'Registra cada día, {n}, aunque hoy no hayas hecho tu práctica.',
+    '{n}, si hoy no hiciste tu práctica, marca la cruz roja. Así mantienes el hábito de registrar.',
     'Registrar siempre a la misma hora hace que no se te olvide.'
   ];
 
@@ -9512,6 +9513,7 @@ lo que haces cada día es lo que vas a ser.`;
     const pendSencillas = tocanHoy.length - hechasHoy;
     const mensaje = !metaHechaYa() ? 'Define tu meta del trimestre'
       : tocaRecordarRegistro() ? 'Hoy te falta registrar tu emoción, tu entorno o tu práctica'
+      : !hoyReg ? 'Registros al día'
       : pendSencillas > 0 ? 'Hoy ya has registrado ✓ · ' + (pendSencillas === 1 ? 'te queda 1 meta sencilla' : 'te quedan ' + pendSencillas + ' metas sencillas')
       : 'Hoy ya has registrado ✓';
     const fila = filaSemanaActual(), dias = Object.keys(leerDias(fila && fila.diasHechos)).length;
@@ -11247,7 +11249,7 @@ lo que haces cada día es lo que vas a ser.`;
           return '<div class="ms-col"><button type="button" class="ms-dia toca' + (v ? ' hecho' : fl ? ' fallo' : '') + '" data-iso="' + iso + '" aria-label="' + nombreDia(d) + ' ' + f.getDate() + estadoDia(v, fl) + (nota ? (IDIOMA === 'en' ? ', with a note' : ', con comentario') : '') + '">'
             + (v > 1 ? '<span class="ms-nveces">' + v + '✓</span>' : '<span>' + letraVer(d) + '</span>') + '<b>' + f.getDate() + '</b></button>' + (iso === hoyIso ? '<small>HOY</small>' : '') + (nota ? '<small class="dia-nota" title="' + escapeAttr(nota) + '">•••</small>' : '') + '</div>';
         }).join('')}</div>
-        <p class="dias-msg" style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">${resumen7() ? 'Últimos 7 días: ' + resumen7() : 'Toca el día en que hiciste tu práctica.'}</p>`;
+        <p class="dias-msg" style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">${resumen7() ? 'Práctica en los últimos 7 días: ' + resumen7() : ''}</p>`;
       // Al tocar un día: +1 (una vez más, hasta 9) o ✕ (no lo hice), como en las metas sencillas
       card.querySelectorAll('.ms-semana [data-iso]').forEach(b => b.onclick = () => {
         const { pop, colocar, cerrar } = popJuntoA(b, '<button type="button" data-n="1" class="o-hecho" aria-label="Hecho, una vez más">+1</button><button type="button" data-n="0" class="o-fallo" aria-label="No lo hice">✕</button><button type="button" data-n="nota" class="o-mas" aria-label="Comentario">•••</button>');
@@ -11314,7 +11316,7 @@ lo que haces cada día es lo que vas a ser.`;
         const data = await guardarSemana(campos);
         if(nueva && data && data.id) fila.id = data.id;
         const r7 = resumen7();
-        card.querySelector('.dias-msg').textContent = '✓ Guardado' + (r7 ? ' · últimos 7 días: ' + r7 : '');
+        card.querySelector('.dias-msg').textContent = '✓ Guardado' + (r7 ? ' · Práctica en los últimos 7 días: ' + r7 : '');
         if(alCambiar) alCambiar(d, antesN, n);
         comprobarDiaQuince();
       } catch(e){
@@ -13053,6 +13055,15 @@ lo que haces cada día es lo que vas a ser.`;
       fila.week === semana && (leerDias(fila.diasHechos)[dia] > 0 || leerAbonos(fila.abonos)[dia]?.length ||
         leerEntornos(fila.abonos)[dia] > 0 || String(leerNotasDias(fila.notasDias)._no || '').split(',').includes(dia)));
   }
+  // La ✕ cuenta como registro, pero nunca como práctica realizada.
+  function diasDesdeUltimoRegistro(){
+    const d = ahoraRegistro();
+    for(let i=0; i<=30; i++){
+      if(tieneRegistroEnFecha(d)) return i;
+      d.setDate(d.getDate()-1);
+    }
+    return Infinity;
+  }
   function tocaRecordarRegistro(ahora = new Date()){
     if(!state.datosOk || tieneRegistroEnFecha(ahoraRegistro())) return false;
     if(ahora.getHours() >= 12) return true;
@@ -13120,7 +13131,16 @@ lo que haces cada día es lo que vas a ser.`;
       + '<p class="riego-consejo">' + escapeAttr(consejo) + '</p>'
       + '<div class="riego-escena"><span class="riego-sol"></span><span class="riego-mariposa">🦋</span><span class="riego-brillo b1"></span><span class="riego-brillo b2"></span><span class="riego-brillo b3"></span>'
       + '<img class="riego-img" src="' + (hecho ? imgRegando(3) : e.img) + '" alt=""></div>'
-      + '<p class="rp-flecha">' + (hecho ? 'Hoy ya regaste tu meta' : 'Toca el día y marca +1') + '<span aria-hidden="true">↓</span></p></div></div>').firstElementChild;
+      + '<p class="rp-flecha"></p></div></div>').firstElementChild;
+    const explicarRegistro = () => {
+      const hoy = ahoraRegistro(), en = IDIOMA === 'en';
+      const texto = diaHechoFecha(hoy) > 0 ? (en ? 'You watered your goal today' : 'Hoy ya regaste tu meta')
+        : diaFalloFecha(hoy) ? (en ? 'You logged that you didn’t practice today. You kept your logging habit!' : 'Hoy registraste que no hiciste la práctica. ¡Así mantienes el hábito de registrar!')
+        : en ? 'Tap the day. Choose <b>+1</b> if you practiced. If you didn’t, log it too with the <b class="rp-no">red ✕</b>.'
+        : 'Toca el día. Si hiciste tu práctica, marca <b>+1</b>. Si no la hiciste, regístralo también con la <b class="rp-no">✕ roja</b>.';
+      capa.querySelector('.rp-flecha').innerHTML = texto + '<span aria-hidden="true">↓</span>';
+    };
+    explicarRegistro();
     document.body.appendChild(capa);
     document.body.classList.add('riego-abierto');
     try { botonRegistra(); } catch(err){}
@@ -13140,11 +13160,12 @@ lo que haces cada día es lo que vas a ser.`;
     // Cómo vas esta semana (los días y la alarma), en el mismo recuadro que tu práctica de hoy
     const hoyLetra = DIAS_SEMANA[(ahoraRegistro().getDay() + 6) % 7];
     const regado = (d, antes, n) => {
+      botonRegistra();
       if(d !== hoyLetra) return;
+      explicarRegistro();
       // Quitado el riego de hoy: vuelven el consejo, la flecha y la planta según cómo esté ahora (sed, mustia…)
       if(antes && !n){
         capa.querySelector('.riego-consejo').textContent = consejo;
-        capa.querySelector('.rp-flecha').firstChild.textContent = 'Toca el día y marca +1';
         try {
           const e2 = estadoPlanta(), esc = capa.querySelector('.riego-escena');
           esc.querySelectorAll('.planta-anim, .riego-img').forEach(x => x.remove());
@@ -13157,7 +13178,6 @@ lo que haces cada día es lo que vas a ser.`;
       if(antes || !n) return;
       try { launchConfetti(); } catch(err){}
       capa.querySelector('.riego-consejo').textContent = 'Hoy has cuidado tu meta. Mañana, otro pequeño riego.';
-      capa.querySelector('.rp-flecha').firstChild.textContent = 'Hoy ya regaste tu meta';
       // Prácti riega y la planta crece: en el mismo hueco de la animación de antes, o en lugar del dibujo
       const img = capa.querySelector('.riego-img'), caja = capa.querySelector('.riego-escena .planta-anim');
       try { if(caja) animarPlantaEn(caja, 'practi-crece.json', true); else if(img){ img.src = imgRegando(3); animarPlanta(img, 'practi-crece.json', true); } } catch(err){}
@@ -13483,9 +13503,8 @@ lo que haces cada día es lo que vas a ser.`;
       return an;
     } catch(e){ console.warn('No se pudo cargar ' + archivo, e); return null; }
   }
-  // ¿Hoy ya registró algo? (clima, entorno o práctica: cualquiera vale)
   function registradoHoy(){
-    try { return abonoDeHoy().length > 0 || entornoDeHoy() > 0 || diaHechoFecha(ahoraRegistro()) > 0; } catch(e){ return false; }
+    return tieneRegistroEnFecha(ahoraRegistro());
   }
   // La meta tal como se ve en la app: el resumen corto (de la IA o corregido por la persona) o, si no hay, sus palabras
   function metaVisibleTexto(){
@@ -13534,9 +13553,10 @@ lo que haces cada día es lo que vas a ser.`;
       + '<path d="M390 240 h16 M390 320 h16 M390 400 h16" stroke="#8A6A2E" stroke-width="3"/></svg>';
     const lazo = '<svg class="planta-tutor planta-lazo" viewBox="0 0 600 640" aria-hidden="true"><path d="M350 404 q26 -11 52 0 q-26 11 -52 0z" fill="none" stroke="#3E7A2E" stroke-width="5"/></svg>';
     // Accesos independientes al registro y a la planta del trimestre.
-    const dUlt = diasSinPractica(), txtUlt = dUlt === 0 ? 'hoy' : dUlt === 1 ? 'ayer' : dUlt <= 30 ? 'hace ' + dUlt + ' días' : '';
-    const estadoReg = (!tocaRecordarRegistro() ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
-      + (txtUlt ? '<p class="planta-ultimo' + (dUlt >= 1 ? ' atras' : '') + '">Último registro: ' + txtUlt + '</p>' : '');
+    const pendiente = tocaRecordarRegistro();
+    const dUlt = diasDesdeUltimoRegistro(), txtUlt = dUlt === 0 ? 'hoy' : dUlt === 1 ? 'ayer' : dUlt <= 30 ? 'hace ' + dUlt + ' días' : '';
+    const estadoReg = (!pendiente ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
+      + (txtUlt ? '<p class="planta-ultimo' + (pendiente ? ' atras' : '') + '">Último registro: ' + txtUlt + '</p>' : '');
     let progresoTxt = '';
     if(conProgreso){
       let sr = 0, mini = '';
