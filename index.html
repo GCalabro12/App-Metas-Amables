@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.44 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.45 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2219,6 +2219,7 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .historial-meta,.historial-practica,.historial-dias{display:block}
 .historial button.historial-item svg.mi-tx{color:#9E2A1F}
 body.theme-dark .historial button.historial-item svg.mi-tx{color:#FF8A80}
+body .historial button.historial-item[aria-pressed="true"] svg.mi-tx{color:var(--verde-historial)}
 .historial-etiqueta{position:absolute;top:-10px;right:12px;background:var(--verde-historial);border:1px solid var(--verde-historial);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .historial-fechas{display:flex;align-items:center;font-weight:700;font-size:clamp(13px,4.1vw,16px);margin:0 0 7px;text-wrap:balance}
 .historial-fechas svg{flex:none}
@@ -3269,7 +3270,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.44';
+  const APP_VERSION = 'V18.45';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
