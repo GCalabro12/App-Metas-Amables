@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.99 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.00 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -983,7 +983,7 @@ body.con-tabbar:has(.musica-barra) #app{padding-bottom:170px}
 .menu-panel.menu-perfil{padding:0;gap:0;width:88%;max-width:380px}
 .mp-cabecera{position:relative;flex:0 0 auto;height:170px;background-size:cover;background-position:center 30%;display:flex;align-items:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
 .mp-cabecera::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(40,30,90,.45),rgba(40,30,90,0) 70%);pointer-events:none}
-.mp-cerrar{position:relative;z-index:1;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:4px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mp-cabecera .cz-atras{position:relative;z-index:1}
 .mp-titulo{position:relative;z-index:1;color:#fff;font-family:Nunito,serif;font-size:24px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.45);padding-top:2px}
 .mp-cuerpo{padding:12px 14px 20px;display:flex;flex-direction:column;gap:4px}
 .mp-viaje{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;margin:-38px 0 8px;padding:14px 16px;border:0;border-radius:14px;background-size:cover;background-position:center;color:#fff;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);overflow:hidden}
@@ -1678,8 +1678,8 @@ header.top.cab-fija{position:sticky;top:0;z-index:40;background:#fff;margin-top:
 header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#fff;margin-bottom:10px;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(env(safe-area-inset-top,0px) + 6px) calc(50vw - 50%) 6px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
 .cab-zona .cz-fila{display:flex;align-items:center;justify-content:flex-start;gap:10px}
 .cab-zona .wordmark-nombre{cursor:pointer}
-.cab-zona .back-btn{margin:0;padding:0;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
-.cab-zona .cz-atras svg{display:block}
+.back-btn.cz-atras{margin:0;padding:0;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.cz-atras svg{display:block}
 .cab-zona .cz-titulo{margin:0;flex:1;min-width:0;text-align:left;font:900 clamp(18px,5.6vw,26px)/1.1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 [data-vista="formMeta"] .cab-zona ~ .fm-salir{display:none}
 [data-vista="formMeta"] .cab-zona ~ .fm-admin{top:calc(62px + env(safe-area-inset-top,0px))}
@@ -3162,7 +3162,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.99';
+  const APP_VERSION = 'V18.00';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6036,6 +6036,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   try {
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) adornarIconos(n); else if(n.nodeType === 3 && n.parentNode && n.nodeValue.includes('\u{1F451}')) adornarIconos(n.parentNode); }))).observe(document.documentElement, { childList: true, subtree: true });
   } catch(e){}
+  function botonAtrasHTML(id){
+    return '<button type="button" class="back-btn cz-atras" id="' + id + '" aria-label="Volver"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  }
+
   function renderMenuOverlay(){
     const overlay = document.createElement('div');
     overlay.className = 'menu-overlay';
@@ -6056,7 +6060,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       ${esCuentaPruebas() && !soyModerador() ? `<div class="mp-mod-franja"><span><i data-ico=llave></i>Moderador · entrar como:</span><div class="mp-mod-botones">${[['Libre (moderador)','Libre'],['Guías (moderador)','Guías'],['Gustavo','Guías + Grupo']].map(([cuenta, t]) =>
         `<button type="button" class="mod-cuenta${state.me === cuenta ? ' on' : ''}" data-cuenta="${cuenta}">${t}</button>`).join('')}</div></div>` : ''}
       <div class="mp-cabecera" style="background-image:url(${fondoMenu})">
-        <button class="mp-cerrar" id="btnMenuClose" aria-label="Cerrar">✕</button>
+        ${botonAtrasHTML('btnMenuClose')}
         <span class="mp-titulo">Perfil y Ajustes</span>
       </div>
       <div class="mp-cuerpo">
@@ -6094,7 +6098,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     };
     
     // Handlers con referencias correctas al panel
-    panel.querySelector('#btnMenuClose').onclick = () => { state.menuOpen = false; render(); };
+    panel.querySelector('#btnMenuClose').onclick = () => {
+      if(volverPantallaAnterior()) return;
+      state.menuOpen = false;
+      render();
+    };
     panel.querySelector('#miPerfilBtn').onclick = () => { state.menuOpen = false; state.view = 'perfil'; state.prevView = 'panel'; window.scrollTo(0,0); render(); };
     if(!MODO_PLAY && !MODO_IOS) panel.querySelector('#facturacionBtn').onclick = () => { state.menuOpen = false; state.view = 'facturacion'; state.prevView = 'panel'; window.scrollTo(0,0); render(); };
     panel.querySelector('#ajustesBtn').onclick = () => { state.menuOpen = false; state.view = 'ajustes'; state.prevView = 'panel'; window.scrollTo(0,0); render(); };
@@ -8385,7 +8393,7 @@ lo que haces cada día es lo que vas a ser.`;
     app.querySelectorAll('header.top, .topbar, .back-btn.volver-alto, .back-btn.volver-arriba, .registro-cab, .metas-cab, .grupo-cab, .titulo-pantalla, .prog-cab .viaje-titulo').forEach(e => e.remove());
     const hd = document.createElement('header');
     hd.className = 'top cab-zona';
-    hd.innerHTML = '<div class="cz-fila"><button type="button" class="back-btn cz-atras" id="btnVolver" aria-label="Volver"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="wordmark-nombre cz-logo" role="button" aria-label="Ir a Inicio"><img class="wordmark-ico" src="icon-192.png" alt=""></b>'
+    hd.innerHTML = '<div class="cz-fila">' + botonAtrasHTML('btnVolver') + '<b class="wordmark-nombre cz-logo" role="button" aria-label="Ir a Inicio"><img class="wordmark-ico" src="icon-192.png" alt=""></b>'
       + '<div class="cz-titulo' + (titulo.length > 16 ? ' cz-largo' : '') + '"' + (color ? ' style="color:' + color + '"' : '') + '><span>' + (z && z[0] ? letraPaso(z[0]) : '') + escapeAttr(titulo) + '</span></div></div>';
     hd.querySelector('.wordmark-nombre').onclick = () => { state.menuOpen = false; irAlPanel(); };
     hd.querySelector('#btnVolver').onclick = function(e){
