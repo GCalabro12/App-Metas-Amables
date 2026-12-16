@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.70 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.71 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -464,6 +464,8 @@ button, input, textarea, select{ font-family:inherit; }
 .meta-plan .ms-elegir{margin:6px 0;gap:4px}
 .meta-plan .ms-elige.on{background:#376B2D;border-color:#376B2D}
 .meta-plan .ms-elige{min-height:28px}
+.estado-edicion{display:block;text-align:center;font:600 14px/1.35 Karla,sans-serif;color:inherit;margin:8px 0}
+.estado-edicion:empty{display:none}
 .resumen-inicio{display:block;margin:14px 0 10px;text-align:left;font:700 15px/1.35 Karla,sans-serif}
 .resumen-inicio :is(input,textarea){display:block;width:100%;box-sizing:border-box;font:500 16px/1.3 Karla,sans-serif;background:#fff;color:#222;padding:10px 12px;border:1.5px solid #999;border-radius:10px;margin-top:5px}
 .resumen-inicio :is(input,textarea):focus{outline:2px solid #57378E;outline-offset:1px}
@@ -3341,7 +3343,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.70';
+  const APP_VERSION = 'V18.71';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5235,13 +5237,128 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         return dias.length ? { frecuencia:'dias', vecesSemana:0, diasSemana:dias } : null;
       };
   }
+  // El borrador sobrevive al cierre de la pantalla. Las escrituras se ordenan para
+  // que una respuesta lenta no tape la edición siguiente ni la de otra meta.
+  let colaEdicionMeta = Promise.resolve();
+  const editoresMeta = new Map();
+  function autoguardarMeta(f, id, permitir, enviar){
+    const usuario = state.me, token = Symbol();
+    const clave = 'ma_edicion_meta_v1_' + JSON.stringify([usuario, id]);
+    const acciones = f.querySelector('.ms-acciones,.planta-edita-bt');
+    const aviso = document.createElement('small');
+    aviso.className = 'estado-edicion';
+    aviso.setAttribute('role','status');
+    acciones.before(aviso);
+    const campos = [...f.querySelectorAll('textarea,input')];
+    const bloquear = valor => [...campos, ...selectores, ...f.querySelectorAll('.ms-rapidos button')].forEach(c => c.disabled = valor);
+    const selectores = [...f.querySelectorAll('.ms-elige,.ms-vez,.ms-modo button')];
+    const leer = () => ({
+      valores:campos.map(c => c.type === 'checkbox' ? c.checked : c.value),
+      activos:selectores.map(c => c.classList.contains('on'))
+    });
+    let inicial = leer(), revision = 0, reloj, pendiente = false, guardando;
+    const vigente = () => usuario === state.me && editoresMeta.get(clave) === token;
+    editoresMeta.set(clave, token);
+    function limpiar(){
+      clearTimeout(reloj);
+      pendiente = false;
+      revision++;
+      if(vigente()) try { localStorage.removeItem(clave); } catch(e){}
+    }
+    function copia(){
+      try {
+        localStorage.setItem(clave, JSON.stringify({inicial, datos:leer()}));
+        return true;
+      } catch(e){ return false; }
+    }
+    function sincronizar(){
+      clearTimeout(reloj);
+      if(!vigente() || !pendiente || !permitir()) return guardando;
+      const turno = revision, datos = leer();
+      pendiente = false;
+      aviso.textContent = 'Guardando…';
+      guardando = colaEdicionMeta = colaEdicionMeta.then(async () => {
+        if(!vigente() || turno !== revision || !permitir()) return;
+        try {
+          await enviar();
+          if(!vigente()) return;
+          inicial = datos;
+          if(turno !== revision){ copia(); return; }
+          limpiar();
+          aviso.textContent = 'Guardado';
+        } catch(e){
+          if(!vigente() || turno !== revision) return;
+          pendiente = true;
+          aviso.textContent = copia() ? 'Borrador en este dispositivo. Pulsa Guardar para reintentar.' : 'No se pudo guardar. Vuelve a intentarlo.';
+        }
+      });
+      return guardando;
+    }
+    function editar(){
+      if(!vigente()) return;
+      clearTimeout(reloj);
+      revision++;
+      pendiente = true;
+      const local = copia();
+      aviso.textContent = local ? 'Borrador en este dispositivo' : 'No se pudo guardar el borrador local.';
+      if(permitir()) reloj = setTimeout(sincronizar, 900);
+    }
+    try {
+      const d = JSON.parse(localStorage.getItem(clave));
+      if(d && JSON.stringify(d.inicial) === JSON.stringify(inicial)){
+        campos.forEach((c,i) => {
+          if(c.type === 'checkbox') c.checked = d.datos.valores[i];
+          else { c.value = d.datos.valores[i]; c.dispatchEvent(new Event('input')); }
+        });
+        selectores.forEach((c,i) => {
+          c.classList.toggle('on',d.datos.activos[i]);
+          if(c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed',String(d.datos.activos[i]));
+        });
+        const modo = f.querySelector('.ms-modo .on');
+        if(modo) modo.click();
+        editar();
+      }
+    } catch(e){}
+    campos.forEach(c => c.addEventListener('input', editar));
+    f.addEventListener('click', e => {
+      if(e.target.closest('.ms-elige,.ms-vez,.ms-modo button,.ms-rapidos button')) editar();
+    });
+    // Antes del guardado explícito se espera a cualquier envío en curso.
+    let manual = false;
+    f.addEventListener('click', async e => {
+      const b = e.target.closest('.ms-si,.ok,.ms-archivar,.ms-borrar');
+      if(!b || manual) return;
+      clearTimeout(reloj);
+      if(!guardando) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      await guardando;
+      if(!vigente() || !b.isConnected) return;
+      manual = true;
+      try { b.click(); } finally { manual = false; }
+    },true);
+    return {limpiar, sincronizar, bloquear};
+  }
+  function autoguardarSencilla(f, m, frecuencia){
+    const nombre = () => limpiarResumenHoy(f.querySelector('.ms-nombre-in').value);
+    const resumen = () => limpiarResumenHoy(f.querySelector('.resumen-inicio input').value);
+    const valida = () => m && f.querySelector('.ms-sustituir input:not(:checked)') && nombre() && resumen() && frecuencia();
+    return autoguardarMeta(f, m ? ['sencilla',m.id] : ['crear',datosSencillas().lista.length], valida, async () => {
+      const {lista,archivo} = datosSencillas();
+      const ya = lista.find(x => x.id === m.id);
+      if(!ya) throw Error('Meta inactiva');
+      const cambio = {...ya,nombre:nombre(),resumenHoy:resumen(),...frecuencia()};
+      await guardarSencillas(lista.map(x => x === ya ? cambio : x),archivo);
+      recordarResumenHoy(cambio,cambio.resumenHoy);
+    });
+  }
   const OPCION_NUEVA_SENCILLA = '<label class="ms-sustituir"><input type="checkbox">Es una meta nueva. Guardar la anterior en el historial y empezar de cero.</label>';
-  function prepararCambioSencilla(ya, nombre, frec, editor, resumenHoy){
+  function prepararCambioSencilla(ya, nombre, frec, editor, resumenHoy, original){
     const {lista, archivo} = datosSencillas();
     const nueva = editor.querySelector('.ms-sustituir input').checked;
     const base = nueva ? {id:Date.now().toString(36), desde:hoyISO(), dias:[]} : ya;
     const cambio = {...base, nombre, resumenHoy, ...frec};
-    const historial = nueva ? archivo.concat({...ya, desde:ya.desde || hoyISO(), hasta:hoyISO(), motivo:'cambiada', n:(ya.dias || []).length}) : archivo;
+    const historial = nueva ? archivo.concat({...ya, nombre:original.nombre, resumenHoy:original.resumenHoy, frecuencia:original.frecuencia, diasSemana:original.diasSemana, vecesSemana:original.vecesSemana, desde:ya.desde || hoyISO(), hasta:hoyISO(), motivo:'cambiada', n:(ya.dias || []).length}) : archivo;
     return {cambio, metas:lista.map(x => x.id === ya.id ? cambio : x), historial};
   }
   function bloqueSencillas(){
@@ -5287,11 +5404,15 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       contadorCaracteres(inp);
       const resumen = resumenDeSencilla(f, m);
       const leerFrecuencia = enlazarFrecuenciaSencilla(f);
-      const volver = () => { cerrar(); pintar(); };
+      const auto = autoguardarSencilla(f, m, leerFrecuencia);
+      const volver = async () => { await auto.sincronizar(); cerrar(); pintar(); };
       cabeceraSencilla(f, (m ? 'Cambiar' : 'Crear') + ' mi ' + TXT_SENCILLA.toLowerCase() + (m && num ? ' ' + num : ''), volver);
-      f.querySelector('.ms-no').onclick = volver;
+      if(m) f.querySelector('.ms-no').textContent = IDIOMA === 'en' ? 'Close' : 'Cerrar';
+      f.querySelector('.ms-no').onclick = () => { if(!m) auto.limpiar(); volver(); };
       const guardarYCerrar = async (lista, archivo, boton, cambio) => {
-        if(!await guardar(lista, archivo, boton)) return;
+        auto.bloquear(true);
+        if(!await guardar(lista, archivo, boton)){ auto.bloquear(false); return; }
+        auto.limpiar();
         if(cambio) recordarResumenHoy(cambio, cambio.resumenHoy);
         cerrar();
       };
@@ -5310,7 +5431,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         }
         const ya = d.lista.find(x => x.id === m.id);
         if(!ya){ avisoBreve('Esta meta ya no está activa.'); return; }
-        const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy);
+        const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy, m);
         guardarYCerrar(metas, historial, e.currentTarget, cambio);
       };
       // Archivar: directo (se puede recuperar desde el historial). Borrar: pregunta antes; deja de verse,
@@ -5400,7 +5521,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     crecer();
     campo.focus();
     const leerFrecuencia = enlazarFrecuenciaSencilla(f);
-    f.querySelector('.ms-no').onclick = () => mostrar(actual() || meta);
+    const auto = autoguardarSencilla(f.querySelector('.ms-reg-editor'), meta, leerFrecuencia);
+    f.querySelector('.ms-no').textContent = IDIOMA === 'en' ? 'Close' : 'Cerrar';
+    f.querySelector('.ms-no').onclick = async () => { await auto.sincronizar(); mostrar(actual() || meta); };
     f.querySelector('.ms-si').onclick = async e => {
       const nombre = campo.value.replace(/\s+/g, ' ').trim();
       if(!nombre){ error.textContent = 'Escribe tu meta.'; campo.focus(); return; }
@@ -5410,7 +5533,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       if(!ya){ error.textContent = 'Esta meta ya no está activa.'; return; }
       const resumenHoy = resumen.leer();
       if(!resumenHoy) return;
-      const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy);
+      const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy, meta);
       const boton = e.currentTarget;
       const controles = f.querySelectorAll('button,textarea,input');
       controles.forEach(c => c.disabled = true);
@@ -5418,6 +5541,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       error.textContent = '';
       try{
         await guardarSencillas(metas, historial);
+        auto.limpiar();
         recordarResumenHoy(cambio, resumenHoy);
         actualizarMetasHoy();
       }catch(err){
@@ -13899,17 +14023,29 @@ lo que haces cada día es lo que vas a ser.`;
       if(ayuda?.classList.contains('meta-ayuda-resumen')) ayuda.hidden = true;
       meta.replaceWith(caja); resumen.campo.focus();
       const cancelar = caja.querySelector('.no');
-      cancelar.onclick = () => { caja.replaceWith(meta); if(ayuda) ayuda.hidden = false; };
+      const guardarResumen = async metaHoy => {
+        const r = await api('/metaCorta', { metaHoy, planMeta:resumen.horario() });
+        if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
+        recordarResumenHoy(null, metaHoy);
+      };
+      const auto = autoguardarMeta(caja, ['trimestral',state.gamifica.datosFormulario.fechaMeta,origenResumenHoy()],
+        () => limpiarResumenHoy(resumen.campo.value), () => guardarResumen(limpiarResumenHoy(resumen.campo.value)));
+      cancelar.textContent = IDIOMA === 'en' ? 'Close' : 'Cerrar';
+      cancelar.onclick = async () => {
+        await auto.sincronizar();
+        if(caja.isConnected) caja.replaceWith(bloqueMetaCorta(true));
+        if(ayuda) ayuda.hidden = false;
+      };
       caja.querySelector('.ok').onclick = async () => {
         const metaHoy = resumen.leer();
         if(!metaHoy) return;
         const bOk = caja.querySelector('.ok'); bOk.disabled = cancelar.disabled = true; bOk.textContent = 'Guardando…';
         try {
-          const r = await api('/metaCorta', { metaHoy, planMeta:resumen.horario() });
-          if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
-          recordarResumenHoy(null, metaHoy);
+          auto.bloquear(true);
+          await guardarResumen(metaHoy);
+          auto.limpiar();
           render();
-        } catch(err){ bOk.disabled = cancelar.disabled = false; bOk.textContent = 'Guardar'; avisoBreve('No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'); }
+        } catch(err){ auto.bloquear(false); bOk.disabled = cancelar.disabled = false; bOk.textContent = 'Guardar'; avisoBreve('No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'); }
       };
     };
     return meta;
