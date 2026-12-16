@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.56 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.57 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3316,7 +3316,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.56';
+  const APP_VERSION = 'V18.57';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13968,8 +13968,8 @@ lo que haces cada día es lo que vas a ser.`;
     const leyenda = [0,1,2].slice(0,1+maxSencillas()).map(n =>
       '<span class="leyenda-hoy">' + iconoMetaHoy(n) + (n ? tipoMetaHoy(n) : '<strong>' + tipoMetaHoy(n) + '</strong>') + '</span>').join('');
     return leyenda + (IDIOMA === 'en'
-      ? 'When you mark a goal as done, it disappears from this list until tomorrow. You can still review or change your entry.<br><br>Log your day even if you did not practise. Tap the plant to see your week, commitments and notes.'
-      : 'Cuando marcas una meta como hecha, desaparece de esta lista hasta mañana. Puedes consultar o corregir tus marcas en el registro.<br><br>Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.');
+      ? 'Only goals scheduled for today appear here. When you mark one as done, it disappears until its next scheduled day. You can still review or change your entry.<br><br>Log your day even if you did not practise. Tap the plant to see your week, commitments and notes.'
+      : 'Aquí solo ves las metas que te tocan hoy. Cuando marcas una como hecha, desaparece hasta la próxima vez que te toque. Puedes revisar o corregir tus marcas en el registro.<br><br>Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.');
   }
   let cambioMetasHoy;
   function actualizarMetasHoy(lista = document.querySelector('.portada-metas-hoy')){
@@ -14000,10 +14000,19 @@ lo que haces cada día es lo que vas a ser.`;
       lista.appendChild(fila);
     };
     lista.replaceChildren();
+    const dia = DIAS_SEMANA[(fecha.getDay() + 6) % 7];
     const trimestre = metaFinalViaje();
-    if(trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)) poner(0, nombreMetaTrimestral());
+    const dias = diasMeta(state.gamifica?.datosFormulario?.planMeta);
+    if((!dias.length || dias.includes(dia)) && trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)){
+      poner(0, nombreMetaTrimestral());
+    }
     sencillasActivas().forEach((m, i) => {
-      if(estadoDiaSencilla(m,hoy) !== 'hecho') poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre));
+      if(m.desde > hoy || !diasPlanSencilla(m).includes(dia)) return;
+      const estado = estadoDiaSencilla(m, hoy);
+      if(estado === 'hecho' || estado === 'libre') return;
+      const veces = vecesSemanaSencilla(m);
+      if(veces && hechosSemanaSencilla(m) >= veces) return;
+      poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre));
     });
   }
 
@@ -15318,7 +15327,7 @@ lo que haces cada día es lo que vas a ser.`;
       abeja.firstElementChild.animate(giros,tiempo);
       abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
         {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
-      vuelo.onfinish = () => volar(azar(15000,25000));
+      vuelo.onfinish = () => volar(azar(6000,8000));
     }
     volar(250);
   }
