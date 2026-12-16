@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.55 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.56 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -445,10 +445,24 @@ button, input, textarea, select{ font-family:inherit; }
 .portada .planta-fig img{width:100%;height:auto}
 .portada-hoy{flex:1;min-width:0;text-align:center}
 .portada-fecha{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
-.portada-metas-hoy{list-style:none;padding:7px 0 0;margin:0 0 6px;border-top:1px solid #B0201A40;font-weight:700}
+.portada-metas-hoy{list-style:none;padding:7px 0 0;margin:0 0 6px;border-top:1px solid #B0201A40}
 .portada-metas-hoy:empty{display:none}
-.portada-metas-hoy li{display:flex;align-items:baseline;gap:7px;padding:1px 0;overflow-wrap:anywhere}
-.portada-metas-hoy li::before{content:"–";flex:none}
+.portada-metas-hoy li,.leyenda-hoy{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+.portada-metas-hoy strong,.leyenda-hoy strong{font-weight:800}
+.ico-hoy{flex:none;display:inline-grid;place-items:center;width:1.4em;height:1.4em;vertical-align:middle}
+.ico-hoy .mi-ico{width:100%;height:100%;stroke-width:2.1;color:#376B2D}
+.ico-hoy.sencilla{font:800 .85em/1 Karla,sans-serif;width:1.64em;height:1.64em;color:#875409;background:#FFF3CE;border:1.7px solid currentColor;border-radius:50%}
+.ico-hoy.sencilla.dos{color:#724527;background:#F2E2D6}
+.leyenda-hoy:last-of-type{margin-bottom:10px}
+.info-panel:has(.leyenda-hoy){max-height:88vh;overflow-y:auto}
+.meta-guia-sec .meta-actual,.meta-guia-sec .meta-actual p{overflow-wrap:anywhere}
+.meta-guia-sec .meta-actual p,.portada .plan-trimestral{display:block;font:500 15px/1.35 Karla,sans-serif;margin:6px 0 0}
+.meta-guia-sec .meta-actual .mi-ico{color:#376B2D}
+.meta-plan{margin:12px 0;font:700 15px/1.35 Karla,sans-serif;text-align:left}
+.meta-plan textarea,.planta-edita .meta-plan textarea{display:block;width:100%;box-sizing:border-box;min-height:68px;padding:8px 10px;border:1.5px solid #999;border-radius:10px;font:400 16px/1.35 Karla,sans-serif;color:#222;background:#fff;resize:vertical;margin-top:5px}
+.meta-plan .ms-elegir{margin:6px 0;gap:4px}
+.meta-plan .ms-elige.on{background:#376B2D;border-color:#376B2D}
+.meta-plan .ms-elige{min-height:28px}
 .resumen-inicio{display:block;margin:14px 0 10px;text-align:left;font:700 15px/1.35 Karla,sans-serif}
 .resumen-inicio input{display:block;width:100%;box-sizing:border-box;font:500 16px/1.3 Karla,sans-serif;background:#fff;color:#222;padding:10px 12px;border:1.5px solid #999;border-radius:10px;margin-top:5px}
 .resumen-inicio input:focus{outline:2px solid #57378E;outline-offset:1px}
@@ -3302,7 +3316,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.55';
+  const APP_VERSION = 'V18.56';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4917,6 +4931,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   async function guardarSencillas(lista, archivo){
     const r = await api('/metas-sencillas', { lista, archivo });
     if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
+    actualizarMetasHoy();
     if(APP_NATIVA && NATIVO.alarmas) try {
       const vivas = new Set((lista || []).map(m => m.id)), puestas = JSON.parse(NATIVO.alarmas() || '{}');
       Object.keys(puestas).forEach(id => { if(!vivas.has(id)) NATIVO.quitarAlarma(id); });
@@ -5729,6 +5744,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     relojMensajeInicio = setTimeout(renovarMensajeInicio, manana - fecha + 100);
   }
   function renovarMensajeInicio(){
+    const dia = app.querySelector('.portada-fecha');
+    if(dia && dia.dateTime !== hoyISO()) actualizarMetasHoy();
     const caja = app.querySelector('.mensaje-inicio');
     if(caja && caja.dataset.dia !== isoLocal(new Date())){
       prepararMensajeInicio(caja);
@@ -10503,7 +10520,7 @@ lo que haces cada día es lo que vas a ser.`;
           if(resumen.querySelector('.planta-lapiz')){
             const ayuda = document.createElement('p');
             ayuda.className = 'meta-ayuda-resumen';
-            ayuda.textContent = IDIOMA === 'en' ? 'You can edit your goal summary.' : 'Puedes modificar la descripción de tu meta resumida.';
+            ayuda.textContent = IDIOMA === 'en' ? 'Tap the pencil to edit your summary and schedule.' : 'Toca el lápiz para cambiar el resumen y cuándo lo harás.';
             resumen.before(ayuda);
           }
         }
@@ -13358,10 +13375,10 @@ lo que haces cada día es lo que vas a ser.`;
   function abrirMomentoRiego(abrirEnAbonar){
     if(abrirEnAbonar !== true) abrirEnAbonar = false;
     document.querySelectorAll('.riego-capa').forEach(c => c.remove());
-    const practica = String(textosCiclo().practica || '').trim();
+    const practica = String(textosCiclo().practica || '').trim(), horario = horarioTrimestral();
     let meta = ''; try { meta = metaFinalViaje().texto; } catch(err){}
     // 15-11-2026 (Gustavo, caso de Marcela): se ve la meta («Practicar guitarra»), no solo la práctica («A la noche»)
-    try { const mc = String(((state.gamifica && state.gamifica.datosFormulario) || {}).metaCorta || '').trim(); if(mc) meta = mc; } catch(err){}
+    if(meta) meta = leerResumenHoy() || metaVisibleTexto() || meta;
     if(meta.length > 110) meta = meta.slice(0, 109) + '…';   // hasta 4 renglones
     const practicaAparte = practica && meta && practica.toLowerCase() !== meta.toLowerCase();
     let receta = ''; try { receta = recetaTexto(historiaGuardada('brecha')); } catch(err){}
@@ -13370,9 +13387,10 @@ lo que haces cada día es lo que vas a ser.`;
     const capa = el('<div class="riego-capa" role="dialog" aria-labelledby="tituloRegistroDiario">'
       + '<p class="rp-hora-tip">Mejor siempre a la misma hora.</p><p class="rp-hora"></p>'
       // Como «Tu meta sencilla» (15-11-2026, Gustavo): el título fuera, en el recuadro verde solo la meta y, debajo, la práctica en verde
-      + '<div class="rp-seccion"><p class="abonar-tit rp-tit-guia"><i data-ico=check></i>Tu meta trimestral con guía</p>'
+      + '<div class="rp-seccion"><p class="abonar-tit rp-tit-guia"><i data-ico=diana></i>Tu meta trimestral con guía</p>'
       + ((meta || practica) ? '<p class="rp-meta-caja"><button type="button" class="ms-lapiz-reg" aria-label="Ir a la meta trimestral con guía en Tus metas"><i data-ico=lapiz></i></button>' + escapeAttr(meta || practica) + '</p>' : '')
-      + (practicaAparte ? '<p class="rp-practica-sem">Tu práctica: ' + escapeAttr(practica) + '</p>' : '')
+      + (horario ? '<p class="rp-practica-sem">' + (IDIOMA === 'en' ? 'When: ' : 'Cuándo: ') + escapeAttr(horario) + '</p>' : '')
+      + (practicaAparte && practica !== horario ? '<p class="rp-practica-sem">Tu práctica: ' + escapeAttr(practica) + '</p>' : '')
       + '<p class="riego-consejo">' + escapeAttr(consejo) + '</p>'
       + '<div class="riego-escena"><span class="riego-sol"></span><span class="riego-mariposa">🦋</span><span class="riego-brillo b1"></span><span class="riego-brillo b2"></span><span class="riego-brillo b3"></span>'
       + '<img class="riego-img" src="' + (hecho ? imgRegando(3) : e.img) + '" alt=""></div>'
@@ -13407,6 +13425,7 @@ lo que haces cada día es lo que vas a ser.`;
     const hoyLetra = DIAS_SEMANA[(ahoraRegistro().getDay() + 6) % 7];
     const regado = (d, antes, n) => {
       botonRegistra();
+      actualizarMetasHoy();
       if(d !== hoyLetra) return;
       explicarRegistro();
       // Quitado el riego de hoy: vuelven el consejo, la flecha y la planta según cómo esté ahora (sed, mustia…)
@@ -13789,48 +13808,85 @@ lo que haces cada día es lo que vas a ser.`;
     }
     return resumenLocalMeta(mt);
   }
-  // Inicio solo muestra el resumen. En Metas se edita sin tocar la meta original.
+  function nombreMetaTrimestral(){
+    return leerResumenHoy() || abreviarParaInicio(metaVisibleTexto());
+  }
+  function diasMeta(plan){
+    return DIAS_SEMANA.filter(l => Array.isArray(plan?.dias) && plan.dias.includes(l));
+  }
+  function horarioTrimestral(){
+    const plan = state.gamifica?.datosFormulario?.planMeta;
+    const dias = diasMeta(plan);
+    const semana = dias.length === 7 ? (IDIOMA === 'en' ? 'Every day' : 'Todos los días')
+      : Intl.ListFormat ? new Intl.ListFormat(IDIOMA === 'en' ? 'en' : 'es').format(dias.map(nombreDia)) : dias.map(nombreDia).join(', ');
+    return [plan?.cuando, semana].filter(Boolean).join(' · ');
+  }
+  function camposTrimestrales(ref, previo, plan, borrador){
+    const en = IDIOMA === 'en';
+    const resumen = campoResumenHoy(ref, previo, true);
+    const dias = diasMeta(plan);
+    const zona = el('<div class="meta-plan"><label>' + (en ? 'When will you do it?' : '¿Cuándo lo harás?')
+      + '<textarea maxlength="100" rows="2" placeholder="' + (en ? 'E.g. After lunch, for 20 minutes' : 'Ej. Después de comer, durante 20 minutos') + '"></textarea></label>'
+      + '<div role="group" aria-labelledby="meta-dias-titulo"><div id="meta-dias-titulo">' + (en ? 'Which days? (optional)' : '¿Qué días? (opcional)') + '</div>'
+      + '<div class="ms-elegir">' + DIAS_SEMANA.map(l => '<button type="button" class="ms-elige' + (dias.includes(l) ? ' on' : '')
+      + '" aria-pressed="' + dias.includes(l) + '" aria-label="' + nombreDia(l) + '" data-l="' + l + '">' + letraVer(l) + '</button>').join('') + '</div></div></div>').firstElementChild;
+    ref.before(zona);
+    const cuando = zona.querySelector('textarea');
+    cuando.value = plan?.cuando || '';
+    contadorCaracteres(cuando);
+    const horario = () => ({cuando:limpiarResumenHoy(cuando.value), dias:[...zona.querySelectorAll('.ms-elige.on')].map(b => b.dataset.l)});
+    const recordar = () => {
+      if(!borrador) return;
+      borrador.metaHoy = resumen.campo.value;
+      borrador.planMeta = horario();
+      fmGuardar();
+    };
+    resumen.campo.addEventListener('input', recordar);
+    cuando.addEventListener('input', recordar);
+    zona.querySelectorAll('button').forEach(b => b.onclick = () => {
+      b.setAttribute('aria-pressed', b.classList.toggle('on'));
+      recordar();
+    });
+    return { ...resumen, horario };
+  }
+  // Una única versión breve para Inicio y Metas. La descripción original sigue en el formulario.
   function bloqueMetaCorta(editable = false){
-    const texto = metaVisibleTexto();
+    const texto = nombreMetaTrimestral();
     if(!texto) return null;
-    const mt = texto.length > 100 ? texto.slice(0, 99).trim() + '…' : texto;
-    if(!editable) return el('<span class="planta-meta">«' + escapeAttr(mt) + '»</span>').firstElementChild;
+    const en = IDIOMA === 'en', horario = horarioTrimestral();
+    const cuando = horario ? '<small class="plan-trimestral">' + escapeAttr(horario) + '</small>' : '';
+    if(!editable) return el('<span><span class="planta-meta">«' + escapeAttr(texto) + '»</span>' + cuando + '</span>').firstElementChild;
     const boton = state.gamifica?.datosFormulario?.metaTexto
-      ? '<button type="button" class="planta-lapiz" aria-label="Cambiar el resumen de tu meta" title="Resumir la meta"><i data-ico=lapiz></i></button>' : '';
-    const meta = el('<div class="meta-actual"><span><i data-ico=diana></i>Tu meta resumida' + boton + '</span>«' + escapeAttr(texto) + '»</div>').firstElementChild;
+      ? '<button type="button" class="planta-lapiz" aria-label="' + (en ? 'Edit goal summary and schedule' : 'Editar resumen y horario de la meta') + '"><i data-ico=lapiz></i></button>' : '';
+    const meta = el('<div class="meta-actual"><span>' + icoMenu('diana') + (en ? 'Your goal summary' : 'Tu meta resumida') + boton + '</span>«' + escapeAttr(texto) + '»'
+      + (horario ? '<p><b>' + (en ? 'When' : 'Cuándo') + '</b> · ' + escapeAttr(horario) + '</p>' : '') + '</div>').firstElementChild;
     const lapiz = meta.querySelector('.planta-lapiz');
     if(lapiz) lapiz.onclick = ev => {
       ev.stopPropagation();
-      const caja = el('<div class="planta-edita"><small id="meta-ayuda">Puedes modificar la descripción de tu meta trimestral.</small>'
-        + '<textarea id="meta-resumen" maxlength="100" aria-label="Tu meta en pocas palabras" aria-describedby="meta-ayuda"></textarea>'
-        + '<div class="planta-edita-bt"><button type="button" class="no">Cancelar</button><button type="button" class="ok">Guardar</button></div></div>').firstElementChild;
-      const ta = caja.querySelector('textarea');
-      ta.value = mt.replace(/…$/, '');
-      contadorCaracteres(ta);
-      const resumen = campoResumenHoy(caja.querySelector('.planta-edita-bt'), leerResumenHoy());
+      const caja = el('<div class="planta-edita"><div class="planta-edita-bt"><button type="button" class="no">Cancelar</button><button type="button" class="ok">Guardar</button></div></div>').firstElementChild;
+      const resumen = camposTrimestrales(caja.querySelector('.planta-edita-bt'), leerResumenHoy() || texto, state.gamifica.datosFormulario.planMeta);
       ['click', 'keydown', 'touchend'].forEach(tipo => caja.addEventListener(tipo, e2 => e2.stopPropagation()));
       const ayuda = meta.previousElementSibling;
       if(ayuda?.classList.contains('meta-ayuda-resumen')) ayuda.hidden = true;
-      meta.replaceWith(caja); ta.focus();
-      caja.querySelector('.no').onclick = () => { caja.replaceWith(meta); if(ayuda) ayuda.hidden = false; };
+      meta.replaceWith(caja); resumen.campo.focus();
+      const cancelar = caja.querySelector('.no');
+      cancelar.onclick = () => { caja.replaceWith(meta); if(ayuda) ayuda.hidden = false; };
       caja.querySelector('.ok').onclick = async () => {
-        const texto = ta.value.replace(/\s+/g, ' ').trim();
-        if(!texto){ ta.focus(); return; }
         const metaHoy = resumen.leer();
         if(!metaHoy) return;
-        const bOk = caja.querySelector('.ok'); bOk.disabled = true; bOk.textContent = 'Guardando…';
+        const bOk = caja.querySelector('.ok'); bOk.disabled = cancelar.disabled = true; bOk.textContent = 'Guardando…';
         try {
-          const r = await api('/metaCorta', { texto, metaHoy });
+          const r = await api('/metaCorta', { metaHoy, planMeta:resumen.horario() });
           if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
           recordarResumenHoy(null, metaHoy);
           render();
-        } catch(err){ bOk.disabled = false; bOk.textContent = 'Guardar'; avisoBreve('No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'); }
+        } catch(err){ bOk.disabled = cancelar.disabled = false; bOk.textContent = 'Guardar'; avisoBreve('No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'); }
       };
     };
     return meta;
   }
   // Un nombre breve por meta para Inicio. No sustituye la descripción de 100 caracteres.
-  const MAX_RESUMEN_HOY = 20;
+  const MAX_RESUMEN_HOY = 25;
   const limpiarResumenHoy = v => String(v || '').replace(/\s+/g,' ').trim();
   function claveResumenHoy(meta){
     return 'ma_resumen_hoy_' + JSON.stringify([state.me, meta ? meta.id : null]);
@@ -13868,9 +13924,10 @@ lo que haces cada día es lo que vas a ser.`;
     const corte = breve.lastIndexOf(' ',MAX_RESUMEN_HOY-1);
     return breve.slice(0, corte >= 10 ? corte : MAX_RESUMEN_HOY-1).replace(/[\uD800-\uDBFF]$/,'').trimEnd() + '…';
   }
-  function campoResumenHoy(referencia, previo = ''){
+  function campoResumenHoy(referencia, previo = '', trimestral = false){
     const en = IDIOMA === 'en';
-    const zona = el('<div class="resumen-inicio"><label>' + (en ? 'Summary for Home (up to 20 characters)' : 'Resumen para Inicio (máximo 20 caracteres)')
+    const pregunta = trimestral ? (en ? 'What do you want to achieve?' : '¿Qué quieres conseguir?') : (en ? 'Summary for Home' : 'Resumen para Inicio');
+    const zona = el('<div class="resumen-inicio"><label>' + pregunta + (en ? ' (up to ' + MAX_RESUMEN_HOY + ' characters)' : ' (máximo ' + MAX_RESUMEN_HOY + ' caracteres)')
       + '<input type="text" required maxlength="' + MAX_RESUMEN_HOY + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '"></label><div role="alert"></div></div>').firstElementChild;
     referencia.before(zona);
     const campo = zona.querySelector('input'), aviso = zona.querySelector('[role=alert]');
@@ -13899,17 +13956,54 @@ lo que haces cada día es lo que vas a ser.`;
     });
     return resumen;
   }
+  function tipoMetaHoy(n){
+    return n ? (IDIOMA === 'en' ? 'Simple goal ' : 'Meta sencilla ') + n
+      : IDIOMA === 'en' ? 'Quarterly goal' : 'Meta trimestral';
+  }
+  function iconoMetaHoy(n){
+    return n ? '<span aria-hidden="true" class="ico-hoy sencilla' + (n === 2 ? ' dos' : '') + '">' + n + '</span>'
+      : '<span aria-hidden="true" class="ico-hoy">' + icoMenu('diana') + '</span>';
+  }
+  function infoMetasHoy(){
+    const leyenda = [0,1,2].slice(0,1+maxSencillas()).map(n =>
+      '<span class="leyenda-hoy">' + iconoMetaHoy(n) + (n ? tipoMetaHoy(n) : '<strong>' + tipoMetaHoy(n) + '</strong>') + '</span>').join('');
+    return leyenda + (IDIOMA === 'en'
+      ? 'When you mark a goal as done, it disappears from this list until tomorrow. You can still review or change your entry.<br><br>Log your day even if you did not practise. Tap the plant to see your week, commitments and notes.'
+      : 'Cuando marcas una meta como hecha, desaparece de esta lista hasta mañana. Puedes consultar o corregir tus marcas en el registro.<br><br>Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.');
+  }
+  let cambioMetasHoy;
   function actualizarMetasHoy(lista = document.querySelector('.portada-metas-hoy')){
     if(!lista) return;
-    const nombres = [];
-    const trimestre = metaFinalViaje();
-    if(trimestre.texto && !trimestre.hecho) nombres.push(leerResumenHoy() || abreviarParaInicio(metaVisibleTexto()));
-    sencillasActivas().forEach(m => nombres.push(leerResumenHoy(m) || abreviarParaInicio(m.nombre)));
-    lista.replaceChildren();
-    nombres.filter(Boolean).slice(0,3).forEach(nombre => {
+    const fecha = ahoraRegistro(), hoy = isoLocal(fecha), en = IDIOMA === 'en';
+    const titulo = lista.previousElementSibling;
+    if(titulo.dateTime !== hoy){
+      clearTimeout(cambioMetasHoy);
+      const manana = new Date(fecha.getFullYear(),fecha.getMonth(),fecha.getDate()+1);
+      cambioMetasHoy = setTimeout(actualizarMetasHoy, manana - fecha + 100);
+      if(titulo.dateTime){
+        const bloque = lista.closest('.portada-dia');
+        const boton = bloque.querySelector('.portada-registra');
+        if(boton) actualizarBotonRegistro(boton);
+      }
+      titulo.dateTime = hoy;
+      titulo.textContent = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
+    }
+    const poner = (n, nombre) => {
+      if(!nombre) return;
       const fila = document.createElement('li');
-      fila.textContent = nombre;
+      fila.innerHTML = iconoMetaHoy(n);
+      const texto = document.createElement(n ? 'span' : 'strong');
+      texto.className = 'meta-texto';
+      texto.textContent = nombre;
+      fila.setAttribute('aria-label',tipoMetaHoy(n) + ', ' + nombre);
+      fila.appendChild(texto);
       lista.appendChild(fila);
+    };
+    lista.replaceChildren();
+    const trimestre = metaFinalViaje();
+    if(trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)) poner(0, nombreMetaTrimestral());
+    sencillasActivas().forEach((m, i) => {
+      if(estadoDiaSencilla(m,hoy) !== 'hecho') poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre));
     });
   }
 
@@ -13948,11 +14042,9 @@ lo que haces cada día es lo que vas a ser.`;
     if(definida && completa && tienePlan('guias')) metas.insertAdjacentHTML('beforeend', enlace('contrato', '<i data-ico=documento></i>' + (en ? 'My quarterly commitment' : 'Mi compromiso trimestral')));
 
     const dia = bloque('portada-dia', en ? 'What can I do today?' : '¿Qué puedo hacer hoy?', 'sB',
-      en ? 'Log your day here, even if you did not practise. Tap the plant to see your week, commitments and notes.'
-        : 'Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.',
+      infoMetasHoy(),
       toca === 'a' || (toca === 'b' && tocaRecordarRegistro()));
-    const fecha = ahoraRegistro().toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
-    dia.insertAdjacentHTML('beforeend', '<time class="portada-fecha" datetime="' + hoyISO() + '">' + fecha + '</time><ul class="portada-metas-hoy"></ul>');
+    dia.insertAdjacentHTML('beforeend', '<time class="portada-fecha"></time><ul class="portada-metas-hoy"></ul>');
     actualizarMetasHoy(dia.querySelector('.portada-metas-hoy'));
     dia.appendChild(registroDePortada());
     if(completa && !oculto('futuro')) dia.insertAdjacentHTML('beforeend', enlace('futuro', en ? 'My future self' : 'Mi yo del futuro'));
@@ -14033,21 +14125,28 @@ lo que haces cada día es lo que vas a ser.`;
     return b;
   }
 
+  function actualizarBotonRegistro(boton){
+    const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
+    const txtUlt = ultimo === 0 ? (en ? 'today' : 'hoy') : ultimo === 1 ? (en ? 'yesterday' : 'ayer')
+      : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
+    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
+    boton.disabled = !state.datosOk;
+    boton.classList.toggle('al-dia', ultimo === 0);
+    boton.innerHTML = icoMenu('gota') + accion;
+    boton.querySelector('svg').classList.add('mi-tx');
+    boton.parentNode.querySelector('.planta-ultimo')?.remove();
+    if(txtUlt) boton.insertAdjacentHTML('afterend', '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>');
+  }
   function registroDePortada(){
     const e = estadoPlanta();
     // El tutor (el palo junto a la planta) es la guía semanal: la sostiene para que crezca recta y no se tuerza
     const tutor = '<svg class="planta-tutor" viewBox="0 0 600 640" aria-hidden="true"><rect x="390" y="150" width="16" height="302" rx="2" fill="#D8B26A" stroke="#8A6A2E" stroke-width="3"/>'
       + '<path d="M390 240 h16 M390 320 h16 M390 400 h16" stroke="#8A6A2E" stroke-width="3"/></svg>';
     const lazo = '<svg class="planta-tutor planta-lazo" viewBox="0 0 600 640" aria-hidden="true"><path d="M350 404 q26 -11 52 0 q-26 11 -52 0z" fill="none" stroke="#3E7A2E" stroke-width="5"/></svg>';
-    const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
-    const txtUlt = ultimo === 0 ? (en ? 'today' : 'hoy') : ultimo === 1 ? (en ? 'yesterday' : 'ayer')
-      : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
-    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
+    const en = IDIOMA === 'en';
     const t = el('<div class="portada-registro"><button type="button" class="planta-fig" data-ir="sB" aria-label="' + (en ? 'Open my log' : 'Abrir Registro') + '">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</button>'
-      + '<div class="portada-hoy">'
-      + '<button type="button" ' + (state.datosOk ? '' : 'disabled ') + 'class="portada-registra' + (ultimo === 0 ? ' al-dia' : '') + '" data-ir="registrar"><i data-ico=gota></i>' + accion + '</button>'
-      + (txtUlt ? '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>' : '')
-      + '</div></div>').firstElementChild;
+      + '<div class="portada-hoy"><button type="button" class="portada-registra" data-ir="registrar"></button></div></div>').firstElementChild;
+    actualizarBotonRegistro(t.querySelector('.portada-registra'));
     // El primer momento del día en que ya está regada: «crece»; si venía de varios días sin agua, «revive»
     try {
       if(diasSinPractica() === 0){
@@ -15219,7 +15318,7 @@ lo que haces cada día es lo que vas a ser.`;
       abeja.firstElementChild.animate(giros,tiempo);
       abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
         {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
-      vuelo.onfinish = () => volar(azar(1800,2800));
+      vuelo.onfinish = () => volar(azar(15000,25000));
     }
     volar(250);
   }
@@ -16546,8 +16645,8 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       if(card.querySelector('#fmSinCambios')) card.querySelector('#fmSinCambios').onclick = () => { try { localStorage.removeItem(fmClave()); } catch(e){} state.fm = null; irAlPanel(); };
       if(vig) return;
       const previo = fm.metaHoy ?? ((fm.seguir || fm.cambiar) ? leerResumenHoy() : '');
-      const resumen = campoResumenHoy(card.querySelector('.fm-error'), previo);
-      resumen.campo.addEventListener('input', () => { fm.metaHoy = resumen.campo.value; fmGuardar(); });
+      const planPrevio = fm.planMeta ?? ((fm.seguir || fm.cambiar) ? state.gamifica?.datosFormulario?.planMeta : null);
+      const resumen = camposTrimestrales(card.querySelector('.fm-error'), previo, planPrevio, fm);
       card.querySelector('#fmEnviar').onclick = async (e) => {
         const metaHoy = resumen.leer();
         if(!metaHoy) return;
@@ -16555,7 +16654,8 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
         try {
           const respuestas = {};
           fmParaEnviar().forEach(p => { respuestas[p.id] = fm.r[p.id]; });
-          await api('/formulario-app', { email: fm.email, respuestas, metaHoy });
+          const planMeta = resumen.horario();
+          await api('/formulario-app', { email: fm.email, respuestas, metaHoy, planMeta });
           const hoy = new Date(); const iso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
           state.gamifica = state.gamifica || {}; state.gamifica.formulario = iso;
           try { localStorage.setItem('ma_form_ts_' + state.me, String(Date.now())); } catch(e){}
@@ -16571,6 +16671,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
           [['ciudad', '82527459'], ['genero', '1313109576'], ['edad', '838787571']].forEach(([k, id]) => { const v = String(fm.r[id] || '').trim(); if(v){ dfm[k] = v; pers[k] = v; } });
           try { localStorage.setItem('fm_personales_' + state.me, JSON.stringify(pers)); } catch(e){}
           dfm.metaHoy = metaHoy;
+          dfm.planMeta = planMeta;
           state.gamifica.datosFormulario = dfm;
           recordarResumenHoy(null, metaHoy);
           try {
