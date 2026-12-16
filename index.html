@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.52 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.53 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -444,7 +444,16 @@ button, input, textarea, select{ font-family:inherit; }
 .portada .planta-fig{width:min(27%,88px);border:0;background:transparent;padding:0}
 .portada .planta-fig img{width:100%;height:auto}
 .portada-hoy{flex:1;min-width:0;text-align:center}
-.portada-fecha{display:block;margin-bottom:6px;font-weight:700;font-size:14px}
+.portada-fecha{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.portada-metas-hoy{list-style:none;padding:7px 0 0;margin:0 0 6px;border-top:1px solid #B0201A40;font-weight:700}
+.portada-metas-hoy:empty{display:none}
+.portada-metas-hoy li{display:flex;align-items:baseline;gap:7px;padding:1px 0;overflow-wrap:anywhere}
+.portada-metas-hoy li::before{content:"–";flex:none}
+.resumen-inicio{display:block;margin:14px 0 10px;text-align:left;font:700 15px/1.35 Karla,sans-serif}
+.resumen-inicio input{display:block;width:100%;box-sizing:border-box;font:500 16px/1.3 Karla,sans-serif;background:#fff;color:#222;padding:10px 12px;border:1.5px solid #999;border-radius:10px;margin-top:5px}
+.resumen-inicio input:focus{outline:2px solid #57378E;outline-offset:1px}
+.resumen-inicio [role=alert]{color:#B0201A;font-size:14px}
+.resumen-inicio input[aria-invalid=true]{border-color:#B0201A}
 .portada-fecha::first-letter{text-transform:uppercase}
 .portada .portada-registra{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--tinta);color:white;font:800 16px/1.2 Karla,sans-serif;padding:9px 6px;min-height:44px;width:100%;border:0;border-radius:12px}
 .portada-registra .mi-tx{width:19px;height:19px;flex:none;margin:0}
@@ -3289,7 +3298,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.52';
+  const APP_VERSION = 'V18.53';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5175,11 +5184,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       };
   }
   const OPCION_NUEVA_SENCILLA = '<label class="ms-sustituir"><input type="checkbox">Es una meta nueva. Guardar la anterior en el historial y empezar de cero.</label>';
-  function prepararCambioSencilla(ya, nombre, frec, editor){
+  function prepararCambioSencilla(ya, nombre, frec, editor, resumenHoy){
     const {lista, archivo} = datosSencillas();
     const nueva = editor.querySelector('.ms-sustituir input').checked;
     const base = nueva ? {id:Date.now().toString(36), desde:hoyISO(), dias:[]} : ya;
-    const cambio = {...base, nombre, ...frec};
+    const cambio = {...base, nombre, resumenHoy, ...frec};
     const historial = nueva ? archivo.concat({...ya, desde:ya.desde || hoyISO(), hasta:hoyISO(), motivo:'cambiada', n:(ya.dias || []).length}) : archivo;
     return {cambio, metas:lista.map(x => x.id === ya.id ? cambio : x), historial};
   }
@@ -5196,10 +5205,16 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const archivada = (m, motivo) => Object.assign({}, m, { desde: m.desde || hoyISO(), hasta: hoyISO(), motivo, n: (m.dias || []).length });
     let pintar = null;
     const guardar = async (lista, archivo, boton) => {
+      const etiqueta = boton?.textContent;
       if(boton){ boton.disabled = true; boton.textContent = 'Guardando…'; }
       try { await guardarSencillas(lista, archivo); }
-      catch(err){ avisoBreve('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'); }
+      catch(err){
+        if(boton){ boton.disabled = false; boton.textContent = etiqueta; }
+        avisoBreve('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.');
+        return false;
+      }
       pintar();
+      return true;
     };
     // Crear o cambiar: en una pantalla propia, a todo lo ancho. El nombre y los días de la semana (como en las apps de hábitos)
     const editor = (destino, m, num) => {
@@ -5219,20 +5234,31 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       const crecer = () => { inp.style.height = 'auto'; inp.style.height = (inp.scrollHeight + 2) + 'px'; };
       inp.addEventListener('input', crecer); setTimeout(() => { crecer(); inp.focus(); }, 0);
       contadorCaracteres(inp);
+      const resumen = resumenDeSencilla(f, m);
       const leerFrecuencia = enlazarFrecuenciaSencilla(f);
       f.querySelectorAll('.ms-no').forEach(b => b.onclick = () => { cerrar(); pintar(); });
-      const guardarYCerrar = async (lista, archivo, boton) => { await guardar(lista, archivo, boton); cerrar(); };
+      const guardarYCerrar = async (lista, archivo, boton, cambio) => {
+        if(!await guardar(lista, archivo, boton)) return;
+        if(cambio) recordarResumenHoy(cambio, cambio.resumenHoy);
+        cerrar();
+      };
       f.querySelector('.ms-si').onclick = e => {
         const nombre = inp.value.replace(/\s+/g, ' ').trim();
         if(!nombre){ inp.focus(); return; }
         const frec = leerFrecuencia();
         if(!frec){ avisoBreve('Elige al menos un día.'); return; }
+        const resumenHoy = resumen.leer();
+        if(!resumenHoy) return;
         const d = datosSencillas();
-        if(!m){ guardarYCerrar(d.lista.slice(0, max).concat(Object.assign({ id: Date.now().toString(36), nombre, desde: hoyISO(), dias: [] }, frec)), d.archivo, e.currentTarget); return; }
+        if(!m){
+          const nueva = {id:Date.now().toString(36), nombre, resumenHoy, desde:hoyISO(), dias:[], ...frec};
+          guardarYCerrar(d.lista.slice(0, max).concat(nueva), d.archivo, e.currentTarget, nueva);
+          return;
+        }
         const ya = d.lista.find(x => x.id === m.id);
         if(!ya){ avisoBreve('Esta meta ya no está activa.'); return; }
-        const {metas, historial} = prepararCambioSencilla(ya, nombre, frec, f);
-        guardarYCerrar(metas, historial, e.currentTarget);
+        const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy);
+        guardarYCerrar(metas, historial, e.currentTarget, cambio);
       };
       // Archivar: directo (se puede recuperar desde el historial). Borrar: pregunta antes; deja de verse,
       // pero se guarda aparte (borrada: true) por si hiciera falta
@@ -5315,6 +5341,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const campo = f.querySelector('textarea'), error = f.querySelector('[role=alert]');
     campo.value = meta.nombre;
     contadorCaracteres(campo);
+    const resumen = resumenDeSencilla(f, meta);
     const crecer = () => { campo.style.height = 'auto'; campo.style.height = (campo.scrollHeight + 2) + 'px'; };
     campo.oninput = crecer;
     crecer();
@@ -5328,7 +5355,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       if(!frec){ error.textContent = 'Elige al menos un día.'; return; }
       const ya = actual();
       if(!ya){ error.textContent = 'Esta meta ya no está activa.'; return; }
-      const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f);
+      const resumenHoy = resumen.leer();
+      if(!resumenHoy) return;
+      const {cambio, metas, historial} = prepararCambioSencilla(ya, nombre, frec, f, resumenHoy);
       const boton = e.currentTarget;
       const controles = f.querySelectorAll('button,textarea,input');
       controles.forEach(c => c.disabled = true);
@@ -5336,6 +5365,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       error.textContent = '';
       try{
         await guardarSencillas(metas, historial);
+        recordarResumenHoy(cambio, resumenHoy);
+        actualizarMetasHoy();
       }catch(err){
         controles.forEach(c => c.disabled = false);
         boton.textContent = 'Guardar';
@@ -13763,6 +13794,7 @@ lo que haces cada día es lo que vas a ser.`;
       const ta = caja.querySelector('textarea');
       ta.value = mt.replace(/…$/, '');
       contadorCaracteres(ta);
+      const resumen = campoResumenHoy(caja.querySelector('.planta-edita-bt'), leerResumenHoy());
       ['click', 'keydown', 'touchend'].forEach(tipo => caja.addEventListener(tipo, e2 => e2.stopPropagation()));
       const ayuda = meta.previousElementSibling;
       if(ayuda?.classList.contains('meta-ayuda-resumen')) ayuda.hidden = true;
@@ -13771,16 +13803,103 @@ lo que haces cada día es lo que vas a ser.`;
       caja.querySelector('.ok').onclick = async () => {
         const texto = ta.value.replace(/\s+/g, ' ').trim();
         if(!texto){ ta.focus(); return; }
+        const metaHoy = resumen.leer();
+        if(!metaHoy) return;
         const bOk = caja.querySelector('.ok'); bOk.disabled = true; bOk.textContent = 'Guardando…';
         try {
-          const r = await api('/metaCorta', { texto });
+          const r = await api('/metaCorta', { texto, metaHoy });
           if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
+          recordarResumenHoy(null, metaHoy);
           render();
         } catch(err){ bOk.disabled = false; bOk.textContent = 'Guardar'; avisoBreve('No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'); }
       };
     };
     return meta;
   }
+  // Un nombre breve por meta para Inicio. No sustituye la descripción de 100 caracteres.
+  const MAX_RESUMEN_HOY = 20;
+  const limpiarResumenHoy = v => String(v || '').replace(/\s+/g,' ').trim();
+  function claveResumenHoy(meta){
+    return 'ma_resumen_hoy_' + JSON.stringify([state.me, meta ? meta.id : null]);
+  }
+  function origenResumenHoy(meta){
+    return meta ? meta.nombre : (state.gamifica?.datosFormulario?.metaTexto || textosCiclo().meta || '').trim();
+  }
+  function leerResumenHoy(meta){
+    const remoto = limpiarResumenHoy(meta ? meta.resumenHoy : state.gamifica?.datosFormulario?.metaHoy);
+    if(remoto && remoto.length <= MAX_RESUMEN_HOY) return remoto;
+    try {
+      const dato = JSON.parse(localStorage.getItem(claveResumenHoy(meta)));
+      if(dato && dato.origen === origenResumenHoy(meta) && dato.texto.length <= MAX_RESUMEN_HOY) return limpiarResumenHoy(dato.texto);
+    } catch(e){}
+    return '';
+  }
+  function recordarResumenHoy(meta, texto){
+    try {
+      localStorage.setItem(claveResumenHoy(meta), JSON.stringify({origen:origenResumenHoy(meta), texto}));
+    } catch(e){
+      if(!leerResumenHoy(meta)) avisoBreve('No se pudo conservar el resumen en este dispositivo.');
+    }
+  }
+  function abreviarParaInicio(texto){
+    const limpio = limpiarResumenHoy(texto);
+    if(limpio.length <= MAX_RESUMEN_HOY) return limpio;
+    // Solo en metas anteriores sin resumen. Se abrevia la vista, nunca la meta.
+    let breve = limpio.replace(/^(?:hacer |realizar )?(?:al menos |a las \d{1,2}:\d\d (?:el |la )?)/i,'').replace(/^(?:quiero |mi meta es )/i,'');
+    // Si cabe el objeto completo, «Preparar mi presentación» queda como «Mi presentación».
+    const objeto = breve.match(/^\S+(?:ar|er|ir) ((?:mi|mis|el|la|los|las|un|una) .+)/i);
+    if(objeto && objeto[1].length <= MAX_RESUMEN_HOY) breve = objeto[1];
+    else breve = breve.replace(/^(\S+) (?:el |la |mi |un |una )/i,'$1 ');
+    breve = breve.charAt(0).toUpperCase()+breve.slice(1);
+    if(breve.length <= MAX_RESUMEN_HOY) return breve;
+    const corte = breve.lastIndexOf(' ',MAX_RESUMEN_HOY-1);
+    return breve.slice(0, corte >= 10 ? corte : MAX_RESUMEN_HOY-1).replace(/[\uD800-\uDBFF]$/,'').trimEnd() + '…';
+  }
+  function campoResumenHoy(referencia, previo = ''){
+    const en = IDIOMA === 'en';
+    const zona = el('<div class="resumen-inicio"><label>' + (en ? 'Summary for Home (up to 20 characters)' : 'Resumen para Inicio (máximo 20 caracteres)')
+      + '<input type="text" required maxlength="' + MAX_RESUMEN_HOY + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '"></label><div role="alert"></div></div>').firstElementChild;
+    referencia.before(zona);
+    const campo = zona.querySelector('input'), aviso = zona.querySelector('[role=alert]');
+    campo.value = previo;
+    contadorCaracteres(campo);
+    campo.addEventListener('input', () => { campo.removeAttribute('aria-invalid'); aviso.textContent = ''; });
+    return {campo, leer(){
+      const valor = limpiarResumenHoy(campo.value);
+      if(valor && valor.length <= MAX_RESUMEN_HOY) return valor;
+      aviso.textContent = en ? 'Add a short summary to save.' : 'Escribe un resumen breve para poder guardar.';
+      campo.setAttribute('aria-invalid','true');
+      campo.focus();
+      zona.scrollIntoView({block:'center'});
+      return '';
+    }};
+  }
+  function resumenDeSencilla(f, meta){
+    const previo = meta ? leerResumenHoy(meta) : '';
+    const resumen = campoResumenHoy(f.querySelector('.ms-nombre-in + .cuenta-caracteres').nextElementSibling, previo);
+    const nueva = f.querySelector('.ms-sustituir input');
+    if(nueva) nueva.addEventListener('change', () => {
+      const c = resumen.campo;
+      if(nueva.checked && c.value === previo) c.value = '';
+      if(!nueva.checked && !c.value) c.value = previo;
+      c.dispatchEvent(new Event('input'));
+    });
+    return resumen;
+  }
+  function actualizarMetasHoy(lista = document.querySelector('.portada-metas-hoy')){
+    if(!lista) return;
+    const nombres = [];
+    const trimestre = metaFinalViaje();
+    if(trimestre.texto && !trimestre.hecho) nombres.push(leerResumenHoy() || abreviarParaInicio(metaVisibleTexto()));
+    sencillasActivas().forEach(m => nombres.push(leerResumenHoy(m) || abreviarParaInicio(m.nombre)));
+    lista.replaceChildren();
+    nombres.filter(Boolean).slice(0,3).forEach(nombre => {
+      const fila = document.createElement('li');
+      fila.textContent = nombre;
+      lista.appendChild(fila);
+    });
+  }
+
   function portadaInicio(ip){
     const en = IDIOMA === 'en', grupo = tienePlan('sesiones');
     const toca = tareaDelDia(), completa = !ip || ip.c;
@@ -13819,6 +13938,9 @@ lo que haces cada día es lo que vas a ser.`;
       en ? 'Log your day here, even if you did not practise. Tap the plant to see your week, commitments and notes.'
         : 'Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.',
       toca === 'a' || (toca === 'b' && tocaRecordarRegistro()));
+    const fecha = ahoraRegistro().toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
+    dia.insertAdjacentHTML('beforeend', '<time class="portada-fecha" datetime="' + hoyISO() + '">' + fecha + '</time><ul class="portada-metas-hoy"></ul>');
+    actualizarMetasHoy(dia.querySelector('.portada-metas-hoy'));
     dia.appendChild(registroDePortada());
     if(completa && !oculto('futuro')) dia.insertAdjacentHTML('beforeend', enlace('futuro', en ? 'My future self' : 'Mi yo del futuro'));
     let tarjetaGuia;
@@ -13904,13 +14026,12 @@ lo que haces cada día es lo que vas a ser.`;
     const tutor = '<svg class="planta-tutor" viewBox="0 0 600 640" aria-hidden="true"><rect x="390" y="150" width="16" height="302" rx="2" fill="#D8B26A" stroke="#8A6A2E" stroke-width="3"/>'
       + '<path d="M390 240 h16 M390 320 h16 M390 400 h16" stroke="#8A6A2E" stroke-width="3"/></svg>';
     const lazo = '<svg class="planta-tutor planta-lazo" viewBox="0 0 600 640" aria-hidden="true"><path d="M350 404 q26 -11 52 0 q-26 11 -52 0z" fill="none" stroke="#3E7A2E" stroke-width="5"/></svg>';
-    const en = IDIOMA === 'en', hoy = ahoraRegistro(), ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
+    const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
     const txtUlt = ultimo === 0 ? (en ? 'today' : 'hoy') : ultimo === 1 ? (en ? 'yesterday' : 'ayer')
       : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
-    const fecha = hoy.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
     const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
     const t = el('<div class="portada-registro"><button type="button" class="planta-fig" data-ir="sB" aria-label="' + (en ? 'Open my log' : 'Abrir Registro') + '">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</button>'
-      + '<div class="portada-hoy"><span class="portada-fecha">' + fecha + '</span>'
+      + '<div class="portada-hoy">'
       + '<button type="button" ' + (state.datosOk ? '' : 'disabled ') + 'class="portada-registra' + (ultimo === 0 ? ' al-dia' : '') + '" data-ir="registrar"><i data-ico=gota></i>' + accion + '</button>'
       + (txtUlt ? '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>' : '')
       + '</div></div>').firstElementChild;
@@ -16378,12 +16499,18 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       card.querySelector('#fmAtras').onclick = () => { fm.paso--; fmGuardar(); render(); };
       if(card.querySelector('#fmModificar')) card.querySelector('#fmModificar').onclick = () => { fm.modificando = true; fm.paso = 1; fmGuardar(); window.scrollTo(0,0); render(); };
       if(card.querySelector('#fmSinCambios')) card.querySelector('#fmSinCambios').onclick = () => { try { localStorage.removeItem(fmClave()); } catch(e){} state.fm = null; irAlPanel(); };
-      (card.querySelector('#fmEnviar') || {}).onclick = async (e) => {
+      if(vig) return;
+      const previo = fm.metaHoy ?? ((fm.seguir || fm.cambiar) ? leerResumenHoy() : '');
+      const resumen = campoResumenHoy(card.querySelector('.fm-error'), previo);
+      resumen.campo.addEventListener('input', () => { fm.metaHoy = resumen.campo.value; fmGuardar(); });
+      card.querySelector('#fmEnviar').onclick = async (e) => {
+        const metaHoy = resumen.leer();
+        if(!metaHoy) return;
         const b = e.currentTarget; b.disabled = true; b.innerHTML = ENVIANDO_HTML; const espera = document.createElement('p'); espera.style.cssText = 'text-align:center;font-size:13px;color:var(--ink-soft);margin:8px 0 0'; espera.textContent = 'Esto tarda unos segundos.'; b.insertAdjacentElement('afterend', espera); const tardanza = setTimeout(() => { espera.textContent = 'Está tardando más de lo normal. No cierres la app: en cuanto conteste el servidor, seguimos.'; }, 15000);
         try {
           const respuestas = {};
           fmParaEnviar().forEach(p => { respuestas[p.id] = fm.r[p.id]; });
-          await api('/formulario-app', { email: fm.email, respuestas });
+          await api('/formulario-app', { email: fm.email, respuestas, metaHoy });
           const hoy = new Date(); const iso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
           state.gamifica = state.gamifica || {}; state.gamifica.formulario = iso;
           try { localStorage.setItem('ma_form_ts_' + state.me, String(Date.now())); } catch(e){}
@@ -16398,7 +16525,9 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
           const pers = {};
           [['ciudad', '82527459'], ['genero', '1313109576'], ['edad', '838787571']].forEach(([k, id]) => { const v = String(fm.r[id] || '').trim(); if(v){ dfm[k] = v; pers[k] = v; } });
           try { localStorage.setItem('fm_personales_' + state.me, JSON.stringify(pers)); } catch(e){}
+          dfm.metaHoy = metaHoy;
           state.gamifica.datosFormulario = dfm;
+          recordarResumenHoy(null, metaHoy);
           try {
             const sinCambio = localStorage.getItem('meta_sin_cambio_' + state.me) === '1';   // tras lograr la meta: no cuenta como cambio
             if(!sinCambio) localStorage.setItem(claveMetaIntentos(), String(metaIntentosUsados() + 1));
