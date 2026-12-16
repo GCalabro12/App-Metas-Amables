@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.53 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.54 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1410,9 +1410,10 @@ body.riego-abierto .avisos-capa{z-index:9600}
 .ms-capa{color:#2B2B2B}.ms-capa textarea,.ms-capa input:not([type=checkbox]):not([type=radio]),.ms-capa select{color:#2B2B2B;-webkit-text-fill-color:#2B2B2B;background:#fff;caret-color:#2B2B2B}
 .ms-capa textarea::placeholder,.ms-capa input::placeholder{color:#8A8170;-webkit-text-fill-color:#8A8170}
 body.ms-capa-abierta{overflow:hidden}
-.ms-capa-in{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
-.ms-capa-cab{display:flex;align-items:center;gap:12px;margin:0 0 20px}.ms-capa-cab b{font:700 19px Nunito,serif;color:var(--ink)}
-.ms-capa-cab.ms-cab-col{flex-direction:column;align-items:flex-start;gap:14px}.ms-cab-col b{white-space:nowrap;font-size:clamp(17px,5.2vw,21px)}
+.ms-capa-in{max-width:520px;margin:0 auto;padding:4px 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ms-capa > header.top.cab-zona{margin:0 0 10px;padding-inline:clamp(10px,4vw,16px)}
+.ms-capa .cz-fila{max-width:520px;margin:auto;gap:clamp(5px,2vw,10px)}
+.ms-capa .cz-titulo{white-space:normal;text-wrap:balance}
 .ms-capa .ms-et{font-size:17px;margin:18px 0 8px}
 .ms-capa .ms-acciones{margin-top:22px}.ms-capa .ms-acciones button{padding:13px;font-size:16px}
 textarea.ms-nombre-in{display:block;width:100%;min-height:58px;resize:vertical;overflow:hidden;font:600 17px/1.35 Karla,sans-serif;padding:12px 14px;border:1.5px solid #D9CFB8;border-radius:12px;box-sizing:border-box}
@@ -3298,7 +3299,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.53';
+  const APP_VERSION = 'V18.54';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5105,13 +5106,17 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       + '<span>Cumplido: ' + (e.pct === null ? '—' : e.pct + ' %') + ' <small>(desde que la comenzaste)</small></span>';
   }
   // El calendario en su propia pantalla, a todo lo ancho; deslizando a los lados se pasa de mes
+  function cabeceraSencilla(capa, titulo, cerrar){
+    const cab = crearCabeceraZona(titulo, '#2E6B1F', 'btnVolverSencilla', cerrar);
+    cab.querySelector('.cz-atras').onclick = cerrar;
+    capa.prepend(cab);
+  }
   function abrirCalendarioSencilla(id, alCerrar){
     document.querySelectorAll('.ms-capa').forEach(x => x.remove());
     const hoy = ahoraRegistro(), ya = () => datosSencillas().lista.find(x => x.id === id);
     let y = hoy.getFullYear(), mes = hoy.getMonth();
     const m0 = ya(); if(!m0) return;
     const f = el('<div class="ms-capa ms-capa-cal' + (datosSencillas().lista.indexOf(m0) > 0 ? ' ms-b' : '') + '" role="dialog" aria-label="Calendario"><div class="ms-capa-in">'
-      + '<div class="ms-capa-cab"><button type="button" class="back-btn ms-cerrar">← Volver</button><b><i data-ico=calendario></i>Calendario</b></div>'
       + '<p class="ms-nombre">' + escapeAttr(m0.nombre) + '</p><p class="ms-cuenta"></p><div class="ms-cal"></div>'
       + '<p class="ms-desliza">Desliza a los lados para cambiar de mes.</p>' + LEYENDA_SENCILLA + '</div></div>').firstElementChild;
     document.body.appendChild(f);
@@ -5140,7 +5145,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mover(dx < 0 ? 1 : -1);
     }, { passive: true });
     f.classList.add('no-deslizar');
-    f.querySelector('.ms-cerrar').onclick = () => { f.remove(); document.body.classList.remove('ms-capa-abierta'); if(alCerrar) alCerrar(); };
+    cabeceraSencilla(f, 'Calendario', () => {
+      f.remove();
+      document.body.classList.remove('ms-capa-abierta');
+      if(alCerrar) alCerrar();
+    });
   }
   // El calendario de un mes, con los días marcados
   function mesSencillaHTML(m, y, mes){
@@ -5220,7 +5229,6 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const editor = (destino, m, num) => {
       document.querySelectorAll('.ms-capa').forEach(x => x.remove());
       const f = el('<div class="ms-capa' + (m && num === 2 ? ' ms-capa-2' : '') + '" role="dialog" aria-label="' + (m ? 'Cambiar' : 'Crear') + ' mi ' + TXT_SENCILLA.toLowerCase() + '"><div class="ms-capa-in">'
-        + '<div class="ms-capa-cab ms-cab-col"><button type="button" class="back-btn ms-no">← Volver</button><b>' + (m ? 'Cambiar' : 'Crear') + ' mi ' + TXT_SENCILLA.toLowerCase() + (m && num ? ' ' + num : '') + '</b></div>'
         + '<label class="ms-et" for="msNombre">¿Qué quieres hacer?</label><textarea id="msNombre" class="ms-input ms-nombre-in" rows="2" maxlength="90" placeholder="Ej.: beber 2 litros de agua, caminar 20 minutos…">' + escapeAttr(m ? m.nombre : '') + '</textarea>'
         + frecuenciaSencillaHTML(m)
         + (m ? OPCION_NUEVA_SENCILLA : '')
@@ -5236,7 +5244,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       contadorCaracteres(inp);
       const resumen = resumenDeSencilla(f, m);
       const leerFrecuencia = enlazarFrecuenciaSencilla(f);
-      f.querySelectorAll('.ms-no').forEach(b => b.onclick = () => { cerrar(); pintar(); });
+      const volver = () => { cerrar(); pintar(); };
+      cabeceraSencilla(f, (m ? 'Cambiar' : 'Crear') + ' mi ' + TXT_SENCILLA.toLowerCase() + (m && num ? ' ' + num : ''), volver);
+      f.querySelector('.ms-no').onclick = volver;
       const guardarYCerrar = async (lista, archivo, boton, cambio) => {
         if(!await guardar(lista, archivo, boton)) return;
         if(cambio) recordarResumenHoy(cambio, cambio.resumenHoy);
