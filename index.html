@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.35 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.36 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -408,6 +408,58 @@ button, input, textarea, select{ font-family:inherit; }
   .acceso-tabs button{ flex:1; border:none; background:none; border-radius:999px; padding:10px 8px; font-family:'Karla',sans-serif; font-size:15px; font-weight:700; color:var(--ink-soft); cursor:pointer; }
   .acceso-tabs button.activa{ background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.12); }
   .ciclo{ margin:0 0 6px; }
+/* Inicio: las tres preguntas y el grupo conservan su lugar durante todo el día. */
+.portada{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.portada-bloque{position:relative;min-width:0;margin:0;padding:14px 16px;border:0;border-radius:16px;background:var(--papel);color:var(--tinta);font:500 15px/1.35 Karla,sans-serif;overflow-wrap:anywhere}
+.portada .ciclo-meta{--papel:#EEF6E9;--tinta:#285F21;border:0!important}
+.portada-dia{--papel:#EEF4FB;--tinta:#204F82}
+.portada-progreso{--papel:#FFF1DE;--tinta:#91410E}
+.portada .ciclo-c{--papel:#E6D3AC;--tinta:#634315}
+.portada-bloque.actual{box-shadow:0 0 0 3px #FFD966,0 3px 14px #20183a24}
+.portada-bloque button{font-family:inherit;cursor:pointer;overflow-wrap:anywhere}
+.portada-cab{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+.portada-cab h2{flex:1;min-width:0;margin:0;color:inherit;font:900 clamp(17px,5.25vw,22px)/1.2 Nunito,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.portada .info-i{width:30px;height:36px;margin:-4px 0;color:inherit}
+.portada .mi-tx{color:inherit;opacity:1}
+.portada-enlace,.portada-fila,.portada-resumen{display:block;color:inherit;background:none;border:0;padding:0;width:100%;text-align:left;font:inherit}
+.portada-enlace{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;font-weight:800;line-height:1.25}
+.portada-enlace::after{content:"›";font-size:21px;line-height:1}
+.portada-linea{margin-top:10px;padding-top:10px;box-shadow:inset 0 1px #23234525}
+.portada .portada-pie{padding-top:6px;margin-bottom:-6px}
+.portada-fila{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:14px;font-weight:800}
+.portada .etiqueta-recibida{position:static;font-size:12px;line-height:1.3;white-space:normal}
+.portada .planta-meta{margin-top:5px}
+.portada .portada-registro{display:flex;align-items:center;gap:12px}
+.portada .planta-fig{width:min(27%,88px);border:0;background:transparent;padding:0}
+.portada .planta-fig img{width:100%;height:auto}
+.portada-hoy{flex:1;min-width:0;text-align:center}
+.portada-fecha{display:block;margin-bottom:6px;font-weight:700;font-size:14px}
+.portada-fecha::first-letter{text-transform:uppercase}
+.portada .portada-registra{display:flex;align-items:center;justify-content:center;gap:6px;background:#2F6094;color:white;font:800 16px/1.2 Karla,sans-serif;padding:9px 6px;min-height:44px;width:100%;border:0;border-radius:12px}
+.portada-registra .mi-tx{width:19px;height:19px;flex:none;margin:0}
+.portada .portada-registra.al-dia{background:#33783A}
+.portada .planta-ultimo{display:block;color:inherit;font-weight:700;font-size:13px;margin:5px 0 0;text-align:center}
+.portada .guia-semana{background:transparent!important;color:inherit}
+.portada .guia-semana .portada-cab{margin-bottom:4px;font-size:16px;font-weight:800;justify-content:space-between}
+.portada .guia-semana .ritual-guia{min-height:44px;margin:0;font-size:clamp(14px,4vw,16px)}
+.portada .guia-sub{justify-content:start;margin-bottom:8px}
+.portada .guia-cuerpo:not([hidden]){margin-top:12px}
+.portada .guia-cuerpo p{color:#1F3F66}
+.portada .guia-nueva{font:700 14px/1.3 Karla,sans-serif;animation:none;padding:6px 9px;border:0}
+.portada-avance{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:0;border:0;background:transparent;font:inherit;color:inherit}
+.portada-avance .planta-mini{width:23%;flex:none}
+.portada-avance .planta-mini svg{height:82px}
+.portada-avance strong{display:block;font-size:15px;text-wrap:balance;margin-bottom:3px}
+.portada-avance .planta-masinfo{margin-top:5px}
+.portada-atajos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.portada-atajos button{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:#ffffffb8;color:inherit;font:800 14px/1.18 Karla,sans-serif}
+.portada .portada-cab .portada-enlace{min-height:34px;font:inherit;letter-spacing:inherit}
+.portada .portada-cab .portada-enlace::after{display:none}
+.portada .portada-enlace:active,.portada .portada-resumen:active,.portada .portada-avance:active{opacity:.7}
+.portada-grupo-tx{font-weight:600;line-height:1.35}
+.portada-grupo-tx:empty{display:none}
+@media(max-width:350px){.portada-bloque{padding:12px}.portada .portada-registro{gap:7px}.portada .portada-registra{font-size:14px}}
+
   .fecha-hoy{ font-family:'Karla',sans-serif; font-size:13.5px; color:var(--ink-soft); margin-top:3px; }
   .no-mostrar{ display:flex; gap:8px; align-items:flex-start; font-size:13px; color:var(--ink-soft); margin-top:12px; cursor:pointer; }
   .no-mostrar input{ width:17px; height:17px; margin-top:1px; flex-shrink:0; }
@@ -3191,7 +3243,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.35';
+  const APP_VERSION = 'V18.36';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7621,10 +7673,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   // Oscurece la pantalla y va iluminando cada parte, con un globo que la explica
   function iniciarTour(){
     const PASOS = [
-      { s: '.ciclo-meta', t: 'a · Siembra tu meta', x: 'Empieza por aquí: rellena el formulario con <b>una meta importante para ti</b> este trimestre. Con tus respuestas preparamos tu guía.' },
-      { s: '.ciclo-a', t: 'b · Tu guía de esta semana', x: (tienePlan('guias') ? 'Cada lunes se abre tu guía de la semana, con prácticas pequeñas.' : 'El primer lunes de cada mes se abre tu guía, con prácticas pequeñas.') + ' Es el tutor de tu planta: léela con calma, o escúchala con <i data-ico=altavoz></i>Oír.' },
-      { s: '.ciclo-b', t: 'c · Registro y compromiso', x: 'Aquí miras tu emoción y tu entorno y <b>registras tu práctica</b>: así riegas tu meta' },
-      { s: '.ciclo-c', t: 'd · Grupo de apoyo', x: 'Con el Plan Guías + Grupo (guías cada lunes y un grupo de apoyo cada 15 días), cada lunes registras también tu compromiso de la semana.' }
+      { s: '.ciclo-meta', t: '¿Qué quiero conseguir?', x: 'Empieza por aquí. Define tu meta del trimestre para recibir tu guía.' },
+      { s: '.portada-dia', t: '¿Qué puedo hacer hoy?', x: 'Registra tu día, aunque hoy no hayas practicado. Aquí también encontrarás tu guía.' },
+      { s: '.portada-progreso', t: '¿Cómo me está yendo?', x: 'Mira cómo crece tu planta y consulta tu progreso.' },
+      { s: '.ciclo-c', t: 'Mi grupo de apoyo', x: 'Con el Plan Guías + Grupo (guías cada lunes y un grupo de apoyo cada 15 días), cada lunes registras también tu compromiso de la semana.' }
 
     ].filter((p, k) => document.querySelector(p.s) && !(k === 0 && metaHechaYa()));   // revisión 4.2: si el formulario ya está hecho, no se pide otra vez
     if(!PASOS.length) return;
@@ -10164,69 +10216,13 @@ lo que haces cada día es lo que vas a ser.`;
       if(nivelBtnPanel) nivelBtnPanel.onclick = () => { state.prevView = 'panel'; state.view = insigniasBloqueadas() ? 'planes' : 'perfil'; window.scrollTo(0,0); render(); };
 
       const sinSesiones = !tienePlan('sesiones');
-      const sinGuias = !tienePlan('guias');
-      const intentosMeta = limiteMetaIntentos() - metaIntentosUsados();
-      const practicaBloqueada = practicaAbiertaEsteMes();
-
       if(!state.panelSub){
 
 
         const avisos = tarjetasPlanHTML();
         if(avisos){ const a = el('<div class="avisos-plan">' + avisos + '</div>').firstElementChild; app.appendChild(a); activarTarjetasPlan(a); }
         try { const zv = document.createElement('div'); app.appendChild(zv); tarjetaVozPendiente(zv); } catch(e){}
-        const opciones = document.createElement('div');
-        opciones.className = 'ciclo';
-        const tx = textosCiclo();
-        const corto = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
-        const boton = (ir, clase, titulo, sub, extra, candado) =>
-          '<button type="button" class="opcion-inicio ciclo-btn tit-arriba ' + clase + '" data-ir="' + ir + '">'
-          + '<b class="ciclo-tit">' + titulo + '</b>'
-          + '<span class="opcion-tx"><small>' + sub + '</small>' + (extra || '') + '</span>'
-          + '<span class="opcion-flecha">' + (candado || '›') + '</span></button>';
-        // Orden de arriba abajo: primero la meta, después a → b → c → d
-        const metaHecha = !!(formularioEnviado() || state.guiaTexto || tx.meta);
-        const listaCiclo = (state.checkins && state.checkins[state.me]) || [];
-        const conVeces = listaCiclo.find(c => c.week === currentWeekShort && c.compromisoVeces) || listaCiclo.slice().reverse().find(c => c.compromisoVeces);
-        const vecesTx = conVeces ? '<i data-ico=repetir></i>' + conVeces.compromisoVeces + (Number(conVeces.compromisoVeces) === 1 ? ' vez' : ' veces') + (conVeces.week === currentWeekShort ? ' esta semana' : ' (última semana registrada)') : '';
-        const proxMes = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-        const subGuia = !state.guiaTexto
-          ? (formularioEnviado() ? '<i data-ico=espera></i>En breve tendrás tu guía' : 'Llegará cuando definas tu meta')
-          : guiaPendienteDeAbrir()
-            ? '<span class="guia-nueva"><i data-ico=destellos></i>' + (sinGuias ? 'No has leído la guía de este mes' : 'No has leído la guía de este lunes') + '</span>'
-            : '<i data-ico=libro></i>' + (sinGuias ? 'Guía del primer lunes de cada mes · próxima: ' + proximaGuiaMensual() : 'Tu guía de cada lunes');
-        const toca = tareaDelDia();
-        const act = k => (k === toca ? ' actual' : '');
-        // Con guía y sin candado, el paso «a» es la tarjeta azul «Tu guía de esta semana» (con su práctica)
-        const guiaEnTarjeta = !!state.guiaTexto && !practicaBloqueada;
-        // Paso b: la tarjeta «Registro y compromiso» (planta, clima y registrar); si no se puede, el botón de siempre
-        const botonB = boton('sB', 'ciclo-b' + act('b'), 'Registro y compromiso',
-                (tx.practica ? '<span class="ciclo-dato">' + escapeAttr(corto(tx.practica, 110)) + '</span>' : registraLunes() ? 'La defines en tu compromiso del lunes' : 'Marca cada día que la hagas')
-                + (vecesTx ? '<br><span style="font-weight:700">' + vecesTx + '</span>' : ''), '', false);
-        const ip = inicioProgresivo(), verC = !ip || ip.c, verD = !ip || ip.d;
-        opciones.innerHTML =
-          '<div role="button" tabindex="0" class="opcion-inicio ciclo-btn tit-arriba ciclo-meta' + (metaHecha ? ' hecha' : ' pendiente') + act('meta') + '" data-ir="s4">'
-          + '<b class="ciclo-tit">Tus metas' + (metaHecha ? '<span class="etiqueta-recibida">Rellenada</span>' + infoBoton('Aquí se guardan tus metas: tu <b>meta con guía</b>, definida para el ' + trimestreMeta()
-                + (sencillasActivas().length ? (sencillasActivas().length === 1 ? ', y tu <b>' + TXT_SENCILLA.toLowerCase() + '</b>' : ', y tus <b>' + sencillasActivas().length + ' ' + TXT_SENCILLAS.toLowerCase() + '</b>') : '') + '.'
-                + (limiteMetaIntentos() > 1 ? ' Puedes cambiar la meta hasta ' + limiteMetaIntentos() + ' veces por trimestre.' : '')) : '') + '</b>'
-          + '<span class="opcion-tx">'
-          + (metaHecha
-              ? '<span class="meta-etq">Tu meta del trimestre resumida</span><span class="meta-hueco"></span>'
-              : '<small style="font-weight:700"><i data-ico=alerta></i>Pendiente: empieza por aquí</small>')
-          + '</span><span class="opcion-flecha">›</span></div>'
-          + flechaAbajo
-          + (guiaEnTarjeta ? '<div class="hueco-guia-semana"></div>'
-             : boton('s3', 'ciclo-a' + (practicaBloqueada ? ' bloqueada' : '') + act('a'), 'Guía semanal', subGuia,
-                state.guiaTexto ? etiquetaLecturaGuia() : '', practicaBloqueada && '👑'))
-          + (verC ? flechaAbajo + '<div class="hueco-planta"></div><div class="hueco-progreso" style="margin-top:12px"></div>' : '')
-          + (!verD ? '' : flechaAbajo
-          // c y d juntos: el registro del lunes y, con el plan de sesiones, la próxima sesión
-          + boton('s1', 'ciclo-c' + (sinSesiones ? ' bloqueada' : '') + (act('c') || act('d')), 'Grupo de apoyo' + infoBoton('Con el <b>' + (MODO_IOS ? 'grupo de apoyo' : 'Plan Guías + Grupo') + '</b>, cada <b>lunes</b> haces tu compromiso de la semana (cuántas veces vas a practicar) y, además, nos vemos en grupo cada 15 días por videollamada para ayudarnos.'),
-                sinSesiones
-                  ? (MODO_IOS ? 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días, con tu facilitador.' : 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días. Plan Guías + Grupo')
-                  : [(registroPendienteEstaSemana() && [1, 2].includes(new Date().getDay())) ? '<i data-ico=lapiz></i><b>Compromiso pendiente:</b> aún no has dicho cuántas veces practicarás esta semana'
-                       : new Date().getDay() === 0 ? '<i data-ico=lapiz></i>Mañana toca tu registro de compromiso: ' + textoProximoLunes() : '',
-                     textoProximaSesion() ? '<span style="font-weight:700"><i data-ico=calendario></i>' + textoProximaSesion() + '</span>' : ''].filter(Boolean).join('<br>'), '', sinSesiones && '👑👑'))
-          + (true /* Utilidades ya está en la barra de abajo: no se repite en Inicio (26-11-2026, Gustavo) */ ? '' : '<button type="button" class="opcion-inicio ciclo-formacion" data-ir="util"><span class="ciclo-icono">' + iconoLlave() + '</span><span class="opcion-tx"><b>Utilidades' + infoBoton('Aquí tienes <b>Habla con Prácti</b> para preguntarle tus dudas, <b>formación</b>, <b>frases motivadoras</b> para compartir y <b>música</b> para tu práctica.') + '</b></span><span class="opcion-flecha">›</span></button>');
+        const ip = inicioProgresivo();
         try { if(ip && ip.d && !ip.grupo && !MODO_IOS && localStorage.getItem('inicio_grupo_aviso_' + state.me) !== '1'){
           const av = el('<div class="card" style="border:2px solid #93BF80;background:#EEF6E9"><p style="font-weight:800;margin:0 0 4px">Un apoyo para tu meta</p><p style="margin:0 0 10px;font-size:14.5px">Recuerda que existen grupos de apoyo que te ayudan a conseguir tu meta con facilidad, con encuentros quincenales.</p><button type="button" class="panel-link-btn av-grupo" style="width:100%;border:none;cursor:pointer;background:#6B9362">Conocer el grupo de apoyo</button><button type="button" class="link-quiet av-luego" style="display:block;margin:8px auto 0">Ahora no</button></div>').firstElementChild;
           const marcar = () => { try { localStorage.setItem('inicio_grupo_aviso_' + state.me, '1'); } catch(e){} };
@@ -10241,41 +10237,8 @@ lo que haces cada día es lo que vas a ser.`;
           aj.querySelector('.aj-luego').onclick = () => { marcarJ(); aj.remove(); };
           app.appendChild(aj);
         } } catch(e){}
-        app.appendChild(opciones);
-        try { const hp = opciones.querySelector('.hueco-progreso'); if(hp) hp.remove(); } catch(e){}   // la tarjeta de progreso ahora va dentro del paso C
+        app.appendChild(portadaInicio(ip));
         try { if(localStorage.getItem('tour_' + state.me) === 'pendiente' && state.view === 'panel'){ localStorage.setItem('tour_' + state.me, 'visto'); setTimeout(iniciarTour, 900); } } catch(e){}
-        // «Quiero hablar con Prácti» ya no sale en Inicio (10-11-2026, Gustavo): está en Utilidades
-        const irDestino = destino => {
-            if(destino === 'util'){ state.view = 'utilidades'; window.scrollTo(0,0); render(); return; }
-            if(destino === 'sB'){ state.prevView = 'panel'; state.view = 'practicaSemanal'; window.scrollTo(0,0); render(); return; }
-            if(destino === 's1' && sinSesiones){ state.prevView = 'panel'; state.view = 'planes'; window.scrollTo(0,0); render(); return; }
-            // Con el compromiso de esta semana pendiente, «Grupo de apoyo» lleva directo a hacerlo
-            if(destino === 's1' && registroPendienteEstaSemana()){ state.prevView = 'panel'; state.view = 'checkin'; state.regPaso = null; window.scrollTo(0,0); render(); return; }
-            state.panelSub = destino;
-            // (el intento de meta se cuenta al enviar el formulario de la app, no al abrir esta pantalla)
-            window.scrollTo(0,0);
-            render();
-        };
-        const huecoB = opciones.querySelector('.hueco-planta');
-        if(huecoB){
-          let tp = null; try { tp = tarjetaPlanta(() => irDestino('sB'), true); } catch(e){}
-          if(tp){ if(act('b') && tocaRecordarRegistro()) tp.classList.add('actual'); huecoB.replaceWith(tp); }
-          else huecoB.outerHTML = botonB;
-        }
-        opciones.querySelectorAll('.opcion-inicio').forEach(btn => {
-          btn.onclick = () => irDestino(btn.getAttribute('data-ir'));
-          if(btn.tagName === 'DIV') btn.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); irDestino(btn.getAttribute('data-ir')); } };
-        });
-        const huecoMeta = opciones.querySelector('.meta-hueco');
-        if(huecoMeta){ try { const bm = bloqueMetaCorta(); if(bm) huecoMeta.replaceWith(bm); else huecoMeta.remove(); } catch(e){ console.error('Meta en Inicio:', e); huecoMeta.remove(); } }
-        const hueco = opciones.querySelector('.hueco-guia-semana');
-        if(hueco){
-          try {
-            const tg = tarjetaGuiaSemana(() => irDestino('s3'), guiaPendienteDeAbrir() ? '<p class="ritual-tx"><span class="guia-nueva"><i data-ico=destellos></i>' + (tienePlan('guias') ? 'No has leído la guía de este lunes' : 'No has leído la guía de este mes') + '</span></p>' : '');
-            if(act('a')) tg.classList.add('actual');
-            hueco.replaceWith(tg);
-          } catch(e){ hueco.remove(); }
-        }
       } else if(state.panelSub === 's4'){
         // El icono (la hoja con la A), a la izquierda de «Metas», en un renglón y pegado al dibujo (el «Volver» ya va arriba)
         app.appendChild(el('<div class="metas-cab">' + badgeSeccion('cero', 'Metas') + '</div>'));
@@ -13058,8 +13021,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(objetivo.length > 260) objetivo = objetivo.slice(0, 257).replace(/\s+\S*$/, '') + '…';
     return { ejercicio, objetivo };
   }
-  // Paso «a» de Inicio: la guía de esta semana. alIr abre la guía como el antiguo botón «a · Guía semanal»
-  // Empieza plegada (solo el título) con «Ampliar ▼»; desplegada, «Reducir ▲» la pliega y el botón abre la guía semanal completa
+  // Desde Mi día se puede leer el resumen sin salir de Inicio.
   let guiaSemanaAbierta = false;
   // Botón ⓘ: al tocarlo explica la tarjeta en una ventanita, sin abrirla (26-10-2026, Gustavo)
   function infoBoton(html){ return '<span class="info-i" role="button" tabindex="0" aria-label="Más información" data-info="' + escapeAttr(html) + '">'
@@ -13081,15 +13043,15 @@ lo que haces cada día es lo que vas a ser.`;
     if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.stopPropagation(); abrirInfo(b.dataset.info || ''); }
   }, true);
 
-  function tarjetaGuiaSemana(alIr, extraHTML){
+  function tarjetaGuiaSemana(alIr){
     if(!state.me) return null;
     const pg = practicaDeLaGuia();
     let receta = ''; try { receta = recetaTexto(historiaGuardada('brecha')); } catch(e){}
-    const c = document.createElement('div'); c.className = 'card ritual-card guia-semana ciclo-a';
-    // La guía es el tutor (el palo) de la planta: la sostiene para que crezca recta y no se tuerza. Va en el azul de la guía
-    const icono = '<span class="guia-semana-ico">' + iconoCiclo('a') + '</span>';   // b · Tu guía de esta semana
-    c.innerHTML = '<p class="ritual-tit">Tu guía de esta semana' + infoBoton('Aquí tienes la guía de esta semana: lo que vas a trabajar y <b>tu práctica</b>. Toca «Guía resumida» para verla aquí mismo, o «Guía completa» para leerla entera.') + '</p>'
-      + '<div class="guia-sub">' + etiquetaLecturaGuia() + '</div>' + (extraHTML || '')
+    const c = document.createElement('div'); c.className = 'portada-linea guia-semana ciclo-a';
+    c.innerHTML = '<div class="portada-cab"><span><i data-ico=libro></i>' + (IDIOMA === 'en' ? 'My weekly guide' : 'Mi guía semanal') + '</span>' + infoBoton(IDIOMA === 'en' ? 'Read your full guide or see the summary here.' : 'Abre la guía completa o consulta aquí el resumen de tu práctica.') + '</div>'
+      + '<div class="guia-sub">' + (guiaPendienteDeAbrir()
+          ? '<button type="button" class="guia-nueva"><i data-ico=destellos></i>' + (IDIOMA === 'en' ? 'New guide available' : 'Nueva guía disponible') + '</button>'
+          : etiquetaLecturaGuia()) + '</div>'
       + '<div class="guia-acciones"><button type="button" class="ritual-guia">' + (IDIOMA === 'en' ? 'Full guide' : 'Guía completa') + '</button>'
       + '<button type="button" class="ritual-guia guia-resumen-btn" aria-controls="resumen-guia-inicio" aria-expanded="' + guiaSemanaAbierta + '">' + (IDIOMA === 'en' ? 'Guide summary' : 'Guía resumida') + '</button></div>'
       + '<div id="resumen-guia-inicio" class="guia-cuerpo"' + (guiaSemanaAbierta ? '' : ' hidden') + '><p class="ritual-sub">' + (IDIOMA === 'en' ? 'This is a summary of your weekly guide. Tap “Full guide” to read it in full.' : 'Esta es una versión resumida de tu guía semanal. Pulsa «Guía completa» para leerla entera.') + '</p>'
@@ -13100,15 +13062,8 @@ lo que haces cada día es lo que vas a ser.`;
                 : '<p class="ritual-tx"><i data-ico=enlace></i>Hazla siempre en el mismo momento, <b>justo después de algo que ya haces cada día</b> (por ejemplo, después del café). <button type="button" class="ritual-cambiar ritual-receta">Elegir mi disparador</button></p>')
       + '</div>';
     c.querySelector('.ritual-guia').onclick = e => { e.stopPropagation(); alIr(); };
-    // «Aún no has leído tu nueva guía» (15-11-2026, Gustavo): al tocarlo se abre directamente la guía de esta semana, desde el principio
     const nueva = c.querySelector('.guia-nueva');
-    if(nueva){
-      nueva.style.cursor = 'pointer'; nueva.setAttribute('role', 'button');
-      nueva.onclick = e => {
-        e.stopPropagation();
-        state.prevView = 'panel'; state.view = 'practicas'; window.scrollTo(0, 0); render();
-      };
-    }
+    if(nueva) nueva.onclick = alIr;
     const resumen = c.querySelector('.guia-resumen-btn');
     resumen.onclick = () => {
       guiaSemanaAbierta = !guiaSemanaAbierta;
@@ -13650,48 +13605,135 @@ lo que haces cada día es lo que vas a ser.`;
     };
     return meta;
   }
-  function tarjetaPlanta(alVer, conProgreso){
-    if(!state.me) return null;
+  function portadaInicio(ip){
+    const en = IDIOMA === 'en', grupo = tienePlan('sesiones');
+    const toca = tareaDelDia(), completa = !ip || ip.c;
+    const pendienteGrupo = grupo && registroPendienteEstaSemana();
+    const definida = !!(formularioEnviado() || state.guiaTexto || textosCiclo().meta);
+    const portada = document.createElement('div');
+    portada.className = 'ciclo portada';
+    const bloque = (clase, titulo, destino, ayuda, destacar) => {
+      const seccion = document.createElement('section');
+      seccion.className = 'portada-bloque ' + clase + (destacar ? ' actual' : '');
+      seccion.innerHTML = '<div class="portada-cab"><h2><button type="button" class="portada-enlace" data-ir="' + destino + '">' + titulo + '</button></h2>'
+        + (ayuda ? infoBoton(ayuda) : '') + '</div>';
+      portada.appendChild(seccion);
+      return seccion;
+    };
+    const enlace = (destino, texto) => '<button type="button" data-ir="' + destino + '" class="portada-enlace portada-linea portada-pie"><span>' + texto + '</span></button>';
+    const metas = bloque('ciclo-meta', en ? 'What do I want to achieve?' : '¿Qué quiero conseguir?', 's4',
+      en ? 'Define your quarterly goal, edit its summary and review your simple goals here.'
+        : 'Aquí puedes definir tu meta trimestral, modificar su resumen y consultar tus metas sencillas.', toca === 'meta');
+    const resumen = document.createElement('button');
+    resumen.type = 'button';
+    resumen.className = 'portada-resumen';
+    resumen.dataset.ir = 's4';
+    if(definida){
+      resumen.innerHTML = '<span class="portada-fila"><span>' + (en ? 'My quarterly goal' : 'Mi meta trimestral') + '</span><span class="etiqueta-recibida">' + (en ? 'Defined' : 'Rellenada') + '</span></span>';
+      const texto = bloqueMetaCorta();
+      if(texto) resumen.appendChild(texto);
+    } else {
+      resumen.classList.add('portada-enlace');
+      resumen.textContent = en ? 'Define my quarterly goal' : 'Definir mi meta trimestral';
+    }
+    metas.appendChild(resumen);
+    if(definida && completa && tienePlan('guias')) metas.insertAdjacentHTML('beforeend', enlace('contrato', '<i data-ico=documento></i>' + (en ? 'My personal commitment' : 'Mi compromiso personal')));
+
+    const dia = bloque('portada-dia', en ? 'What can I do today?' : '¿Qué puedo hacer hoy?', 'sB',
+      en ? 'Log your day here, even if you did not practise. Open your log to see your commitments and notes.'
+        : 'Registra tu día aunque no hayas hecho la práctica. En Registro y compromiso puedes consultar tu semana, tus compromisos y tus notas.',
+      toca === 'a' || (toca === 'b' && tocaRecordarRegistro()));
+    dia.appendChild(registroDePortada());
+    if(completa){
+      dia.insertAdjacentHTML('beforeend', enlace('sB', en ? 'Log and commitments' : 'Registro y compromiso'));
+      if(pendienteGrupo) dia.insertAdjacentHTML('beforeend', enlace('checkin', en ? 'Monday with my group' : 'Lunes con mi grupo'));
+    }
+    let tarjetaGuia;
+    if(state.guiaTexto && !practicaAbiertaEsteMes()){
+      try { tarjetaGuia = tarjetaGuiaSemana(() => ir('s3')); }
+      catch(e){ console.error('Guía en Inicio:', e); }
+    }
+    if(tarjetaGuia) dia.appendChild(tarjetaGuia);
+    else {
+      const aviso = state.guiaTexto ? (en ? 'Weekly guide' : 'Guía semanal')
+        : formularioEnviado() ? (en ? 'Your guide will be ready soon' : 'En breve tendrás tu guía')
+        : (en ? 'Your guide will arrive once you set your goal' : 'Tu guía llegará cuando definas tu meta');
+      const guia = el(enlace(definida ? 's3' : 's4', '<i data-ico=libro></i>' + aviso)).firstElementChild;
+      guia.classList.add('ciclo-a');
+      dia.appendChild(guia);
+    }
+
+    const progreso = bloque('portada-progreso', en ? 'How am I doing?' : '¿Cómo me está yendo?', 'progreso',
+      en ? 'See your plant, your mountain and your annual reviews in Progress.' : 'En Progreso puedes ver tu planta, tu montaña y tus resúmenes anuales.', false);
+    progreso.appendChild(avanceDePortada());
+    if(completa) progreso.insertAdjacentHTML('beforeend', '<div class="portada-atajos portada-linea">'
+      + '<button type="button" data-ir="calendarioPracticas">' + (en ? 'My calendar' : 'Mi calendario') + '</button>'
+      + '<button type="button" data-ir="historial">' + (en ? 'Goal history' : 'Historial de metas') + '</button></div>');
+
+    if(!ip || ip.d){
+      const apoyo = bloque('ciclo-c', en ? 'My support group' : 'Mi grupo de apoyo', 's1',
+        en ? 'Make a weekly commitment and meet your group every two weeks.'
+          : 'Cada lunes puedes compartir tu compromiso semanal. Cada 15 días nos reunimos por videollamada.', toca === 'c' || toca === 'd');
+      const sesion = grupo && textoProximaSesion();
+      const texto = grupo ? [
+        (pendienteGrupo && [1,2].includes(new Date().getDay())) ? '<i data-ico=lapiz></i>' + (en ? 'Weekly commitment pending' : 'Compromiso semanal pendiente')
+          : new Date().getDay() === 0 ? '<i data-ico=lapiz></i>Mañana toca tu registro de compromiso: ' + textoProximoLunes() : '',
+        sesion ? '<i data-ico=calendario></i>' + sesion : ''
+      ].filter(Boolean).join('<br>') : (MODO_IOS ? 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días, con tu facilitador.' : 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días. Plan Guías + Grupo');
+      apoyo.insertAdjacentHTML('beforeend', '<button type="button" class="portada-resumen portada-grupo-tx" data-ir="s1">' + (texto || (en ? 'View my group' : 'Ver mi grupo')) + '</button>');
+    }
+
+    function ir(destino){
+      if(destino === 'registrar'){ abrirMomentoRiego(); return; }
+      if(destino === 's1' && !grupo) destino = 'planes';
+      if(destino === 's1' && pendienteGrupo) destino = 'checkin';
+      if(destino === 'checkin') state.regPaso = null;
+      if(destino === 's1' || destino === 's3' || destino === 's4') state.panelSub = destino;
+      else {
+        state.prevView = 'panel';
+        state.view = destino === 'sB' ? 'practicaSemanal' : destino;
+      }
+      window.scrollTo(0,0);
+      render();
+    }
+    portada.querySelectorAll('button[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+    return portada;
+  }
+
+  function avanceDePortada(){
+    const en = IDIOMA === 'en', hoy = ahoraRegistro();
+    let dias = 0;
+    for(let d = lunesDe(hoy); d <= hoy; d.setDate(d.getDate()+1)) if(tieneRegistroEnFecha(d)) dias++;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'portada-avance'; b.dataset.ir = 'progreso';
+    const semana = en ? (dias === 1 ? ' day logged this week' : ' days logged this week') : (dias === 1 ? ' día con registro' : ' días con registro');
+    const periodo = en ? '' : ' esta semana';
+    let mini = '', hojas = '';
+    try {
+      const dm = datosMontana(), trimestre = dm.bancal(dm.actual);
+      mini = '<span class="planta-mini" aria-hidden="true">' + plantaSVG(trimestre, 12, false) + '</span>';
+      hojas = trimestre.hojas + (en ? (trimestre.hojas === 1 ? ' leaf' : ' leaves') + ' on your plant' : (trimestre.hojas === 1 ? ' hoja' : ' hojas') + ' en tu planta trimestral');
+    } catch(e){ console.error('Planta trimestral:', e); }
+    b.innerHTML = mini + '<span>' + (state.datosOk ? '<strong>' + dias + semana + periodo + '</strong>' + hojas : '') + '<span class="planta-masinfo">' + (en ? 'View my progress ›' : 'Ver mi progreso ›') + '</span></span>';
+    return b;
+  }
+
+  function registroDePortada(){
     const e = estadoPlanta();
     // El tutor (el palo junto a la planta) es la guía semanal: la sostiene para que crezca recta y no se tuerza
     const tutor = '<svg class="planta-tutor" viewBox="0 0 600 640" aria-hidden="true"><rect x="390" y="150" width="16" height="302" rx="2" fill="#D8B26A" stroke="#8A6A2E" stroke-width="3"/>'
       + '<path d="M390 240 h16 M390 320 h16 M390 400 h16" stroke="#8A6A2E" stroke-width="3"/></svg>';
     const lazo = '<svg class="planta-tutor planta-lazo" viewBox="0 0 600 640" aria-hidden="true"><path d="M350 404 q26 -11 52 0 q-26 11 -52 0z" fill="none" stroke="#3E7A2E" stroke-width="5"/></svg>';
-    // Accesos independientes al registro y a la planta del trimestre.
-    const pendiente = tocaRecordarRegistro();
-    const dUlt = diasDesdeUltimoRegistro(), txtUlt = dUlt === 0 ? 'hoy' : dUlt === 1 ? 'ayer' : dUlt <= 30 ? 'hace ' + dUlt + ' días' : '';
-    const estadoReg = (!pendiente ? '' : '<p class="planta-reg-lista">Te falta registrar tu emoción, tu entorno o tu práctica.</p>')
-      + (txtUlt ? '<p class="planta-ultimo' + (pendiente ? ' atras' : '') + '">Último registro: ' + txtUlt + '</p>' : '');
-    let progresoTxt = '';
-    if(conProgreso){
-      let sr = 0, mini = '';
-      try {
-        const dm = datosMontana(), trimestre = dm.bancal(dm.actual);
-        sr = trimestre.semanas.filter(w => w.dias > 0).length;
-        mini = plantaSVG(trimestre, 12, false);
-      } catch(e){ console.error('Planta trimestral:', e); }
-      progresoTxt = '<button type="button" class="planta-prog"><span class="planta-mini" aria-hidden="true">' + mini + '</span>'
-        + '<span>En tu planta trimestral llevas<br><b>' + sr + (sr === 1 ? ' semana' : ' semanas') + '</b> registrando.<span class="planta-masinfo">Más info ›</span></span></button>';
-    }
-    const t = el('<div class="card planta-card ciclo-b"><div class="registro-superior" role="button" tabindex="0"><b class="planta-tit">Registro y compromiso' + infoBoton('Aquí <b>registras cada día</b> tus sentimientos, tu entorno y si hiciste tu práctica: así riegas tu meta. Toca la parte superior para ver tu semana, tu compromiso y tu calendario.') + '</b>'
-      + '<div class="planta-fila"><span class="planta-fig" title="El tutor de tu planta es tu guía semanal">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</span>'
-      + '<div class="planta-tx">' + estadoReg + '</div></div></div>' + progresoTxt
-      + '</div>').firstElementChild;
-    const superior = t.querySelector('.registro-superior');
-    if(alVer){
-      superior.onclick = alVer;
-      superior.onkeydown = ev => {
-        if(ev.target === superior && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); alVer(); }
-      };
-    }
-    const inferior = t.querySelector('.planta-prog');
-    if(inferior) inferior.onclick = () => {
-      state.view = 'progreso';
-      window.scrollTo(0, 0);
-      render();
-      const planta = app.querySelector('.mont-card.planta-fondo');
-      if(planta) planta.scrollIntoView({block:'start'});
-    };
+    const en = IDIOMA === 'en', hoy = ahoraRegistro(), ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
+    const txtUlt = ultimo === 0 ? (en ? 'today' : 'hoy') : ultimo === 1 ? (en ? 'yesterday' : 'ayer')
+      : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
+    const fecha = hoy.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
+    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
+    const t = el('<div class="portada-registro"><button type="button" class="planta-fig" data-ir="sB" aria-label="' + (en ? 'Log and commitments' : 'Registro y compromiso') + '">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</button>'
+      + '<div class="portada-hoy"><span class="portada-fecha">' + fecha + '</span>'
+      + '<button type="button" ' + (state.datosOk ? '' : 'disabled ') + 'class="portada-registra' + (ultimo === 0 ? ' al-dia' : '') + '" data-ir="registrar"><i data-ico=gota></i>' + accion + '</button>'
+      + (txtUlt ? '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>' : '')
+      + '</div></div>').firstElementChild;
     // El primer momento del día en que ya está regada: «crece»; si venía de varios días sin agua, «revive»
     try {
       if(diasSinPractica() === 0){
