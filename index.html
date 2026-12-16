@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.01 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.02 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3162,7 +3162,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.01';
+  const APP_VERSION = 'V18.02';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -9580,7 +9580,6 @@ lo que haces cada día es lo que vas a ser.`;
     // Si una pantalla falla (por ejemplo en un móvil con un navegador antiguo), en vez de quedarse en blanco
     // se ve un aviso con el error y un botón para mandárselo a Gustavo por WhatsApp (23-10-2026, caso de Rosa)
     try { renderVista(); } catch(err){ console.error('Error al pintar la pantalla:', err); pintarErrorPantalla(err); return; }
-    if(document.getElementById("fondoVivo")) pintarSol();
     try { ojosEnContrasenas(app); } catch(e){}
     try { const hero = app.querySelector('.brand-hero'); if(hero && !hero.dataset.toques){ hero.dataset.toques = '1'; hero.addEventListener('click', toqueLogoVersion); } } catch(e){}
     try { cabeceraDeZona(); } catch(e){ console.error('Cabecera de zona:', e); }
@@ -9593,6 +9592,7 @@ lo que haces cada día es lo que vas a ser.`;
     try { anotarVisita(); } catch(e){}
     try { resumenGrowPanel(); } catch(e){}
     try { botonesMenuConAvatar(); } catch(e){}
+    if(document.getElementById("fondoVivo")) pintarSol();
     // Sello «by Práctica Integral»: en la pantalla de entrada y abajo del todo en Inicio
     // Abajo de Inicio ya no van Instagram, versión ni sellos: están en Perfil y ajustes → Acerca de (26-11-2026, Gustavo)
     // Privacidad y Términos de uso (26-11-2026, Gustavo): solo en la entrada y en Perfil y ajustes, no en todas las pantallas
@@ -14408,10 +14408,13 @@ lo que haces cada día es lo que vas a ser.`;
       const cab = app.querySelector('header.top');
       const radioAlto = 28;
       const espacio = 72;
-      if(cab) cab.style.marginBottom = Math.round(espacio)+'px';
       const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
+      // Reservar sitio para los anillos entre «Registra» y la primera tarjeta.
+      const registro = altura<0 && document.querySelector('.registra-flota:not([hidden])');
+      const saturnoY = Math.max(cima+15, registro ? registro.getBoundingClientRect().bottom+20 : 0);
+      if(cab) cab.style.marginBottom = Math.max(espacio,espacio/2+saturnoY-cima+20)+'px';
       fondo.classList.toggle('nocturno',altura<0);
-      fondo.querySelector('.fi-saturno').setAttribute('transform','translate('+w*.79+' '+(cima-6)+') rotate(-24) scale(.8)');
+      fondo.querySelector('.fi-saturno').setAttribute('transform','translate('+w*.79+' '+saturnoY+') rotate(-24) scale(.8)');
       animarCometa(fondo,cima);
       animarNubes(fondo,cima,w,h,escala);
       const giro = Math.cos(Math.PI*fase);
