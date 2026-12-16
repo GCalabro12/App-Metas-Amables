@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.51 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.52 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1995,11 +1995,14 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .planta-fondo{position:relative;overflow:hidden;background:#FFF8F0}
 .planta-dibujo{position:relative;display:flex;justify-content:center;padding-bottom:10px}
 .planta-dibujo > svg{max-width:100%;height:auto}
-.planta-info{position:absolute;top:14px;left:0}
-.planta-info .info-i{width:42px;height:42px;margin:0;color:#2F5F96}
-.planta-ley{position:absolute;top:18px;right:0;display:flex;align-items:center;gap:5px;font:800 14px Karla,sans-serif;color:#222;text-shadow:0 0 3px #FFFCF5,0 0 3px #FFFCF5}
-.planta-ley span{width:min-content;line-height:1.1}
-@media(max-width:350px){.planta-ley{top:4px;flex-direction:column;gap:1px;font-size:clamp(11px,4vw,13px)}}
+.planta-ley{margin:0 auto 6px;text-align:center;font:700 clamp(14px,4vw,16px)/1.4 Karla,sans-serif;color:#273524}
+.planta-ley span,.planta-info{white-space:nowrap}
+.planta-ley svg{vertical-align:middle}
+.planta-info{background:none;border:0;color:#214E82;padding:6px 2px;font:inherit;text-decoration:underline;cursor:pointer}
+.planta-cartel[role=button]{cursor:pointer}
+.planta-cartel:focus-visible rect{stroke:#ffca28;stroke-width:3}
+.planta-abeja{pointer-events:none;transform:translateX(-40px)}
+@media(prefers-reduced-motion:reduce){.planta-abeja{display:none}}
 .planta-escena{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .planta-fondo > :not(.planta-escena){position:relative;z-index:1}
 .mont-ley{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;font-size:12.5px;color:var(--ink-soft)}
@@ -3286,7 +3289,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.51';
+  const APP_VERSION = 'V18.52';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6336,6 +6339,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     document.body.appendChild(capa);
     const cerrar = () => capa.remove();
     capa.querySelector('.planta-compa-x').onclick = cerrar;
+    activarPlanta(capa, cerrar);
     capa.onclick = e => { if(e.target === capa) cerrar(); };
   }
   function soyModerador(){
@@ -13282,19 +13286,13 @@ lo que haces cada día es lo que vas a ser.`;
       b = document.createElement('button');
       b.type = 'button'; b.className = 'registra-flota';
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" fill="currentColor"/></svg><span>Registra</span>';
-      b.onclick = () => {
-        const capa = document.querySelector('.riego-capa');
-        if(capa){ const s = capa.querySelector('.rp-seccion'); if(s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-        abrirMomentoRiego();
-      };
+      b.onclick = () => abrirMomentoRiego();
       document.body.appendChild(b);
     }
     const riego = !!document.querySelector('.riego-capa');
-    // Solo en Inicio (26-11-2026, Gustavo); mientras está abierta la ventana de registrar, sigue como siempre
     const fuera = !state.me || state.view !== 'panel' || !!state.panelSub || state.menuOpen || !!document.querySelector('.mostrar-capa');
     const pendiente = tocaRecordarRegistro();
-    const seccion = riego && document.querySelector('.riego-capa .rp-seccion');
-    b.hidden = !pendiente || (riego ? !seccion || seccion.getBoundingClientRect().bottom > 80 : fuera);
+    b.hidden = riego || fuera || !pendiente;
     const registro = document.querySelector('.ps-registra');
     if(registro){
       registro.hidden = !state.datosOk;
@@ -13352,10 +13350,6 @@ lo que haces cada día es lo que vas a ser.`;
     document.body.appendChild(capa);
     document.body.classList.add('riego-abierto');
     try { botonRegistra(); } catch(err){}
-    // El botón rojo «Registra» vuelve a salir al bajar, y lleva otra vez a «Tu meta con guía»
-    try {
-      capa.addEventListener('scroll', botonRegistra, { passive: true });
-    } catch(err){}
     // Arriba: a qué hora avisa el móvil, con «Cambiar» (o «Activar el aviso» si no lo tiene)
     try { pintarHoraAviso(capa.querySelector('.rp-hora'), true); } catch(e){ console.error('Hora del aviso:', e); }
     // Orden (15-11-2026, Gustavo): 1) tu meta con guía, 2) tus metas sencillas, 3) tu entorno y tus sentimientos
@@ -14998,6 +14992,72 @@ lo que haces cada día es lo que vas a ser.`;
       + '</svg>';
     return sencilla ? s.replace(/<!--obj-->[\s\S]*?<!--\/obj-->/g, '') : s;
   }
+  function activarPlanta(raiz, cerrar){
+    const cartel = raiz.querySelector('.planta-cartel');
+    if(!cartel) return;
+    const svg = cartel.ownerSVGElement;
+    svg.setAttribute('role','group');
+    cartel.setAttribute('role','button');
+    cartel.setAttribute('tabindex','0');
+    cartel.setAttribute('aria-label', IDIOMA === 'en' ? 'Open my weekly guide' : 'Abrir mi guía semanal');
+    const abrirGuia = () => {
+      if(cerrar) cerrar();
+      state.view = 'panel';
+      state.panelSub = 's3';
+      window.scrollTo(0,0);
+      render();
+    };
+    cartel.onclick = abrirGuia;
+    cartel.onkeydown = e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abrirGuia(); }
+    };
+    // Las flores se dibujan en el orden de las semanas, de abajo arriba.
+    const flores = Array.from(svg.querySelectorAll('.planta-flor'));
+    if(!flores.length || !svg.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const abeja = document.createElementNS(svg.namespaceURI, 'g');
+    abeja.setAttribute('class','planta-abeja');
+    abeja.setAttribute('aria-hidden','true');
+    abeja.innerHTML = `<g stroke="#452615" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 -2l5 2-5 2M-4 3l-2 4M0 4l-1 4M4 3l2 4" fill="#452615"/>
+      <g class="planta-alas" fill="#D9F5FF" stroke="#5288A4"><path d="M0 -3C-14 -14 2 -17 1 -4Z"/><path d="M1 -3C7 -19 17 -8 3 -2Z"/></g>
+      <ellipse cx="2" rx="8" ry="5.6" fill="#FFC727"/>
+      <path d="M-1 -5Q2 0 -1 5L2 5Q5 0 2 -5ZM5 -5Q8 0 5 5Q14 0 5 -5" fill="#452615"/>
+      <path d="M-8 -4Q-9 -9 -12 -8M-5 -4Q-5 -9 -7 -10" fill="none"/>
+      <circle cx="-6" cy="0" r="5.5" fill="#FFDA44"/>
+      <circle cx="-8" cy="-1" r="1.25" fill="#331F12"/><circle cx="-8.4" cy="-1.5" r=".55" fill="white" stroke="none"/>
+      <circle cx="-4.8" cy="1" r="1.2" fill="#FF946A" stroke="none"/><path d="M-10 2Q-8 4 -7 2" fill="none"/>
+    </g>`;
+    svg.appendChild(abeja);
+    const destinos = flores.map(flor => {
+      const m = flor.transform.baseVal.getItem(0).matrix;
+      return {x:m.e, y:m.f-12};
+    });
+    let x = svg.viewBox.baseVal.width + 18, y = destinos[0].y + 22;
+    const ruta = [], giros = [];
+    destinos.push({x:-18, y:destinos[destinos.length-1].y-24});
+    destinos.forEach(({x:finX, y:finY}, i) => {
+      const dx = finX-x, dy = finY-y;
+      const sentido = dx > 0 ? -1 : 1;
+      const paso = (px,py) => {
+        ruta.push({transform:'translate('+px+'px,'+py+'px)'});
+        giros.push({transform:'scaleX('+sentido+')',easing:'steps(1,end)'});
+      };
+      // Arco suave y una breve pausa sobre cada flor.
+      const n = Math.ceil(Math.hypot(dx,dy)/9)+6;
+      for(let j=0; j<=n; j++){
+        const t = j/n, u = t*t*(3-2*t);
+        paso(x+dx*u, y+dy*u-18*Math.sin(Math.PI*t));
+      }
+      x=finX; y=finY;
+      if(i<flores.length) for(let j=1; j<=10; j++) paso(x, y+2*Math.sin(j*Math.PI/5));
+    });
+    const tiempo = {delay:350, duration:ruta.length*80};
+    abeja.animate(ruta, tiempo);
+    abeja.firstElementChild.animate(giros, tiempo);
+    abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.45)'}],
+      {delay:tiempo.delay, duration:80, iterations:ruta.length, direction:'alternate'});
+  }
+
   function plantaSVG(b, paso, etiquetas, semanasMostrar = 0){
     // En Inicio (sin etiquetas) solo se dibuja hasta la semana de ahora y dos más, para que la planta no quede con un palo vacío
     if(!etiquetas && !semanasMostrar){ const hasta = b.semanas.reduce((m, s, j) => (s.dias > 0 || s.hoy) ? j : m, 0); b = Object.assign({}, b, { semanas: b.semanas.slice(0, Math.min(b.semanas.length, hasta + 3)) }); }
@@ -15084,7 +15144,7 @@ lo que haces cada día es lo que vas a ser.`;
           + '<path d="M' + sx.toFixed(1) + ' ' + y + ' L' + (sx + a * 0.85).toFixed(1) + ' ' + y + '" stroke="#8FC35A" stroke-width="1"/></g>';
         if(w.cumple){
           const r = etiquetas ? 7 : 3.4;
-          s += '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')">' + [0, 72, 144, 216, 288].map(g => '<ellipse cx="0" cy="' + (-r * 0.62).toFixed(1) + '" rx="' + (r * 0.42).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="#F58FB3" stroke="#E5689A" stroke-width=".6" transform="rotate(' + g + ')"/>').join('')
+          s += '<g class="planta-flor" transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')">' + [0, 72, 144, 216, 288].map(g => '<ellipse cx="0" cy="' + (-r * 0.62).toFixed(1) + '" rx="' + (r * 0.42).toFixed(1) + '" ry="' + (r * 0.62).toFixed(1) + '" fill="#F58FB3" stroke="#E5689A" stroke-width=".6" transform="rotate(' + g + ')"/>').join('')
             + '<circle r="' + (r * 0.32).toFixed(1) + '" fill="#FFD95E"/><circle cx="' + (-r * 0.1).toFixed(1) + '" cy="' + (-r * 0.1).toFixed(1) + '" r="' + (r * 0.12).toFixed(1) + '" fill="#FFF3B8"/></g>';
         }
       } else if(w.hoy){
@@ -15464,7 +15524,10 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + (dm ? '<div class="prog-vol"><button type="button" id="volMenos" aria-label="Bajar la música">−</button><input type="range" id="montVol" min="0" max="100" step="5" value="' + Math.round(volumenMontana() * 100) + '" aria-label="Volumen de la música de la montaña (a cero, sin música)"><button type="button" id="volMas" aria-label="Subir la música">+</button></div>' : '') + '</div>'
       + (dm ? BOTON_CUENTO : '')   // el cuento, arriba del todo (6-12-2026, Gustavo)
       + (dm ? ''
-        + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p><div class="planta-dibujo"><span class="planta-ley"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg><span>= una semana</span></span>' + plantaSVG(dm.bancal(dm.actual), 30, true) + '<span class="planta-info">' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>') + '</span></div></div>'
+        + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p>'
+        + '<p class="planta-ley"><span>' + (IDIOMA === 'en' ? 'Each' : 'Cada') + ' <svg width="20" height="14" viewBox="0 0 20 14" role="img" aria-label="hoja"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg></span> '
+        + (IDIOMA === 'en' ? 'represents one week.' : 'representa una semana.') + ' <button type="button" class="planta-info">' + (IDIOMA === 'en' ? '(More info)' : '(Más info)') + '</button></p>'
+        + '<div class="planta-dibujo">' + plantaSVG(dm.bancal(dm.actual), 30, true) + '</div></div>'
         + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el nivel ' + (dm.nivel + 1) + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li><li style="margin-top:10px">' + infoTrimestres + '</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
         + (dm.nivel < 4 ? '<p class="mont-sub" style="font-size:13px">' + (IDIOMA === 'en' ? 'Badges change on January 1. ' : 'Las insignias cambian el 1 de enero. ') + infoTrimestres + '</p>' : '') + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
@@ -15479,6 +15542,9 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + '<div id="progCal"></div>'
       + '<button type="button" class="panel-link-btn" id="progHist" style="width:100%;border:2px solid #C0392B;background:#fff;color:#A93226;cursor:pointer;margin:12px 0 0">Mi historial de metas</button>'
       + '</div>').firstElementChild;
+    if(dm){
+      caja.querySelector('.planta-info').onclick = () => abrirInfo('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>');
+    }
     const datos = caja.querySelectorAll('.progreso-dato');
     datos.forEach(b => {
       const panel = caja.querySelector('#' + b.getAttribute('aria-controls'));
@@ -15529,6 +15595,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       if(!montanaSinMusica() && !otraMusica) sonarMontana();
     }
     app.appendChild(caja);
+    if(dm) activarPlanta(caja);
   }
   // ===== Barra de abajo: Inicio · Viaje · Progreso · Descubre =====
   // En lugar de «☰ Menú»: un círculo con la persona (su avatar o sus iniciales, p. ej. «GC»)
