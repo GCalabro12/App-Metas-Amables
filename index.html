@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.10 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.11 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3171,7 +3171,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.10';
+  const APP_VERSION = 'V18.11';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14553,9 +14553,9 @@ lo que haces cada día es lo que vas a ser.`;
       + '<g class="fi-nube"><rect width="120" height="10" rx="5" opacity=".35" transform="skewX(-25)"/><rect x="40" y="16" width="70" height="7" rx="3.5" opacity=".28" transform="skewX(-25)"/></g>'
       + '<g class="fi-nube"><rect width="110" height="9" rx="4.5" opacity=".3" transform="skewX(-25)"/></g>'
       + '<g class="fi-nube"><rect width="90" height="8" rx="4" opacity=".25" transform="skewX(-25)"/></g></g>'
-      // Un avión de vez en cuando, con su estela
-      + '<g class="fi-avion"><line x1="12" y1="0" x2="120" y2="0" stroke="url(#fiEstela)" stroke-width="2.4" stroke-linecap="round"/>'
-      + '<path d="M-10 0 Q-9 -2.6 -4 -2.6 L9 -2 Q12 -1 12 0 Q12 1 9 1.6 L-4 2.2 Q-9 2.2 -10 0 Z" fill="#F6F1FF"/><path d="M0 -1 L5 -9 L8 -9 L6 -1 Z M1 1.5 L6 8 L8.5 8 L6.5 1.5 Z M8 -2 L11 -6 L12.5 -6 L11.5 -1 Z" fill="#D9CCF7"/></g>'
+      // Reflejar el vuelo y la estela de izquierda a derecha sin cambiar la altura.
+      + '<g transform="translate(400 0) scale(-1 1)"><g class="fi-avion"><line x1="12" y1="0" x2="120" y2="0" stroke="url(#fiEstela)" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<path d="M-10 0 Q-9 -2.6 -4 -2.6 L9 -2 Q12 -1 12 0 Q12 1 9 1.6 L-4 2.2 Q-9 2.2 -10 0 Z" fill="#F6F1FF"/><path d="M0 -1 L5 -9 L8 -9 L6 -1 Z M1 1.5 L6 8 L8.5 8 L6.5 1.5 Z M8 -2 L11 -6 L12.5 -6 L11.5 -1 Z" fill="#D9CCF7"/></g></g>'
       // Gaviotas a distintas alturas, en los dos sentidos (se ven sobre todo por los bordes)
       + '<g transform="translate(0 120)"><g class="fi-vuelo">' + gaviota(0, 0, 0.7, 0.9) + gaviota(-24, 12, 0.55, 0.8) + '</g></g>'
       + '<g transform="translate(0 290)"><g class="fi-vuelo b">' + gaviota(0, 0, 0.6, 1) + gaviota(22, 10, 0.5, 0.85) + '</g></g>'
