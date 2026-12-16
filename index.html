@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.67 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.68 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3340,7 +3340,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.67';
+  const APP_VERSION = 'V18.68';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14035,7 +14035,9 @@ lo que haces cada día es lo que vas a ser.`;
       }
       titulo.dateTime = hoy;
       const semana = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long'});
-      titulo.textContent = (en ? 'Practices for today · ' : 'Prácticas para hoy · ') + semana[0].toUpperCase() + semana.slice(1) + ' ' + fecha.getDate();
+      titulo.textContent = en
+        ? 'Practices for today · ' + semana + ' ' + fecha.getDate()
+        : 'Prácticas para hoy ' + semana + ' ' + fecha.getDate() + ':';
     }
     let pendientes = 0;
     const poner = (n, nombre, registrado) => {
