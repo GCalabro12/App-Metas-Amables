@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.26 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.27 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -520,6 +520,9 @@ button, input, textarea, select{ font-family:inherit; }
 /* Dentro de Metas, como en «Registra cada día» (10-11-2026, Gustavo): meta con guía en verde,
    meta sencilla 1 en dorado (marrón claro) y meta sencilla 2 en marrón oscuro: bordes, títulos y botones */
 .panel-section.meta-guia-sec{border-color:#6B9362}
+@media (max-width:899px){
+  [data-vista="panel"][data-sub="s4"] .panel-section.meta-guia-sec{margin-inline:calc(50% - 50vw)}
+}
 .meta-guia-sec .metas-sub{color:#3E7A2E}
 .meta-guia-sec .meta-separador{border:0;border-top:1px solid #A8BFA2;margin:20px 0}
 .meta-guia-sec .meta-cambios-titulo{margin:0 0 10px;font:800 16px/1.25 Karla,sans-serif;text-transform:uppercase;color:#3E7A2E}
@@ -3180,7 +3183,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.26';
+  const APP_VERSION = 'V18.27';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -10401,7 +10404,7 @@ lo que haces cada día es lo que vas a ser.`;
         const fechaEnvio = enviado && (IDIOMA === 'en' ? 'on ' : 'el ')
           + enviado.toLocaleDateString(IDIOMA === 'en' ? 'en-GB' : 'es-ES', {day:'numeric', month:'long'});
         s2.innerHTML = `
-          <h3 class="metas-sub"><i data-ico=brote></i>Meta trimestral con guía</h3>
+          <h3 class="metas-sub">Meta trimestral con guía</h3>
           ${cambios > 1 ? '<h4 class="meta-cambios-titulo">' + (IDIOMA === 'en' ? 'Change my quarterly goal:' : 'Cambiar mi meta trimestral:') + '</h4>' : ''}
           <p class="meta-confirmacion"><i data-ico=hecho></i>${confirmacion}${enviado ? ' <time datetime="' + isoLocal(enviado) + '">' + fechaEnvio + '</time>' : ''}.</p>
           <p style="margin-top:0;font-size:13px;color:var(--ink-soft)">${reglaMeta}</p>
@@ -10424,7 +10427,7 @@ lo que haces cada día es lo que vas a ser.`;
         }
         if(metaFinal.texto) s2.querySelector('.meta-terminar').onclick = abrirPasoFinalMeta;
       } else s2.innerHTML = `
-        <h3 class="metas-sub"><i data-ico=brote></i>Meta trimestral con guía</h3>
+        <h3 class="metas-sub">Meta trimestral con guía</h3>
         <p style="background:var(--honey-tint);border-radius:10px;padding:10px 12px;font-size:14px">${reglaMeta}</p>
         <button type="button" class="panel-link-btn honey fm-abrir" style="width:100%;border:none;cursor:pointer">Rellenar formulario de meta →</button>
         ${MODO_IOS ? '' : `<p style="font-size:12px;text-align:center;margin:8px 0 0"><a style="color:var(--ink-soft)" href="${urlFormulario()}" target="_blank" rel="noopener">o rellénalo en Google Forms</a></p>`}
