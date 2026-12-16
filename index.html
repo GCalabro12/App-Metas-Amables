@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.68 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.69 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -468,10 +468,13 @@ button, input, textarea, select{ font-family:inherit; }
 .meta-plan .ms-elige.on{background:#376B2D;border-color:#376B2D}
 .meta-plan .ms-elige{min-height:28px}
 .resumen-inicio{display:block;margin:14px 0 10px;text-align:left;font:700 15px/1.35 Karla,sans-serif}
-.resumen-inicio input{display:block;width:100%;box-sizing:border-box;font:500 16px/1.3 Karla,sans-serif;background:#fff;color:#222;padding:10px 12px;border:1.5px solid #999;border-radius:10px;margin-top:5px}
-.resumen-inicio input:focus{outline:2px solid #57378E;outline-offset:1px}
+.resumen-inicio :is(input,textarea){display:block;width:100%;box-sizing:border-box;font:500 16px/1.3 Karla,sans-serif;background:#fff;color:#222;padding:10px 12px;border:1.5px solid #999;border-radius:10px;margin-top:5px}
+.resumen-inicio :is(input,textarea):focus{outline:2px solid #57378E;outline-offset:1px}
+.resumen-inicio textarea{min-height:calc(2lh + 24px);field-sizing:content;resize:vertical}
+.resumen-inicio .limite-trimestral{display:inline-block}
+@media(max-width:440px){.resumen-inicio .limite-trimestral{display:block}}
 .resumen-inicio [role=alert]{color:#B0201A;font-size:14px}
-.resumen-inicio input[aria-invalid=true]{border-color:#B0201A}
+.resumen-inicio :is(input,textarea)[aria-invalid=true]{border-color:#B0201A}
 .portada-fecha::first-letter{text-transform:uppercase}
 .portada .portada-registra{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--tinta);color:white;font:800 16px/1.2 Karla,sans-serif;padding:9px 6px;min-height:44px;width:100%;border:0;border-radius:12px}
 .portada-registra .mi-tx{width:19px;height:19px;flex:none;margin:0}
@@ -3340,7 +3343,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.68';
+  const APP_VERSION = 'V18.69';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13957,10 +13960,12 @@ lo que haces cada día es lo que vas a ser.`;
     const limite = trimestral ? MAX_RESUMEN_TRIMESTRAL : MAX_RESUMEN_HOY;
     const en = IDIOMA === 'en';
     const pregunta = trimestral ? (en ? 'What do you want to achieve?' : '¿Qué quieres conseguir?') : (en ? 'Summary for Home' : 'Resumen para Inicio');
-    const zona = el('<div class="resumen-inicio"><label>' + pregunta + (en ? ' (up to ' + limite + ' characters)' : ' (máximo ' + limite + ' caracteres)')
-      + '<input type="text" required maxlength="' + limite + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '"></label><div role="alert"></div></div>').firstElementChild;
+    const ayuda = en ? '(up to ' + limite + ' characters)' : '(máximo ' + limite + ' caracteres)';
+    const zona = el('<div class="resumen-inicio"><label>' + pregunta + ' ' + (trimestral ? '<span class="limite-trimestral">' + ayuda + '</span>' : ayuda)
+      + (trimestral ? '<textarea rows="2"' : '<input type="text"') + ' required maxlength="' + limite + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '">'
+      + (trimestral ? '</textarea>' : '') + '</label><div role="alert"></div></div>').firstElementChild;
     referencia.before(zona);
-    const campo = zona.querySelector('input'), aviso = zona.querySelector('[role=alert]');
+    const campo = zona.querySelector('input,textarea'), aviso = zona.querySelector('[role=alert]');
     campo.value = previo;
     contadorCaracteres(campo);
     campo.addEventListener('input', () => { campo.removeAttribute('aria-invalid'); aviso.textContent = ''; });
