@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.02 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.03 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3162,7 +3162,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.02';
+  const APP_VERSION = 'V18.03';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14124,7 +14124,7 @@ lo que haces cada día es lo que vas a ser.`;
   // Ecuación del tiempo y declinación solar de NOAA (solareqns.PDF).
   function arcoSolar(fecha, punto){
     const rad = Math.PI/180;
-    let salida, puesta;
+    let salida, puesta, crepusculo = 30;
     let minutos = fecha.getHours()*60 + fecha.getMinutes() + fecha.getSeconds()/60, mitad = 360;
     if(punto){
       const [lat,lon] = punto, local = new Date(+fecha + lon*240000);
@@ -14134,17 +14134,24 @@ lo que haces cada día es lo que vas a ser.`;
       const eq = 229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g));
       const dec = .006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
       const c = cos(90.833*rad)/(cos(lat*rad)*cos(dec))-tan(lat*rad)*tan(dec);
-      if(c >= 1) return {fase:0, altura:-1, polar:-1};
-      if(c <= -1) return {fase:.5, altura:1, polar:1};
+      if(c >= 1) return {fase:0, altura:-1, asoma:-1, polar:-1};
+      if(c <= -1) return {fase:.5, altura:1, asoma:1, polar:1};
       minutos = (local.getUTCHours()*60+local.getUTCMinutes()+local.getUTCSeconds()/60+eq+1440)%1440;
       mitad = 4*acos(c)/rad;
+      // Minutos desde el alba civil (centro solar a -6°) hasta la salida.
+      // Al atardecer se usa el mismo intervalo, en sentido inverso.
+      const civil = cos(96*rad)/(cos(lat*rad)*cos(dec))-tan(lat*rad)*tan(dec);
+      crepusculo = Math.max(.01,4*acos(Math.max(-1,civil))/rad-mitad);
       // El mismo mediodía solar que mueve el dibujo, convertido a la hora del dispositivo.
       const mediodia = Date.UTC(y,local.getUTCMonth(),local.getUTCDate(),12) - (4*lon + eq)*60000;
       salida = new Date(mediodia - mitad*60000);
       puesta = new Date(mediodia + mitad*60000);
     }
-    const fase = .5+(minutos-720)/(2*mitad);
-    return {fase, salida, puesta, altura:fase<0 || fase>1 ? Math.max(-1,(mitad-Math.abs(minutos-720))/40) : Math.sin(Math.PI*fase)};
+    const fase = Math.max(0,Math.min(1,.5+(minutos-720)/(2*mitad)));
+    // 0 al alba y al final del crepúsculo, 1 entre la salida y la puesta.
+    const asoma = Math.min(1,1+(mitad-Math.abs(minutos-720))/crepusculo);
+    const altura = asoma < 1 ? Math.max(-1,(asoma-1)*.75) : Math.sin(Math.PI*fase);
+    return {fase, salida, puesta, altura, asoma};
   }
 
   // Aproximación de Meeus, cap. 48. Ángulo a partir de la luna nueva.
@@ -14291,9 +14298,8 @@ lo que haces cada día es lo que vas a ser.`;
     boton.onclick = () => infoCielo(esLuna,punto,ciudad);
   }
 
-  function pintarLuna(luna, fecha, altura, sur, cima, escala){
-    // Aparición gradual durante el crepúsculo. Posición decorativa.
-    const visible = Math.min(1,Math.max(0,-altura*3));
+  function pintarLuna(luna, fecha, asoma, sur, cima, escala){
+    const visible = Math.min(1,Math.max(0,-asoma*3));
     luna.setAttribute('opacity',visible);
     if(!visible) return;
     const {luz,creciente} = faseLunar(fecha);
@@ -14392,7 +14398,8 @@ lo que haces cada día es lo que vas a ser.`;
     const identificada = catalogoSolar && lugarSolar(catalogoSolar,ciudad,zona);
     const punto = identificada || catalogoSolar?.zones[zona];
     const lugar = identificada ? ciudad : '';
-    const ahora = new Date(), {fase,altura} = arcoSolar(ahora,punto);
+    const ahora = new Date(), {fase,altura,asoma} = arcoSolar(ahora,punto);
+    const noche = asoma < 0;
     const luz = Math.max(0,altura), alba = Math.min(1,1+altura);
     const mezcla = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
     const tono = (noche,oro,dia) => 'rgb('+mezcla(mezcla(noche,oro,alba),dia,Math.sqrt(luz)).join(',')+')';
@@ -14410,10 +14417,10 @@ lo que haces cada día es lo que vas a ser.`;
       const espacio = 72;
       const cima = cab ? cab.offsetTop + cab.offsetHeight + espacio/2 : 96;
       // Reservar sitio para los anillos entre «Registra» y la primera tarjeta.
-      const registro = altura<0 && document.querySelector('.registra-flota:not([hidden])');
+      const registro = noche && document.querySelector('.registra-flota:not([hidden])');
       const saturnoY = Math.max(cima+15, registro ? registro.getBoundingClientRect().bottom+20 : 0);
       if(cab) cab.style.marginBottom = Math.max(espacio,espacio/2+saturnoY-cima+20)+'px';
-      fondo.classList.toggle('nocturno',altura<0);
+      fondo.classList.toggle('nocturno',noche);
       fondo.querySelector('.fi-saturno').setAttribute('transform','translate('+w*.79+' '+saturnoY+') rotate(-24) scale(.8)');
       animarCometa(fondo,cima);
       animarNubes(fondo,cima,w,h,escala);
@@ -14427,14 +14434,17 @@ lo que haces cada día es lo que vas a ser.`;
       const borde = estrecho ? 28 - 14*libre : margen;
       const giroVisible = estrecho ? lateral + (Math.sign(lateral)-lateral)*libre : lateral;
       const x = 200 - (w/2-borde)*giroVisible/escala;
-      const y = (altura<0 ? .7*h-altura*.55*h : cima+(.7*h-cima)*subida)/escala;
       const radio = Math.min(32*escala,h/16, margen+10);
+      // El horizonte recorta el disco. Al alba solo se ve un pequeño borde.
+      const horizonte = .7*h;
+      const y = (asoma<1 ? horizonte+radio*.8*(1-Math.max(0,asoma)) : cima+(horizonte-cima)*subida)/escala;
       const tamSol = (radio+(radioAlto-radio)*Math.pow(luz,2))/(32*escala);
       sol.setAttribute('transform','translate('+x+' '+y+') scale('+tamSol+') translate(-350 -235)');
-      pintarLuna(fondo.querySelector('.fi-luna'),ahora,altura,!!punto && punto[0]<0,cima,escala);
-      if(altura<0) toqueCielo(fondo,true,w/2,cima,24,punto,lugar);
-      else toqueCielo(fondo,false,w/2+(x-200)*escala,y*escala,32*tamSol*escala,punto,lugar);
-      sol.style.opacity=Math.max(0,1+altura*3);
+      pintarLuna(fondo.querySelector('.fi-luna'),ahora,asoma,!!punto && punto[0]<0,cima,escala);
+      if(noche) toqueCielo(fondo,true,w/2,cima,24,punto,lugar);
+      else toqueCielo(fondo,false,w/2+(x-200)*escala,Math.min(horizonte,y*escala),32*tamSol*escala,punto,lugar);
+      sol.style.opacity = noche ? 0 : .8+.2*asoma;
+      sol.querySelector('.fi-rayos').style.opacity = .3*Math.max(0,asoma);
     }
     relojSolar=setTimeout(pintarSol,15000);
   }
