@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.38 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.39 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3243,7 +3243,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.38';
+  const APP_VERSION = 'V18.39';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13640,17 +13640,14 @@ lo que haces cada día es lo que vas a ser.`;
       resumen.textContent = en ? 'Define my quarterly goal' : 'Definir mi meta trimestral';
     }
     metas.appendChild(resumen);
-    if(definida && completa && tienePlan('guias')) metas.insertAdjacentHTML('beforeend', enlace('contrato', '<i data-ico=documento></i>' + (en ? 'My personal commitment' : 'Mi compromiso personal')));
+    if(definida && completa && tienePlan('guias')) metas.insertAdjacentHTML('beforeend', enlace('contrato', '<i data-ico=documento></i>' + (en ? 'My quarterly commitment' : 'Mi compromiso trimestral')));
 
     const dia = bloque('portada-dia', en ? 'What can I do today?' : '¿Qué puedo hacer hoy?', 'sB',
-      en ? 'Log your day here, even if you did not practise. Open your log to see your commitments and notes.'
-        : 'Registra tu día aunque no hayas hecho la práctica. En Registro y compromiso puedes consultar tu semana, tus compromisos y tus notas.',
+      en ? 'Log your day here, even if you did not practise. Tap the plant to see your week, commitments and notes.'
+        : 'Registra tu día aunque no hayas hecho la práctica. Toca la planta para consultar tu semana, tus compromisos y tus notas.',
       toca === 'a' || (toca === 'b' && tocaRecordarRegistro()));
     dia.appendChild(registroDePortada());
-    if(completa){
-      dia.insertAdjacentHTML('beforeend', enlace('sB', en ? 'Log and commitments' : 'Registro y compromiso'));
-      if(pendienteGrupo) dia.insertAdjacentHTML('beforeend', enlace('checkin', en ? 'Monday with my group' : 'Lunes con mi grupo'));
-    }
+    if(completa && grupo) dia.insertAdjacentHTML('beforeend', enlace('checkin', en ? 'Monday commitment' : 'Lunes de compromiso'));
     let tarjetaGuia;
     if(state.guiaTexto && !practicaAbiertaEsteMes()){
       try { tarjetaGuia = tarjetaGuiaSemana(() => ir('s3')); }
@@ -13732,7 +13729,7 @@ lo que haces cada día es lo que vas a ser.`;
       : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
     const fecha = hoy.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
     const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
-    const t = el('<div class="portada-registro"><button type="button" class="planta-fig" data-ir="sB" aria-label="' + (en ? 'Log and commitments' : 'Registro y compromiso') + '">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</button>'
+    const t = el('<div class="portada-registro"><button type="button" class="planta-fig" data-ir="sB" aria-label="' + (en ? 'Open my log' : 'Abrir Registro') + '">' + tutor + '<img src="' + e.img + '" alt="">' + lazo + '</button>'
       + '<div class="portada-hoy"><span class="portada-fecha">' + fecha + '</span>'
       + '<button type="button" ' + (state.datosOk ? '' : 'disabled ') + 'class="portada-registra' + (ultimo === 0 ? ' al-dia' : '') + '" data-ir="registrar"><i data-ico=gota></i>' + accion + '</button>'
       + (txtUlt ? '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>' : '')
