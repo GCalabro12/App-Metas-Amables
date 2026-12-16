@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.41 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.42 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -439,7 +439,9 @@ button, input, textarea, select{ font-family:inherit; }
 .portada-registra .mi-tx{width:19px;height:19px;flex:none;margin:0}
 .portada .portada-registra.al-dia{background:#33783A}
 .portada .planta-ultimo{display:block;color:inherit;font-weight:700;font-size:13px;margin:5px 0 0;text-align:center}
-.portada .guia-semana{background:transparent!important;color:inherit}
+.portada .ciclo-a,.info-panel .info-guia{--tinta:#2F5F96;color:var(--tinta)}
+.portada .ciclo-a.portada-enlace>span,.portada .ciclo-a.portada-enlace::after{color:var(--tinta)}
+.portada .guia-semana{background:transparent!important}
 .portada .guia-semana .portada-cab{margin-bottom:4px;font-size:16px;font-weight:800;justify-content:space-between}
 .portada .guia-semana .ritual-guia{min-height:44px;margin:0;font-size:clamp(14px,4vw,16px)}
 .portada .guia-sub{justify-content:start;margin-bottom:8px}
@@ -3256,7 +3258,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.41';
+  const APP_VERSION = 'V18.42';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13167,7 +13169,9 @@ lo que haces cada día es lo que vas a ser.`;
     const pg = practicaDeLaGuia();
     let receta = ''; try { receta = recetaTexto(historiaGuardada('brecha')); } catch(e){}
     const c = document.createElement('div'); c.className = 'portada-linea guia-semana ciclo-a';
-    c.innerHTML = '<div class="portada-cab"><span><i data-ico=libro></i>' + (IDIOMA === 'en' ? 'My weekly guide' : 'Mi guía semanal') + '</span>' + infoBoton(IDIOMA === 'en' ? 'Read your full guide or see the summary here.' : 'Abre la guía completa o consulta aquí el resumen de tu práctica.') + '</div>'
+    const ayuda = IDIOMA === 'en' ? 'Read your full guide or see the summary here.' : 'Abre la guía completa o consulta aquí el resumen de tu práctica.';
+    c.innerHTML = '<div class="portada-cab"><span><i data-ico=libro></i>' + (IDIOMA === 'en' ? 'My weekly guide' : 'Mi guía semanal') + '</span>'
+      + infoBoton('<span class="info-guia">' + ayuda + '</span>') + '</div>'
       + '<div class="guia-sub">' + (guiaPendienteDeAbrir()
           ? '<button type="button" class="guia-nueva"><i data-ico=destellos></i>' + (IDIOMA === 'en' ? 'New guide available' : 'Nueva guía disponible') + '</button>'
           : etiquetaLecturaGuia()) + '</div>'
