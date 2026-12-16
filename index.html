@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.05 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.06 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -865,6 +865,10 @@ body.con-fondo-vivo .wordmark,body.con-fondo-vivo .lema,body.con-fondo-vivo .fec
 /* El cielo recibe toques por los huecos de Inicio, nunca a través de una tarjeta. */
 :where(body.con-fondo-vivo #app){position:relative;pointer-events:none}
 :where(body.con-fondo-vivo #app > *){pointer-events:auto}
+/* Los huecos transparentes del saludo dejan tocar los rayos detrás de Prácti. */
+body.con-fondo-vivo #app > .saludo-inicio{pointer-events:none}
+body.con-fondo-vivo .saludo-inicio .practi-saludo svg path{pointer-events:visiblePainted}
+body.con-fondo-vivo .saludo-inicio .mensaje-inicio > *{pointer-events:auto}
 .fondo-vivo .fi-toque{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
 .fi-toque:focus-visible{outline:3px solid white;box-shadow:0 0 0 5px #352577}
 .info-panel.astro-panel{position:relative;max-height:90dvh;overflow-y:auto}
@@ -3166,7 +3170,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.05';
+  const APP_VERSION = 'V18.06';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5855,6 +5859,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         nodo.style.width = tam + 'px';
         nodo.style.height = Math.round(tam * datos.h / datos.w) + 'px';
         nodo.classList.add('activo');
+        if(nodo.closest('.saludo-inicio .practi-saludo') && nodo.dataset.practi==='saludo') requestAnimationFrame(pintarSol);
         const unaVez = nodo.classList.contains('una-vez');   // reacciones: se ven solo al tocarlas
         const anim = L.loadAnimation({
           container: nodo, renderer: 'svg',
@@ -14318,7 +14323,8 @@ lo que haces cada día es lo que vas a ser.`;
     boton.setAttribute('aria-label',esLuna ? (en?'Moon phase':'Fase lunar') : (en?'Sunrise and sunset':'Salida y puesta del sol'));
     const diametro = Math.max(48,2*radio);
     boton.style.height = diametro+'px';
-    boton.style.width = Math.min(diametro,2*x,2*(fondo.clientWidth-x))+'px';
+    // El fondo recorta el área de toque incluso si el centro aún está fuera de pantalla.
+    boton.style.width = diametro+'px';
     boton.style.left = x+'px';
     boton.style.top = y+'px';
     boton.onclick = () => infoCielo(esLuna,punto,ciudad);
@@ -14456,21 +14462,26 @@ lo que haces cada día es lo que vas a ser.`;
       // En móvil el arco se aplana al llegar al hueco entre cabecera y tarjetas.
       const estrecho = (w-app.clientWidth)/2 < 52;
       const subida = Math.pow(1-luz,estrecho ? 7 : 2.4);
-      const libre = Math.min(1,Math.max(0,((.7*h-cima)*subida-4)/18));
+      const radio = Math.min(32*escala,h/16, margen+10);
+      // Altura de Prácti en Inicio, independiente del desplazamiento de la página.
+      const practi = app.querySelector('.saludo-inicio .practi-saludo');
+      const caja = practi?.getBoundingClientRect();
+      const nivel = caja?.width ? caja.top + window.scrollY + caja.height/2 : cima + 100;
+      const horizonte = Math.max(cima, Math.min(.7*h-radio, nivel));
+      const libre = Math.min(1,Math.max(0,((horizonte-cima)*subida-4)/18));
       const borde = estrecho ? 28 - 14*libre : margen;
       const giroVisible = estrecho ? lateral + (Math.sign(lateral)-lateral)*libre : lateral;
-      const x = 200 - (w/2-borde)*giroVisible/escala;
-      const radio = Math.min(32*escala,h/16, margen+10);
-      // El horizonte recorta el disco. Al alba solo se ve un pequeño borde.
-      const horizonte = .7*h;
-      const y = (asoma<1 ? horizonte+radio*.8*(1-Math.max(0,asoma)) : cima+(horizonte-cima)*subida)/escala;
+      // El disco asoma por la izquierda al alba y se oculta por la derecha al anochecer.
+      const entrada = borde - (borde + .75*radio)*(1-Math.max(0,asoma));
+      const x = 200 - (w/2-entrada)*giroVisible/escala;
+      const y = (cima+(horizonte-cima)*subida)/escala;
       const tamSol = (radio+(radioAlto-radio)*Math.pow(luz,2))/(32*escala);
       sol.setAttribute('transform','translate('+x+' '+y+') scale('+tamSol+') translate(-350 -235)');
       pintarLuna(fondo.querySelector('.fi-luna'),ahora,asoma,!!punto && punto[0]<0,cima,escala);
       if(noche) toqueCielo(fondo,true,w/2,cima,24,punto,lugar);
-      else toqueCielo(fondo,false,w/2+(x-200)*escala,Math.min(horizonte,y*escala),32*tamSol*escala,punto,lugar);
+      // Incluir los rayos largos (108 unidades) y su trazo en la zona táctil.
+      else toqueCielo(fondo,false,w/2+(x-200)*escala,y*escala,110*tamSol*escala,punto,lugar);
       sol.style.opacity = noche ? 0 : .8+.2*asoma;
-      sol.querySelector('.fi-rayos').style.opacity = .3*Math.max(0,asoma);
     }
     relojSolar=setTimeout(pintarSol,15000);
   }
