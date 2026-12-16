@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.72 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.73 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3345,7 +3345,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.72';
+  const APP_VERSION = 'V18.73';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14241,7 +14241,7 @@ lo que haces cada día es lo que vas a ser.`;
   }
 
   // Solo al construir Inicio. Registrar o desplegar una sección no la mueve bajo el dedo.
-  function ordenarPortada(portada, metas, dia, progreso, definida, guiaNueva){
+  function ordenarPortada(portada, metas, dia, progreso, definida, guiaNueva, recordarCompromiso){
     const en = IDIOMA === 'en', fecha = ahoraRegistro();
     const pendientes = Number(dia.querySelector('.portada-metas-hoy').dataset.pendientes);
     const fin = finTrimestreActual();
@@ -14253,7 +14253,7 @@ lo que haces cada día es lo que vas a ser.`;
     else if(!definida) orden = [metas, dia, progreso];
     else if(conseguida && !pendientes) orden = [progreso, metas, dia];
     else if(fecha >= fin && !conseguida) orden = [metas, progreso, dia];
-    else if(lunesGuia) orden = [dia, metas, progreso];
+    else if(recordarCompromiso || lunesGuia) orden = [dia, metas, progreso];
     else if(registradoHoy() && !pendientes) orden = [progreso, dia, metas];
     else if(fecha.getHours() < 12 - HORA_CAMBIO_DIA) orden = [dia, metas, progreso];
     else orden = [dia, progreso, metas];
@@ -14262,6 +14262,7 @@ lo que haces cada día es lo que vas a ser.`;
     const resumenProgreso = progreso.querySelector('.portada-avance strong')?.textContent || (en ? 'View my progress' : 'Ver mi progreso');
     const notas = new Map([[metas,resumenMeta], [dia,resumenDiaInicio(pendientes)], [progreso,resumenProgreso]]);
     portada.prepend(...orden);
+    let abierta = null;
     orden.forEach((seccion, posicion) => {
       const cab = seccion.firstElementChild, boton = cab.querySelector('button');
       const detalle = document.createElement('div'), breve = document.createElement('button');
@@ -14282,13 +14283,20 @@ lo que haces cada día es lo que vas a ser.`;
       breve.id = detalle.id + '-resumen';
       breve.setAttribute('aria-labelledby', boton.id + ' ' + breve.id);
       const mostrar = abierto => {
+        if(abierto && abierta && abierta !== mostrar) abierta(false);
+        if(abierto || abierta === mostrar) abierta = abierto ? mostrar : null;
         boton.setAttribute('aria-expanded',abierto);
         breve.hidden = abierto;
         detalle.hidden = !abierto;
+        seccion.classList.toggle('actual', abierto && state.datosOk);
       };
-      boton.onclick = () => mostrar(detalle.hidden);
-      breve.onclick = () => { mostrar(true); boton.focus({preventScroll:true}); };
-      seccion.classList.toggle('actual', posicion === 0 && state.datosOk);
+      boton.onclick = breve.onclick = () => {
+        mostrar(detalle.hidden);
+        if(detalle.hidden) return;
+        boton.focus({preventScroll:true});
+        // Al plegar una tarjeta superior, la nueva cabecera puede subir fuera de la pantalla.
+        if(boton.getBoundingClientRect().top < 0) seccion.scrollIntoView({block:'start', behavior:'instant'});
+      };
       mostrar(posicion === 0);
     });
   }
@@ -14297,6 +14305,7 @@ lo que haces cada día es lo que vas a ser.`;
     const en = IDIOMA === 'en', grupo = tienePlan('sesiones');
     const toca = tareaDelDia(), completa = !ip || ip.c;
     const pendienteGrupo = grupo && registroPendienteEstaSemana();
+    const recordarCompromiso = (!ip || ip.d) && pendienteGrupo && [1,2].includes(ahoraRegistro().getDay());
     const definida = !!(formularioEnviado() || state.guiaTexto || textosCiclo().meta);
     const portada = document.createElement('div');
     portada.className = 'ciclo portada';
@@ -14333,6 +14342,7 @@ lo que haces cada día es lo que vas a ser.`;
     dia.insertAdjacentHTML('beforeend', '<time class="portada-fecha"></time><ul class="portada-metas-hoy"></ul>');
     actualizarMetasHoy(dia.querySelector('.portada-metas-hoy'));
     dia.appendChild(registroDePortada());
+    if(recordarCompromiso) dia.insertAdjacentHTML('beforeend', enlace('checkin', en ? 'Weekly commitment pending' : 'Compromiso semanal pendiente'));
     if(completa && !oculto('futuro')) dia.insertAdjacentHTML('beforeend', enlace('futuro', en ? 'My future self' : 'Mi yo del futuro'));
     let tarjetaGuia;
     if(state.guiaTexto && !practicaAbiertaEsteMes()){
@@ -14362,7 +14372,7 @@ lo que haces cada día es lo que vas a ser.`;
           : 'Cada lunes puedes compartir tu compromiso semanal. Cada 15 días nos reunimos por videollamada.', toca === 'c' || toca === 'd');
       const sesion = grupo && textoProximaSesion();
       const texto = grupo ? [
-        (pendienteGrupo && [1,2].includes(new Date().getDay())) ? '<i data-ico=lapiz></i>' + (en ? 'Weekly commitment pending' : 'Compromiso semanal pendiente')
+        recordarCompromiso ? '<i data-ico=lapiz></i>' + (en ? 'Weekly commitment pending' : 'Compromiso semanal pendiente')
           : new Date().getDay() === 0 ? '<i data-ico=lapiz></i>Mañana toca tu registro de compromiso: ' + textoProximoLunes() : '',
         sesion ? '<i data-ico=calendario></i>' + sesion : ''
       ].filter(Boolean).join('<br>') : (MODO_IOS ? 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días, con tu facilitador.' : 'Registro de compromiso cada lunes y sesiones en grupo cada 15 días. Plan Guías + Grupo');
@@ -14392,7 +14402,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(mostrarMejoraEnBarra()){
       portada.insertAdjacentHTML('beforeend', '<button type="button" class="inicio-utilidades" data-ir="utilidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + BRUJULA_TAB + '</svg>' + (en ? 'Utilities' : 'Utilidades') + '<span aria-hidden="true">›</span></button>');
     }
-    ordenarPortada(portada, metas, dia, progreso, definida, toca === 'a');
+    ordenarPortada(portada, metas, dia, progreso, definida, toca === 'a', recordarCompromiso);
     portada.querySelectorAll('button[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     return portada;
   }
