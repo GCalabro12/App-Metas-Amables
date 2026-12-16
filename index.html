@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.25 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.26 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3180,7 +3180,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.25';
+  const APP_VERSION = 'V18.26';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -8387,7 +8387,7 @@ lo que haces cada día es lo que vas a ser.`;
   function cabeceraDeZona(){
     if(!state.me) return;
     const v = state.view, s = state.panelSub;
-    const z = v === 'panel' && s === 's4' ? ['Metas', '#5B3A9B']
+    const z = v === 'panel' && s === 's4' ? ['Tus metas', '#2E6B1F']
       : v === 'practicas' || (v === 'panel' && s === 's3') ? ['Guía semanal', '#2F5F96']
       : v === 'practicaSemanal' ? ['Registro', '#B0201A']
       : v === 'calendarioPracticas' ? ['Emociones y práctica trimestral', '#B0201A']
@@ -9740,12 +9740,12 @@ lo que haces cada día es lo que vas a ser.`;
       // Pasos a, b, c y d: su fondo pastel con un velo más ligero (35 %)
       let velo = '.55';
       if(!fondo && state.me){
-        const paso = state.view === 'panel' && state.panelSub === 's4' ? '0'   // pantalla de la pizarra (meta), no el formulario
+        const paso = state.view === 'panel' && state.panelSub === 's4' ? 'c'   // pantalla de la pizarra (meta), no el formulario
           : state.view === 'practicas' || (state.view === 'panel' && state.panelSub === 's3') ? 'a'
           : (state.view === 'practicaSemanal' || state.view === 'carta' || state.view === 'historial' || state.view === 'calendarioPracticas') ? 'b'
           : (state.view === 'contrato' || state.view === 'viaje' || state.view === 'progreso') ? 'neutro'
           : state.view === 'posit' ? '0'
-          : (state.view === 'panel' && state.panelSub === 's1') || ['checkin', 'sesionesCal', 'group', 'situacion'].includes(state.view) ? 'c'   // 26-11-2026: el fondo verde también en el compromiso del lunes, el calendario de sesiones, Mi grupo y la situación
+          : (state.view === 'panel' && state.panelSub === 's1') || ['checkin', 'sesionesCal', 'group', 'situacion'].includes(state.view) ? '0'   // 26-11-2026: el fondo verde también en el compromiso del lunes, el calendario de sesiones, Mi grupo y la situación
           : state.view === 'panel' && state.panelSub === 's2' ? 'd'
           : (['utilidades','habla','frases','musica'].indexOf(state.view) >= 0 || (state.view === 'panel' && state.panelSub === 's5')) ? 'd' : '';
         if(paso === 'neutro'){ fondo = ''; }
