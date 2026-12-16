@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.31 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.32 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1399,6 +1399,7 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .ms-pop .o-guardar{background:#8A5A2E;color:#fff}
 .ms-dia-m.hoy{outline:2px solid #E8B400;outline-offset:1px}.ms-dia-m:disabled{opacity:.35;cursor:default}
 .ms-col{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.ms-col small{font:800 10px Karla,sans-serif;letter-spacing:.04em;color:#6B4A26}
+.ms-leyenda>span{display:inline-block;white-space:nowrap}
 .ms-leyenda{margin:6px 0 0;font-size:12.5px;color:var(--ink-soft)}
 .ms-pop{position:fixed;z-index:9800;display:flex;gap:8px;padding:8px;background:#fff;border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25)}
 .ms-pop::after{content:'';position:absolute;left:var(--flecha,50%);width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg)}
@@ -3185,7 +3186,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.31';
+  const APP_VERSION = 'V18.32';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4942,7 +4943,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     }
     return s + '</div>';
   }
-  const LEYENDA_SENCILLA = '<p class="ms-leyenda"><i class="ly hecho"></i>Sí <i class="ly fallo"></i>No <i class="ly libre"></i>No tocaba <b>•••</b> Comentario</p>';
+  const LEYENDA_SENCILLA = '<p class="ms-leyenda"><span><i class="ly hecho"></i>Sí</span> <span><i class="ly fallo"></i>No</span> <span><i class="ly libre"></i>No tocaba</span> <span><b>•••</b> Comentario</span></p>';
   // Racha: días seguidos hechos (solo cuentan los días que tocan; «no tocaba» y los días que no tocan no la rompen;
   // hoy, si aún no está marcado, tampoco). Por semana: semanas seguidas con las veces cumplidas.
   // Cumplido: % de los días que te tocaban desde que la creaste (por semana: de las veces que tocaban cada semana)
@@ -5082,7 +5083,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   function bloqueSencillas(){
     const max = maxSencillas();
     const caja = el('<div class="card panel-section s2 ms-bloque"><h3 class="metas-sub"><i data-ico=check></i>' + TXT_SENCILLAS + '</h3>'
-      + '<p class="ms-ayuda">Puedes tener, aparte de tu meta trimestral, un hábito sencillo.</p><p class="ms-ayuda">Registra cada día si lo has hecho o no lo has hecho.</p><div class="ms-lista"></div></div>').firstElementChild;
+      + '<p class="ms-ayuda">Puedes tener, aparte de tu meta trimestral, un hábito sencillo.</p><div class="ms-lista"></div></div>').firstElementChild;
     const zona = caja.querySelector('.ms-lista');
     // Con dos metas sencillas, la segunda va en su propio recuadro (entre los dos se ve el fondo)
     const caja2 = el('<div class="card panel-section s2 ms-bloque ms-b" style="display:none"><h3 class="metas-sub"><i data-ico=check></i>' + TXT_SENCILLA + ' 2</h3><div class="ms-lista"></div></div>').firstElementChild;
@@ -5149,7 +5150,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       }
       // El recuadro del nombre es el botón para cambiarla, con un lápiz abajo a la derecha (25-11-2026, Gustavo; antes, botón «Cambiar mi meta sencilla»)
       zona.innerHTML = activas.map((m, i) => '<div class="ms-tarjeta' + (i ? ' ms-b' : '') + '" data-id="' + escapeAttr(m.id) + '"><p class="ms-nombre ms-editar" role="button" tabindex="0" aria-label="' + escapeAttr('Cambiar mi ' + TXT_SENCILLA.toLowerCase() + ' ' + (i + 1)) + '">' + escapeAttr(m.nombre) + '<span class="ms-lapiz" aria-hidden="true"><i data-ico=lapiz></i></span></p>'
-          + (vecesSemanaSencilla(m) ? '<p class="ms-dias-plan"><i data-ico=calendario></i>' + textoDiasSencilla(m) + '</p>' : '') + '<p class="ms-cuenta">' + cuenta(m) + '</p>' + sieteDiasSencillaHTML(m) + LEYENDA_SENCILLA
+          + (vecesSemanaSencilla(m) ? '<p class="ms-dias-plan"><i data-ico=calendario></i>' + textoDiasSencilla(m) + '</p>' : '') + '<p class="ms-cuenta">' + cuenta(m) + '</p><p class="ms-ayuda">Registra cada día si lo has hecho o no lo has hecho.</p>' + sieteDiasSencillaHTML(m) + LEYENDA_SENCILLA
           + '<button type="button" class="ms-btn ms-ver-cal"><i data-ico=calendario></i>Calendario</button>'
           + (oculto('recordatorio') ? '' : '<div class="ms-rec"><button type="button" class="ms-alarma">' + textoAlarmaSencilla(m, i + 1) + '</button></div>')
           + '</div>').join('')
