@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.64 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.65 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -440,14 +440,18 @@ button, input, textarea, select{ font-family:inherit; }
 .portada-fila{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:14px;font-weight:800}
 .portada .etiqueta-recibida{position:static;font-size:12px;line-height:1.3;white-space:normal}
 .portada .planta-meta{margin-top:5px}
-.portada .portada-registro{display:flex;align-items:center;gap:12px}
+.portada .portada-registro{display:flex;flex-direction:row-reverse;align-items:center;gap:12px}
 .portada .planta-fig{width:min(27%,88px);border:0;background:transparent;padding:0}
 .portada .planta-fig img{width:100%;height:auto}
 .portada-hoy{flex:1;min-width:0;text-align:center}
 .portada-fecha{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .portada-metas-hoy{list-style:none;padding:7px 0 0;margin:0 0 6px;border-top:1px solid #B0201A40}
 .portada-metas-hoy:empty{display:none}
+.portada .ciclo-meta .planta-meta,.portada .ciclo-meta .portada-breve,.portada-metas-hoy strong.meta-texto{overflow-wrap:anywhere;text-wrap:balance;line-height:1.28}
+.portada .ciclo-meta .planta-meta{font-size:clamp(14px,4.7vw,18px)}
+.portada-metas-hoy strong.meta-texto,.portada .ciclo-meta .portada-breve{font-size:clamp(12px,4.25vw,16px)}
 .portada-metas-hoy li,.leyenda-hoy{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:310px){.portada-metas-hoy strong.meta-texto{letter-spacing:-.025em}.portada .portada-metas-hoy li{gap:4px}}
 .portada-metas-hoy strong,.leyenda-hoy strong{font-weight:800}
 .ico-hoy{flex:none;display:inline-grid;place-items:center;width:1.4em;height:1.4em;vertical-align:middle}
 .ico-hoy .mi-ico{width:100%;height:100%;stroke-width:2.1;color:#376B2D}
@@ -3328,7 +3332,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.64';
+  const APP_VERSION = 'V18.65';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13825,7 +13829,7 @@ lo que haces cada día es lo que vas a ser.`;
     return resumenLocalMeta(mt);
   }
   function nombreMetaTrimestral(){
-    return leerResumenHoy() || abreviarParaInicio(metaVisibleTexto());
+    return leerResumenHoy() || abreviarParaInicio(metaVisibleTexto(), MAX_RESUMEN_TRIMESTRAL);
   }
   function diasMeta(plan){
     return DIAS_SEMANA.filter(l => Array.isArray(plan?.dias) && plan.dias.includes(l));
@@ -13907,7 +13911,7 @@ lo que haces cada día es lo que vas a ser.`;
     return meta;
   }
   // Un nombre breve por meta para Inicio. No sustituye la descripción de 100 caracteres.
-  const MAX_RESUMEN_HOY = 25;
+  const MAX_RESUMEN_HOY = 25, MAX_RESUMEN_TRIMESTRAL = 50;
   const limpiarResumenHoy = v => String(v || '').replace(/\s+/g,' ').trim();
   function claveResumenHoy(meta){
     return 'ma_resumen_hoy_' + JSON.stringify([state.me, meta ? meta.id : null]);
@@ -13916,11 +13920,12 @@ lo que haces cada día es lo que vas a ser.`;
     return meta ? meta.nombre : (state.gamifica?.datosFormulario?.metaTexto || textosCiclo().meta || '').trim();
   }
   function leerResumenHoy(meta){
+    const limite = meta ? MAX_RESUMEN_HOY : MAX_RESUMEN_TRIMESTRAL;
     const remoto = limpiarResumenHoy(meta ? meta.resumenHoy : state.gamifica?.datosFormulario?.metaHoy);
-    if(remoto && remoto.length <= MAX_RESUMEN_HOY) return remoto;
+    if(remoto && remoto.length <= limite) return remoto;
     try {
       const dato = JSON.parse(localStorage.getItem(claveResumenHoy(meta)));
-      if(dato && dato.origen === origenResumenHoy(meta) && dato.texto.length <= MAX_RESUMEN_HOY) return limpiarResumenHoy(dato.texto);
+      if(dato && dato.origen === origenResumenHoy(meta) && dato.texto.length <= limite) return limpiarResumenHoy(dato.texto);
     } catch(e){}
     return '';
   }
@@ -13931,25 +13936,26 @@ lo que haces cada día es lo que vas a ser.`;
       if(!leerResumenHoy(meta)) avisoBreve('No se pudo conservar el resumen en este dispositivo.');
     }
   }
-  function abreviarParaInicio(texto){
+  function abreviarParaInicio(texto, limite = MAX_RESUMEN_HOY){
     const limpio = limpiarResumenHoy(texto);
-    if(limpio.length <= MAX_RESUMEN_HOY) return limpio;
+    if(limpio.length <= limite) return limpio;
     // Solo en metas anteriores sin resumen. Se abrevia la vista, nunca la meta.
     let breve = limpio.replace(/^(?:hacer |realizar )?(?:al menos |a las \d{1,2}:\d\d (?:el |la )?)/i,'').replace(/^(?:quiero |mi meta es )/i,'');
     // Si cabe el objeto completo, «Preparar mi presentación» queda como «Mi presentación».
     const objeto = breve.match(/^\S+(?:ar|er|ir) ((?:mi|mis|el|la|los|las|un|una) .+)/i);
-    if(objeto && objeto[1].length <= MAX_RESUMEN_HOY) breve = objeto[1];
+    if(objeto && objeto[1].length <= limite) breve = objeto[1];
     else breve = breve.replace(/^(\S+) (?:el |la |mi |un |una )/i,'$1 ');
     breve = breve.charAt(0).toUpperCase()+breve.slice(1);
-    if(breve.length <= MAX_RESUMEN_HOY) return breve;
-    const corte = breve.lastIndexOf(' ',MAX_RESUMEN_HOY-1);
-    return breve.slice(0, corte >= 10 ? corte : MAX_RESUMEN_HOY-1).replace(/[\uD800-\uDBFF]$/,'').trimEnd() + '…';
+    if(breve.length <= limite) return breve;
+    const corte = breve.lastIndexOf(' ',limite-1);
+    return breve.slice(0, corte >= 10 ? corte : limite-1).replace(/[\uD800-\uDBFF]$/,'').trimEnd() + '…';
   }
   function campoResumenHoy(referencia, previo = '', trimestral = false){
+    const limite = trimestral ? MAX_RESUMEN_TRIMESTRAL : MAX_RESUMEN_HOY;
     const en = IDIOMA === 'en';
     const pregunta = trimestral ? (en ? 'What do you want to achieve?' : '¿Qué quieres conseguir?') : (en ? 'Summary for Home' : 'Resumen para Inicio');
-    const zona = el('<div class="resumen-inicio"><label>' + pregunta + (en ? ' (up to ' + MAX_RESUMEN_HOY + ' characters)' : ' (máximo ' + MAX_RESUMEN_HOY + ' caracteres)')
-      + '<input type="text" required maxlength="' + MAX_RESUMEN_HOY + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '"></label><div role="alert"></div></div>').firstElementChild;
+    const zona = el('<div class="resumen-inicio"><label>' + pregunta + (en ? ' (up to ' + limite + ' characters)' : ' (máximo ' + limite + ' caracteres)')
+      + '<input type="text" required maxlength="' + limite + '" autocomplete="off" placeholder="' + (en ? 'E.g. Walk 20 minutes' : 'Ej. Caminar 20 min') + '"></label><div role="alert"></div></div>').firstElementChild;
     referencia.before(zona);
     const campo = zona.querySelector('input'), aviso = zona.querySelector('[role=alert]');
     campo.value = previo;
@@ -13957,7 +13963,7 @@ lo que haces cada día es lo que vas a ser.`;
     campo.addEventListener('input', () => { campo.removeAttribute('aria-invalid'); aviso.textContent = ''; });
     return {campo, leer(){
       const valor = limpiarResumenHoy(campo.value);
-      if(valor && valor.length <= MAX_RESUMEN_HOY) return valor;
+      if(valor && valor.length <= limite) return valor;
       aviso.textContent = en ? 'Add a short summary to save.' : 'Escribe un resumen breve para poder guardar.';
       campo.setAttribute('aria-invalid','true');
       campo.focus();
@@ -14007,7 +14013,8 @@ lo que haces cada día es lo que vas a ser.`;
         if(boton) actualizarBotonRegistro(boton);
       }
       titulo.dateTime = hoy;
-      titulo.textContent = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
+      const semana = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long'});
+      titulo.textContent = (en ? 'Practices for today · ' : 'Prácticas para hoy · ') + semana[0].toUpperCase() + semana.slice(1) + ' ' + fecha.getDate();
     }
     let pendientes = 0;
     const poner = (n, nombre, registrado) => {
@@ -14048,7 +14055,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(pendientes) return en ? (pendientes === 1 ? '1 goal to log today' : pendientes + ' goals to log today')
       : (pendientes === 1 ? '1 meta por registrar hoy' : pendientes + ' metas por registrar hoy');
     if(registradoHoy()) return en ? 'Today is logged' : 'Hoy ya has registrado';
-    return en ? 'Log my day' : 'Registrar mi día';
+    return en ? 'Log my practices' : 'Registrar mis prácticas';
   }
 
   // Solo al construir Inicio. Registrar o desplegar una sección no la mueve bajo el dedo.
@@ -14225,15 +14232,11 @@ lo que haces cada día es lo que vas a ser.`;
 
   function actualizarBotonRegistro(boton){
     const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
-    const txtUlt = ultimo === 0 ? (en ? 'today' : 'hoy') : ultimo === 1 ? (en ? 'yesterday' : 'ayer')
-      : ultimo <= 30 ? (en ? ultimo + ' days ago' : 'hace ' + ultimo + ' días') : '';
-    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my day' : 'Registrar mi día');
+    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : ultimo === 0 ? (en ? 'Review my log' : 'Ver mi registro') : (en ? 'Log my practices' : 'Registrar mis prácticas');
     boton.disabled = !state.datosOk;
     boton.classList.toggle('al-dia', ultimo === 0);
-    boton.innerHTML = icoMenu('gota') + accion;
+    boton.innerHTML = icoMenu('gota') + '<span style="text-wrap:balance">' + accion + '</span>';
     boton.querySelector('svg').classList.add('mi-tx');
-    boton.parentNode.querySelector('.planta-ultimo')?.remove();
-    if(txtUlt) boton.insertAdjacentHTML('afterend', '<span class="planta-ultimo">' + (en ? 'Last entry: ' : 'Último registro: ') + txtUlt + '</span>');
   }
   function registroDePortada(){
     const e = estadoPlanta();
@@ -15375,7 +15378,8 @@ lo que haces cada día es lo que vas a ser.`;
       const m = flor.transform.baseVal.getItem(0).matrix;
       return {x:m.e, y:m.f-12};
     });
-    let angulo = Math.random() < .5 ? 1 : -1;
+    const recorridos = [];
+    let ultimoRecorrido = -1;
     function volar(espera){
       if(!abeja.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // Medimos en unidades SVG para que la entrada y la salida alcancen ambos bordes incluso en tablet.
@@ -15386,11 +15390,18 @@ lo que haces cada día es lo que vas a ser.`;
       const derecha = (marco.right - dibujo.left)*escala + 20;
       const azar = (min,max) => min + Math.random()*(max-min);
       const altura = y => Math.max(30, Math.min(vista.height-20, y));
-      const salida = {x:izquierda, y:altura(destinos[destinos.length-1].y - angulo*azar(40,105))};
-      let x = derecha, y = altura(destinos[0].y + angulo*azar(40,105));
-      angulo *= -1;
+      // Combinamos los dos lados de entrada y salida con ambos sentidos entre flores.
+      if(!recorridos.length) recorridos.push(0,1,2,3,4,5,6,7);
+      const opciones = recorridos.filter(n => n !== ultimoRecorrido);
+      const rutaId = opciones[Math.floor(Math.random()*opciones.length)];
+      recorridos.splice(recorridos.indexOf(rutaId),1);
+      ultimoRecorrido = rutaId;
+      const visitas = destinos.slice().sort((a,b) => rutaId & 4 ? a.y-b.y : b.y-a.y);
+      const alturaExtremo = y => altura(y + (Math.random()<.5 ? -1 : 1)*azar(40,105));
+      const salida = {x:rutaId & 2 ? derecha : izquierda, y:alturaExtremo(visitas[visitas.length-1].y)};
+      let x = rutaId & 1 ? derecha : izquierda, y = alturaExtremo(visitas[0].y);
       const ruta = [], giros = [];
-      let sentido = 1, anteriorX = x, anteriorY = y;
+      let sentido = x === derecha ? 1 : -1, anteriorX = x, anteriorY = y;
       const paso = (px,py) => {
         const vx = px-anteriorX, vy = py-anteriorY;
         if(Math.abs(vx) > .85) sentido = vx > 0 ? -1 : 1;
@@ -15400,7 +15411,7 @@ lo que haces cada día es lo que vas a ser.`;
         anteriorX = px; anteriorY = py;
       };
       paso(x,y);
-      for(const destino of [...destinos,salida]){
+      for(const destino of [...visitas,salida]){
         const dx = destino.x-x, dy = destino.y-y, distancia = Math.hypot(dx,dy);
         // Ondular en la dirección perpendicular evita un ascenso recto entre flores alineadas.
         const amplitud = Math.min(46, 16+distancia*.14)*azar(.8,1.08);
@@ -15427,9 +15438,9 @@ lo que haces cada día es lo que vas a ser.`;
       abeja.firstElementChild.animate(giros,tiempo);
       abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
         {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
-      vuelo.onfinish = () => volar(azar(6000,8000));
+      vuelo.onfinish = () => volar(azar(8000,10000));
     }
-    volar(250);
+    volar(2250);
   }
 
   function plantaSVG(b, paso, etiquetas, semanasMostrar = 0){
