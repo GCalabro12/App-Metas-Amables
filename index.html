@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.48 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.49 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1996,7 +1996,13 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .prog-vol input.mudo::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='%238C80A8'/%3E%3Cpath d='M16 9l5 6M21 9l-5 6' stroke='%238C80A8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .prog-vol input.mudo::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='%238C80A8'/%3E%3Cpath d='M16 9l5 6M21 9l-5 6' stroke='%238C80A8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .planta-fondo{position:relative;overflow:hidden;background:#FFF8F0}
-.planta-ley{position:absolute;top:0;right:8px;display:flex;align-items:center;gap:5px;font:800 14px Karla,sans-serif;color:#222;text-shadow:0 0 3px #FFFCF5,0 0 3px #FFFCF5}
+.planta-dibujo{position:relative;display:flex;justify-content:center;padding-bottom:10px}
+.planta-dibujo > svg{max-width:100%;height:auto}
+.planta-info{position:absolute;top:14px;left:0}
+.planta-info .info-i{width:42px;height:42px;margin:0;color:#2F5F96}
+.planta-ley{position:absolute;top:18px;right:0;display:flex;align-items:center;gap:5px;font:800 14px Karla,sans-serif;color:#222;text-shadow:0 0 3px #FFFCF5,0 0 3px #FFFCF5}
+.planta-ley span{width:min-content;line-height:1.1}
+@media(max-width:350px){.planta-ley{top:4px;flex-direction:column;gap:1px;font-size:clamp(11px,4vw,13px)}}
 .planta-escena{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .planta-fondo > :not(.planta-escena){position:relative;z-index:1}
 .mont-ley{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;font-size:12.5px;color:var(--ink-soft)}
@@ -3283,7 +3289,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.48';
+  const APP_VERSION = 'V18.49';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14980,7 +14986,7 @@ lo que haces cada día es lo que vas a ser.`;
     if(!etiquetas && !semanasMostrar){ const hasta = b.semanas.reduce((m, s, j) => (s.dias > 0 || s.hoy) ? j : m, 0); b = Object.assign({}, b, { semanas: b.semanas.slice(0, Math.min(b.semanas.length, hasta + 3)) }); }
     // La planta trepa por una guía de madera (en Progreso, ancha y con los meses escritos) y crece en una maceta de barro
     const n = semanasMostrar || b.semanas.length, W = etiquetas ? 260 : 84, ph = etiquetas ? 40 : 15, pw = etiquetas ? 74 : 34;
-    const H = n * paso + 30 + ph + (etiquetas ? 36 : 0), cx = W / 2, base = H - ph - 6;
+    const H = n * paso + 30 + ph + (etiquetas ? 50 : 0), cx = W / 2, base = H - ph - 6;
     const yDe = j => base - 14 - j * paso;
     const ultima = b.semanas.reduce((m, s, j) => (s.dias > 0 || s.hoy) ? j : m, -1);
     const alto = ultima >= 0 ? yDe(ultima) - paso * 0.4 : base - 10;
@@ -15017,18 +15023,21 @@ lo que haces cada día es lo que vas a ser.`;
       for(let y = base, k = 0; y > alto; y -= paso, k++){ const y2 = Math.max(alto, y - paso), t = (y - y2) / paso; d += ' Q' + (cx + (k % 2 ? -1 : 1) * amp * t) + ' ' + ((y + y2) / 2) + ' ' + (y2 === alto ? tallo(y2) : cx) + ' ' + y2; }
       s += '<path d="' + d + '" fill="none" stroke="#3B6D11" stroke-width="' + (etiquetas ? 3.2 : 2) + '" stroke-linecap="round"/>';
     }
-    // La guía
+    // El borde y el cartel comparten el azul de la guía semanal.
+    const azulGuia = '#2F5F96', azulTinta = '#163C68';
+    let rotulosMes = '';
     if(etiquetas){
-      s += '<path d="M' + (cx - 8) + ' 13 L' + cx + ' 2 L' + (cx + 8) + ' 13 Z" fill="#DDBA8E"/><path d="M' + cx + ' 2 L' + (cx + 8) + ' 13 L' + (cx + 2) + ' 13 Z" fill="#C9A273" opacity=".7"/>'
-        + '<rect x="' + (cx - 8) + '" y="12" width="16" height="' + (base - 11) + '" rx="2" fill="#DDBA8E"/><rect x="' + (cx + 2) + '" y="12" width="6" height="' + (base - 11) + '" rx="2" fill="#C9A273" opacity=".7"/>';
+      s += '<path d="M' + (cx - 8) + ' 13 L' + cx + ' 2 L' + (cx + 8) + ' 13 V' + (base - 1) + ' q0 2 -2 2 h-12 q-2 0 -2 -2 Z" fill="#E8C99D" stroke="' + azulGuia + '" stroke-width="1.5" stroke-linejoin="round"/>'
+        + '<path d="M' + cx + ' 3.5 l7 10 V' + base + ' h-4 Z" fill="#C9A273" opacity=".55"/>';
       // Los meses escritos en la guía, separados por una muesca
       meses.forEach((g, k) => {
         const yA = yDe(g.desde) + paso / 2, yB = yDe(g.hasta) - paso / 2, nombre = g.m < 0 ? '' : (yA - yB > 72 ? monthNamesEs[g.m] : MESES3[g.m].toLowerCase());
-        if(k > 0) s += '<line x1="' + (cx - 8) + '" y1="' + yA + '" x2="' + (cx + 8) + '" y2="' + yA + '" stroke="#9C7448" stroke-width="1.5"/>';
-        s += '<text transform="translate(' + (cx + 3.8) + ' ' + ((yA + yB) / 2) + ') rotate(-90)" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-size="10.5" font-weight="800" letter-spacing=".6" fill="#7A5634">' + nombre.charAt(0).toUpperCase() + nombre.slice(1) + '</text>';
+        if(k > 0) s += '<line x1="' + (cx - 8) + '" y1="' + yA + '" x2="' + (cx + 8) + '" y2="' + yA + '" stroke="' + azulGuia + '" stroke-width="1.5"/>';
+        rotulosMes += '<text transform="translate(' + (cx + 3.8) + ' ' + ((yA + yB) / 2) + ') rotate(-90)" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-size="10.5" font-weight="800" letter-spacing=".6" fill="' + azulTinta + '" stroke="#E8C99D" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke">' + nombre.charAt(0).toUpperCase() + nombre.slice(1) + '</text>';
       });
     } else {
-      s += '<line x1="' + cx + '" y1="' + base + '" x2="' + cx + '" y2="14" stroke="#B08A5A" stroke-width="3" stroke-linecap="round"/>';
+      s += '<line x1="' + cx + '" y1="' + base + '" x2="' + cx + '" y2="14" stroke="' + azulGuia + '" stroke-width="4" stroke-linecap="round"/>'
+        + '<line x1="' + cx + '" y1="' + base + '" x2="' + cx + '" y2="14" stroke="#E8C99D" stroke-width="2.5" stroke-linecap="round"/>';
     }
     // Por delante de la guía: uno de cada dos cruces del tallo, así se ve que se enrosca (pasa por delante, luego por detrás…)
     if(ultima >= 0) for(let k = 1; base - k * paso - paso * 0.3 >= alto; k += 2){
@@ -15036,11 +15045,16 @@ lo que haces cada día es lo que vas a ser.`;
       for(let q = 0; q <= 8; q++){ const y = yN + paso * 0.3 - q * paso * 0.6 / 8; pts.push(tallo(y).toFixed(1) + ',' + y.toFixed(1)); }
       s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#3B6D11" stroke-width="' + (etiquetas ? 3.2 : 2) + '" stroke-linecap="round"/>';
     }
-    // El cartelito «Guía» clavado en lo alto del palo
-    if(etiquetas) s += '<rect x="' + (cx - 30) + '" y="19" width="60" height="25" rx="5" fill="#E9CB9E" stroke="#B98D5E" stroke-width="1.5"/>'
-      + '<path d="M' + (cx - 26) + ' 25 Q' + (cx - 6) + ' 23 ' + (cx + 8) + ' 26 T' + (cx + 26) + ' 25 M' + (cx - 26) + ' 39 Q' + (cx - 4) + ' 41 ' + (cx + 12) + ' 38 T' + (cx + 26) + ' 39" fill="none" stroke="#D2AE7E" stroke-width="1"/>'
-      + '<circle cx="' + (cx - 24) + '" cy="31.5" r="1.4" fill="#9C7448"/><circle cx="' + (cx + 24) + '" cy="31.5" r="1.4" fill="#9C7448"/>'
-      + '<text x="' + cx + '" y="36.5" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-size="14" font-weight="800" fill="#6E4C2C">Guía</text>';
+    if(etiquetas){
+      // Las dos palabras mantienen el mismo ancho incluso si el móvil sustituye la fuente.
+      const en = IDIOMA === 'en';
+      s += `<g class="planta-cartel" text-rendering="geometricPrecision" transform="translate(${cx} 35)" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-weight="800" fill="#fff">
+        <rect x="-41" y="-23" width="82" height="46" rx="6" fill="${azulGuia}" stroke="${azulTinta}" stroke-width="1.5"/>
+        <circle cx="-34" r="1.6" fill="#C5DDF4"/><circle cx="34" r="1.6" fill="#C5DDF4"/>
+        <text y="${en ? -5 : 0}" font-size="${en ? 15 : 23}" textLength="54" lengthAdjust="spacingAndGlyphs">${en ? 'Weekly' : 'Guía'}</text>
+        <text y="16" font-size="${en ? 18 : 13}" textLength="54" lengthAdjust="spacingAndGlyphs">${en ? 'guide' : 'semanal'}</text>
+      </g>`;
+    }
     // Las hojas: nacen del tallo, la semana 1 a la derecha, la 2 a la izquierda… Junto a cada una, el número de la semana del mes
     const esc = paso / 24, inc = 20 * Math.PI / 180;
     b.semanas.forEach((w, j) => {
@@ -15075,7 +15089,8 @@ lo que haces cada día es lo que vas a ser.`;
         else s += '<text x="' + (cx + lado * 5) + '" y="' + (y + 3) + '" text-anchor="' + (lado < 0 ? 'end' : 'start') + '" font-size="8">🌱</text>';
       }
     }
-    return s + '</svg>';
+    // Las vueltas del tallo no deben tapar las letras del mes.
+    return s + rotulosMes + '</svg>';
   }
 
   // La montaña ilustrada (pastel, al estilo de un dibujo animado): cielo de amanecer con estrellas, destellos y una estrella fugaz,
@@ -15432,7 +15447,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       + (dm ? '<div class="prog-vol"><button type="button" id="volMenos" aria-label="Bajar la música">−</button><input type="range" id="montVol" min="0" max="100" step="5" value="' + Math.round(volumenMontana() * 100) + '" aria-label="Volumen de la música de la montaña (a cero, sin música)"><button type="button" id="volMas" aria-label="Subir la música">+</button></div>' : '') + '</div>'
       + (dm ? BOTON_CUENTO : '')   // el cuento, arriba del todo (6-12-2026, Gustavo)
       + (dm ? ''
-        + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p><div style="position:relative;display:flex;justify-content:center;padding-bottom:10px"><span class="planta-ley"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg><span style="display:block;width:52px;line-height:1.1">= una semana</span></span>' + plantaSVG(dm.bancal(dm.actual), 30, true) + '<span style="position:absolute;left:calc(50% - 64px);top:16px">' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>') + '</span></div></div>'
+        + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p><div class="planta-dibujo"><span class="planta-ley"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg><span>= una semana</span></span>' + plantaSVG(dm.bancal(dm.actual), 30, true) + '<span class="planta-info">' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Obtendrás una hoja por cada semana (ya sea que registres una emoción, el entorno o tu práctica).</li><li style="margin:0 0 10px">Cuantos más días registras, más grande es la hoja.</li><li style="margin:0">Te saldrá una flor si cumples tu compromiso de la semana.</li></ul>') + '</span></div></div>'
         + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el nivel ' + (dm.nivel + 1) + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li><li style="margin-top:10px">' + infoTrimestres + '</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
         + (dm.nivel < 4 ? '<p class="mont-sub" style="font-size:13px">' + (IDIOMA === 'en' ? 'Badges change on January 1. ' : 'Las insignias cambian el 1 de enero. ') + infoTrimestres + '</p>' : '') + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
