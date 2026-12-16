@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.43 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.44 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2195,12 +2195,14 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .aviso-musica{line-height:1.7;width:max-content;max-width:min(86vw,340px)}
 .aviso-play{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 3px;border-radius:50%;background:#7B5FB8;color:#fff;vertical-align:middle}
 .aviso-play .ico{width:14px;height:14px}
+.historial{--verde-historial:#237A43}
 .historial summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;margin-inline:calc(50% - 50vw);padding:13px max(16px,calc(50vw - 50%));font:800 17px/1.2 Nunito,sans-serif;background:#dcecff;color:#204e80;border-bottom:1px solid #aecce9}
 .historial summary::-webkit-details-marker{display:none}
 .historial .historial-anio>summary{background:#2f5f96;color:white;font-size:20px}
 .historial summary::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
 .historial details[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0}
-.historial-trimestre>summary{font-size:clamp(14px,4.75vw,17px)}
+.historial-trimestre>summary{font-size:clamp(14px,4.35vw,17px)}
+.historial-cuenta{white-space:nowrap}
 .historial-trimestre[open]>summary{position:sticky;top:var(--tope-historial,0px);z-index:5;display:grid;grid-template-columns:1fr auto;row-gap:10px;padding-block:10px;box-shadow:0 5px 8px -7px rgba(32,78,128,.5)}
 .historial-trimestre[open]>summary::after{grid-column:2;grid-row:1;justify-self:end}
 .historial-meses{display:none;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:440px;justify-self:center;--dia:clamp(7px,2.4vw,10px)}
@@ -2209,18 +2211,19 @@ button.dc{cursor:pointer}button.dc:disabled{cursor:default}
 .historial-mes+.historial-mes{border-left:1px solid #b7cfe9}
 .historial-cuadros{display:grid;grid-template-columns:repeat(7,var(--dia));grid-template-rows:repeat(6,var(--dia));gap:2px}
 .historial-cuadros i{background:#a6c1de;border-radius:2px}
-.historial-cuadros .en-periodo{background:#C0392B}
+.historial-cuadros .en-periodo{background:var(--verde-historial)}
 .historial-contenido{padding:20px 0 4px}
 .historial-intro{margin:4px 0 12px;font-size:15px}
 .historial-item{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative;border:2px solid #E39A9A;margin:0 0 12px}
-.historial-item[aria-pressed="true"]{border-color:#C0392B;box-shadow:inset 0 0 0 2px #C0392B,0 4px 12px rgba(192,57,43,.15)}
-.historial-fechas,.historial-meta,.historial-practica,.historial-dias{display:block}
+.historial-item[aria-pressed="true"]{border-color:var(--verde-historial);box-shadow:inset 0 0 0 2px var(--verde-historial),0 4px 12px rgba(35,122,67,.15)}
+.historial-meta,.historial-practica,.historial-dias{display:block}
 .historial button.historial-item svg.mi-tx{color:#9E2A1F}
 body.theme-dark .historial button.historial-item svg.mi-tx{color:#FF8A80}
-.historial-etiqueta{position:absolute;top:-10px;right:12px;background:#C0392B;color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
-.historial-fechas{font-weight:800;font-size:clamp(13px,4.1vw,16px);margin:0 0 7px;text-wrap:balance}
+.historial-etiqueta{position:absolute;top:-10px;right:12px;background:var(--verde-historial);border:1px solid var(--verde-historial);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.historial-fechas{display:flex;align-items:center;font-weight:700;font-size:clamp(13px,4.1vw,16px);margin:0 0 7px;text-wrap:balance}
+.historial-fechas svg{flex:none}
 .historial-semanas{display:inline-block;margin:0 0 12px;padding:3px 10px;border-radius:8px;background:#E6EFF9;color:#244F80;font-size:14px;font-weight:700}
-.historial-meta{font-size:16px;font-weight:700;margin:0 0 8px;overflow-wrap:anywhere}
+.historial-meta{font-size:16px;font-weight:800;margin:0 0 12px;overflow-wrap:anywhere}
 .historial-practica{font-size:15px;margin:0 0 8px;overflow-wrap:anywhere}
 .historial-dias{margin:6px 0 0;font-size:15px}
 .posit-escena{padding:4px 0 30px}
@@ -3266,7 +3269,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.43';
+  const APP_VERSION = 'V18.44';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11278,9 +11281,9 @@ lo que haces cada día es lo que vas a ser.`;
     const fechaL = t => /^\d{4}-\d{2}-\d{2}/.test(t || '') ? corta(new Date(t.slice(0, 10) + 'T12:00:00')) : '';
     const tarjeta = x => '<button type="button" class="card historial-item" aria-pressed="false" data-desde="' + isoLocal(x.desde) + '" data-hasta="' + isoLocal(x.hasta) + '">'
           + (x === g[0] ? '<span class="historial-etiqueta">Ahora</span>' : '')
-          + '<span class="historial-fechas">' + periodo(x) + '</span>'
-          + '<span class="historial-semanas">' + x.semanas + (x.semanas === 1 ? ' semana' : ' semanas') + '</span>'
           + (x.meta ? '<span class="historial-meta"><i data-ico=diana></i>Meta: ' + escapeAttr(x.meta) + '</span>' : '')
+          + '<span class="historial-fechas"><i data-ico=calendario></i>' + periodo(x) + '</span>'
+          + '<span class="historial-semanas">' + x.semanas + (x.semanas === 1 ? ' semana' : ' semanas') + '</span>'
           + '<span class="historial-practica">' + (x.practica ? '<b>Cuándo:</b> ' + escapeAttr(x.practica) : 'La práctica de tu guía') + '</span>'
           + '<span class="historial-dias"><i data-ico=hecho></i><b>' + x.dias + (x.dias === 1 ? ' día</b> practicado' : ' días</b> practicados') + (x.veces > x.dias ? ' · ' + x.veces + ' veces' : '') + '</span></button>';
     const porAnio = new Map(), sinFecha = [];
@@ -11310,7 +11313,7 @@ lo que haces cada día es lo que vas a ser.`;
             .map(x => String(x.meta || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('es'))
             .filter(Boolean)).size;
           const contenido = listaLogros(bloque.logros) + bloque.metas.map(tarjeta).join('');
-          return `<details class="historial-trimestre" data-anio="${anio}" data-trimestre="${q}"${q === reciente ? ' open' : ''}><summary>${nombres[q]} trimestre ${anio} (${totalMetas})</summary><div class="historial-contenido">${contenido || '<p class="historial-intro">Sin registros este trimestre.</p>'}</div></details>`;
+          return `<details class="historial-trimestre" data-anio="${anio}" data-trimestre="${q}"${q === reciente ? ' open' : ''}><summary><span>${nombres[q]} trimestre ${anio} <span class="historial-cuenta">(${totalMetas} ${totalMetas === 1 ? 'meta' : 'metas'})</span></span></summary><div class="historial-contenido">${contenido || '<p class="historial-intro">Sin registros este trimestre.</p>'}</div></details>`;
         }).join('') + '</details>';
     }).join('') + listaLogros(sinFecha);
     if(!caja.innerHTML) caja.innerHTML = '<p class="historial-intro">Aún no hay metas guardadas.</p>';
