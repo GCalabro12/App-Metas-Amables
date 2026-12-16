@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.59 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.60 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -491,6 +491,14 @@ button, input, textarea, select{ font-family:inherit; }
 .portada-atajos button{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:#ffffffb8;color:inherit;font:800 14px/1.18 Karla,sans-serif}
 .portada .portada-cab .portada-enlace{min-height:34px;font:inherit;letter-spacing:inherit}
 .portada .portada-cab .portada-enlace::after{display:none}
+.portada .portada-cab .portada-desplegar{min-height:44px;gap:6px}
+.portada .ciclo-meta .portada-cab h2{font-size:clamp(16px,4.85vw,22px)}
+.portada-desplegar svg{width:18px;height:18px;flex:none;transition:transform .18s ease}
+.portada-desplegar[aria-expanded=true] svg{transform:rotate(180deg)}
+.portada .portada-breve{display:block;width:100%;padding:0 0 3px;border:0;background:none;color:inherit;font:600 15px/1.35 Karla,sans-serif;text-align:left;text-wrap:pretty}
+.portada .portada-breve[hidden],.portada .portada-detalle[hidden]{display:none}
+.portada-bloque:has(.portada-desplegar[aria-expanded=false]){padding-block:8px 11px}
+.portada-bloque:has(.portada-desplegar[aria-expanded=false])>.portada-cab{margin-bottom:0}
 .portada .portada-enlace:active,.portada .portada-resumen:active,.portada .portada-avance:active{opacity:.7}
 .portada-grupo-tx{font-weight:600;line-height:1.35}
 .portada-grupo-tx:empty{display:none}
@@ -3321,7 +3329,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.59';
+  const APP_VERSION = 'V18.60';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13346,6 +13354,7 @@ lo que haces cada día es lo que vas a ser.`;
     ayer.setDate(ayer.getDate() - 1);
     return !tieneRegistroEnFecha(ayer);
   }
+  let observadorRegistro;
   function botonRegistra(){
     let b = document.querySelector('.registra-flota');
     if(!b){
@@ -13359,6 +13368,15 @@ lo que haces cada día es lo que vas a ser.`;
     const fuera = !state.me || state.view !== 'panel' || !!state.panelSub || state.menuOpen || !!document.querySelector('.mostrar-capa');
     const pendiente = tocaRecordarRegistro();
     b.hidden = riego || fuera || !pendiente;
+    observadorRegistro?.disconnect();
+    const principal = app.querySelector('.portada-registra');
+    if(!b.hidden && principal && window.IntersectionObserver){
+      // El acceso flotante solo hace falta cuando el botón de Inicio queda fuera de la vista.
+      observadorRegistro = new IntersectionObserver(([entrada], observador) => {
+        if(observador === observadorRegistro && principal.isConnected) b.hidden = entrada.intersectionRatio >= .9;
+      }, {rootMargin:'0px 0px -80px 0px',threshold:.9});
+      observadorRegistro.observe(principal);
+    } else observadorRegistro = null;
     const registro = document.querySelector('.ps-registra');
     if(registro){
       registro.hidden = !state.datosOk;
@@ -13374,7 +13392,7 @@ lo que haces cada día es lo que vas a ser.`;
       const ahora = new Date(), siguiente = new Date(ahora);
       siguiente.setHours(12, 0, 0, 0);
       if(siguiente <= ahora) siguiente.setDate(siguiente.getDate() + 1);
-      b.relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
+      b.relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.portada, .riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
     }
   }
   function abrirMomentoRiego(abrirEnAbonar){
@@ -13998,9 +14016,11 @@ lo que haces cada día es lo que vas a ser.`;
       titulo.dateTime = hoy;
       titulo.textContent = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long',day:'numeric',month:'long'}).replace(',', '');
     }
-    const poner = (n, nombre) => {
+    let pendientes = 0;
+    const poner = (n, nombre, registrado) => {
       if(!nombre) return;
       const fila = document.createElement('li');
+      if(!registrado) pendientes++;
       fila.innerHTML = iconoMetaHoy(n);
       const texto = document.createElement(n ? 'span' : 'strong');
       texto.className = 'meta-texto';
@@ -14014,7 +14034,7 @@ lo que haces cada día es lo que vas a ser.`;
     const trimestre = metaFinalViaje();
     const dias = diasMeta(state.gamifica?.datosFormulario?.planMeta);
     if((!dias.length || dias.includes(dia)) && trimestre.texto && !trimestre.hecho && !diaHechoFecha(fecha)){
-      poner(0, nombreMetaTrimestral());
+      poner(0, nombreMetaTrimestral(), diaFalloFecha(fecha));
     }
     sencillasActivas().forEach((m, i) => {
       if(m.desde > hoy || !diasPlanSencilla(m).includes(dia)) return;
@@ -14022,7 +14042,71 @@ lo que haces cada día es lo que vas a ser.`;
       if(estado === 'hecho' || estado === 'libre') return;
       const veces = vecesSemanaSencilla(m);
       if(veces && hechosSemanaSencilla(m) >= veces) return;
-      poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre));
+      poner(i+1, leerResumenHoy(m) || abreviarParaInicio(m.nombre), estado === 'fallo');
+    });
+    lista.dataset.pendientes = pendientes;
+    const breve = lista.closest('.portada-dia').querySelector('.portada-breve');
+    if(breve) breve.textContent = resumenDiaInicio(pendientes);
+  }
+
+  function resumenDiaInicio(pendientes){
+    const en = IDIOMA === 'en';
+    if(!state.datosOk) return en ? 'Loading…' : 'Cargando…';
+    if(pendientes) return en ? (pendientes === 1 ? '1 goal to log today' : pendientes + ' goals to log today')
+      : (pendientes === 1 ? '1 meta por registrar hoy' : pendientes + ' metas por registrar hoy');
+    if(registradoHoy()) return en ? 'Today is logged' : 'Hoy ya has registrado';
+    return en ? 'Log my day' : 'Registrar mi día';
+  }
+
+  // Solo al construir Inicio. Registrar o desplegar una sección no la mueve bajo el dedo.
+  function ordenarPortada(portada, metas, dia, progreso, definida, guiaNueva){
+    const en = IDIOMA === 'en', fecha = ahoraRegistro();
+    const pendientes = Number(dia.querySelector('.portada-metas-hoy').dataset.pendientes);
+    const fin = finTrimestreActual();
+    fin.setDate(fin.getDate()-6);
+    const conseguida = definida && metaFinalViaje().hecho;
+    const lunesGuia = fecha.getDay() === 1 && guiaNueva;
+    let orden;
+    if(!state.datosOk) orden = [dia, metas, progreso];
+    else if(!definida) orden = [metas, dia, progreso];
+    else if(conseguida && !pendientes) orden = [progreso, metas, dia];
+    else if(fecha >= fin && !conseguida) orden = [metas, progreso, dia];
+    else if(lunesGuia) orden = [dia, metas, progreso];
+    else if(registradoHoy() && !pendientes) orden = [progreso, dia, metas];
+    else if(fecha.getHours() < 12 - HORA_CAMBIO_DIA) orden = [dia, metas, progreso];
+    else orden = [dia, progreso, metas];
+
+    const resumenMeta = definida && nombreMetaTrimestral() || (en ? 'Define my quarterly goal' : 'Definir mi meta trimestral');
+    const resumenProgreso = progreso.querySelector('.portada-avance strong')?.textContent || (en ? 'View my progress' : 'Ver mi progreso');
+    const notas = new Map([[metas,resumenMeta], [dia,resumenDiaInicio(pendientes)], [progreso,resumenProgreso]]);
+    portada.prepend(...orden);
+    orden.forEach((seccion, posicion) => {
+      const cab = seccion.firstElementChild, boton = cab.querySelector('button');
+      const detalle = document.createElement('div'), breve = document.createElement('button');
+      detalle.id = 'inicio-' + boton.dataset.ir;
+      detalle.className = 'portada-detalle';
+      while(cab.nextSibling) detalle.appendChild(cab.nextSibling);
+      breve.type = 'button';
+      breve.className = 'portada-breve';
+      breve.textContent = notas.get(seccion);
+      seccion.append(breve, detalle);
+      delete boton.dataset.ir;
+      boton.classList.add('portada-desplegar');
+      boton.insertAdjacentHTML('beforeend','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      boton.setAttribute('aria-controls',detalle.id);
+      breve.setAttribute('aria-controls',detalle.id);
+      boton.id = detalle.id + '-titulo';
+      breve.id = detalle.id + '-resumen';
+      breve.setAttribute('aria-labelledby', boton.id + ' ' + breve.id);
+      const mostrar = abierto => {
+        boton.setAttribute('aria-expanded',abierto);
+        breve.hidden = abierto;
+        detalle.hidden = !abierto;
+      };
+      boton.onclick = () => mostrar(detalle.hidden);
+      breve.onclick = () => { mostrar(true); boton.focus({preventScroll:true}); };
+      seccion.classList.toggle('actual', posicion === 0 && state.datosOk);
+      mostrar(posicion === 0);
     });
   }
 
@@ -14122,6 +14206,7 @@ lo que haces cada día es lo que vas a ser.`;
         window.scrollTo({top, behavior:'instant'});
       }
     }
+    ordenarPortada(portada, metas, dia, progreso, definida, toca === 'a');
     portada.querySelectorAll('button[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     return portada;
   }
