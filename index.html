@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V17.97 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V17.98 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -862,15 +862,17 @@ body.con-fondo-vivo .wordmark,body.con-fondo-vivo .lema,body.con-fondo-vivo .fec
 :where(body.con-fondo-vivo #app > *){pointer-events:auto}
 .fondo-vivo .fi-toque{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
 .fi-toque:focus-visible{outline:3px solid white;box-shadow:0 0 0 5px #352577}
-.info-panel:has(.astro-ciudad){max-height:90dvh;overflow-y:auto}
-.astro-ciudad{margin-bottom:14px;font-size:15px}
+.info-panel.astro-panel{position:relative;max-height:90dvh;overflow-y:auto}
+.info-ok.astro-cerrar{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:transparent;color:#302666;font:700 28px/1 Karla,sans-serif}
+.astro-cerrar:hover,.astro-cerrar:focus-visible{background:#f1effb}
+.astro-ciudad{font-size:15px}
 .astro-ciudad summary{cursor:pointer;text-align:center;color:#3c4298;font-weight:700;text-decoration:underline;padding:4px}
 .astro-ciudad label{display:block;font-weight:700;margin:6px 0}
 .astro-ciudad input,.astro-ciudad button{width:100%;font-size:16px;background:white;color:#29265e;border:1px solid #9695b8;border-radius:10px;padding:10px}
 .astro-ciudad button{cursor:pointer;color:#2856aa;font-weight:700;margin-top:8px;border-color:#2856aa}
 .astro-ciudad small{font-size:14px;display:block;margin-top:5px}
 .astro-ciudad [role=alert]{color:#a22623}
-.astro-titulo{display:block;text-align:center;font:800 23px/1.25 Nunito,sans-serif;color:#302666}
+.astro-titulo{display:block;padding:0 32px;text-align:center;font:800 23px/1.25 Nunito,sans-serif;color:#302666}
 .astro-detalle{display:block;color:#57546b;text-align:center;margin:4px 0 16px;font-size:15px}
 .astro-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:12px;border-radius:12px;background:#f1effb;color:#352975;font-weight:700}
 .astro-fila small{display:block;font-weight:400;font-size:14px}
@@ -3155,7 +3157,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V17.97';
+  const APP_VERSION = 'V17.98';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14210,7 +14212,7 @@ lo que haces cada día es lo que vas a ser.`;
       pintarSol();
       infoCielo(esLuna,lugar,valor);
     };
-    capa.querySelector('.info-ok').before(editor);
+    capa.querySelector('.info-panel').appendChild(editor);
   }
 
   function infoCielo(esLuna, punto, ciudad){
@@ -14245,10 +14247,16 @@ lo que haces cada día es lo que vas a ser.`;
     }
     abrirInfo('<strong class="astro-titulo">'+titulo+'</strong><span class="astro-detalle">'+escapeAttr(detalle)+'</span>'+filas);
     const capa = document.querySelector('.info-capa');
+    const panel = capa.querySelector('.info-panel'), cerrar = panel.querySelector('.info-ok');
+    panel.classList.add('astro-panel');
+    cerrar.classList.add('astro-cerrar');
+    cerrar.textContent = '×';
+    cerrar.setAttribute('aria-label',en?'Close':'Cerrar');
+    panel.prepend(cerrar);
     editorCiudad(capa,esLuna,ciudad);
     capa.setAttribute('aria-label',titulo);
     capa.onkeydown = e => { if(e.key==='Escape') capa.remove(); };
-    capa.querySelector('.info-ok').focus({preventScroll:true});
+    cerrar.focus({preventScroll:true});
   }
 
   function toqueCielo(fondo, esLuna, x, y, radio, punto, ciudad){
