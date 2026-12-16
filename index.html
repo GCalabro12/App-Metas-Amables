@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.39 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.40 · App Amable Meta · 2026-12-06 11:57==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3243,7 +3243,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.39';
+  const APP_VERSION = 'V18.40';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -15384,8 +15384,8 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
     };
     ic.plan = '<path d="M3.5 8.5 8 12.5 12 5.5l4 7 4.5-4-2 10.5h-13z"/><path d="M6 21h12"/>';
     // En el modo iOS la pantalla de planes no está disponible.
-    const puedeMejorar = !MODO_IOS && !tienePlan('sesiones');
-    const nombres = { ...(puedeMejorar ? { plan: 'Mejora' } : { inicio: 'Inicio' }),
+    const mostrarMejora = !MODO_IOS && (soyModerador() || !tienePlan('sesiones'));
+    const nombres = { ...(mostrarMejora ? { plan: 'Mejora' } : { inicio: 'Inicio' }),
       viaje: 'Viaje', descubre: 'Utilidades', progreso: 'Progreso' };
     if(oculto('util')) delete nombres.descubre;   // «Mostrar» sin Utilidades
     const nav = document.createElement('nav'); nav.className = 'tabbar'; nav.setAttribute('aria-label', 'Secciones');
