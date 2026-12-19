@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.74 · App Amable Meta · Tiempo en la luna ==== -->
+<!-- ==== index V18.75 · App Amable Meta · Tiempo en el sol y la luna ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3358,7 +3358,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.74';
+  const APP_VERSION = 'V18.75';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -15142,7 +15142,7 @@ lo que haces cada día es lo que vas a ser.`;
   }
 
   let previsionCielo;
-  async function tiempoLunar(panel,punto,en){
+  async function tiempoCielo(panel,punto,en){
     const caja = document.createElement('section');
     caja.className = 'astro-met';
     panel.append(caja);
@@ -15225,7 +15225,7 @@ lo que haces cada día es lo que vas a ser.`;
       const boton = document.createElement('button');
       boton.type='button';
       boton.textContent=en?'Retry':'Reintentar';
-      boton.onclick=()=>{caja.remove();tiempoLunar(panel,punto,en);};
+      boton.onclick=()=>{caja.remove();tiempoCielo(panel,punto,en);};
       caja.append(boton);
     }
   }
@@ -15269,7 +15269,7 @@ lo que haces cada día es lo que vas a ser.`;
     cerrar.setAttribute('aria-label',en?'Close':'Cerrar');
     panel.prepend(cerrar);
     editorCiudad(capa,esLuna,ciudad);
-    if(esLuna && ciudad && punto) tiempoLunar(panel,punto,en);
+    if(ciudad && punto) tiempoCielo(panel,punto,en);
     capa.setAttribute('aria-label',titulo);
     capa.onkeydown = e => { if(e.key==='Escape') capa.remove(); };
     cerrar.focus({preventScroll:true});
