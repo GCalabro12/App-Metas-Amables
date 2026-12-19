@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.76 · App Amable Meta · Mensajes de Prácti ==== -->
+<!-- ==== index V18.77 · App Amable Meta · Fecha sobre Prácti ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -444,9 +444,14 @@ button, input, textarea, select{ font-family:inherit; }
 .portada .planta-fig{width:min(27%,88px);border:0;background:transparent;padding:0}
 .portada .planta-fig img{width:100%;height:auto}
 .portada-hoy{container-type:inline-size;flex:1;min-width:0;text-align:center}
-.portada-fecha{display:block;font-weight:400;font-size:14px;margin-bottom:4px}
+.practi-con-fecha{display:flex;flex-direction:column;align-items:center;flex:none;width:104px}
+.portada-fecha{font:800 clamp(12px,3.8vw,14px)/1.2 Karla,sans-serif;white-space:nowrap;margin-bottom:3px;letter-spacing:-.02em;color:#111}
+body.con-fondo-vivo .portada-fecha{color:white;text-shadow:0 1px 3px #151343}
+body.con-fondo-vivo .portada-fecha.cielo-claro{color:black;text-shadow:0 1px 3px #ffffffbb}
 .portada-paso{display:block;font-weight:800;font-size:clamp(15px,4.4vw,17px);line-height:1.28;margin:6px 0;text-wrap:pretty}
-.portada-metas-hoy{list-style:none;padding:7px 0 0;margin:0 0 6px;border-top:1px solid #B0201A40}
+.portada-paso:has(+.portada-metas-hoy){margin-bottom:2px}
+.portada-metas-hoy{list-style:none;padding:0;margin:0 0 6px}
+.portada-metas-hoy li:first-child{padding-top:0}
 .portada-metas-hoy:empty{display:none}
 .portada .ciclo-meta .planta-meta,.portada .ciclo-meta .portada-breve,.portada-metas-hoy strong.meta-texto{overflow-wrap:anywhere;text-wrap:balance;line-height:1.28}
 .portada .ciclo-meta .planta-meta{font-size:clamp(14px,4.7vw,18px)}
@@ -3362,7 +3367,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.76';
+  const APP_VERSION = 'V18.77';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5919,9 +5924,18 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     cambio.setHours([6,14,21,24].find(h=>h>fecha.getHours()),0,0,0);
     relojMensajeInicio = setTimeout(renovarMensajeInicio, cambio - fecha + 100);
   }
+  function fechaSobrePracti(nodo,fecha=new Date()){
+    if(!nodo || nodo.dateTime===isoLocal(fecha)) return;
+    nodo.dateTime=isoLocal(fecha);
+    const idioma=IDIOMA==='en'?'en-GB':'es-ES';
+    const semana=fecha.toLocaleDateString(idioma,{weekday:'long'});
+    const mes=fecha.toLocaleDateString(idioma,{month:'long'}).slice(0,3).toUpperCase();
+    nodo.textContent=semana+' '+fecha.getDate()+' '+mes;
+  }
   function renovarMensajeInicio(){
-    const dia = app.querySelector('.portada-fecha');
-    if(dia && dia.dateTime !== hoyISO()) actualizarMetasHoy();
+    fechaSobrePracti(app.querySelector('.portada-fecha'));
+    const lista = app.querySelector('.portada-metas-hoy');
+    if(lista && lista.dataset.dia !== hoyISO()) actualizarMetasHoy(lista);
     const caja = app.querySelector('.mensaje-inicio');
     if(caja && (caja.dataset.dia !== isoLocal(new Date()) || caja.dataset.saludo !== saludoPracti())){
       prepararMensajeInicio(caja);
@@ -10493,7 +10507,8 @@ lo que haces cada día es lo que vas a ser.`;
                 : state.panelSub === 's4'
                   ? '<span class="practi-tocable" data-reaccion="practi-pizarra-empujon.json" title="Tócame">' + practiHTML('pizarra', '', 190) + '</span>'   // al tocarlo, empujón en la pizarra
                   : practiHTML(figuraSub[0], '', figuraSub[1], figuraSub[2] ? 'una-vez' : '')}</div>`)
-        : el(`<div class="saludo-inicio" style="position:relative;text-align:center;margin-bottom:14px"><div class="hueco-panel-fac"></div><div class="practi-inicio" style="margin-bottom:10px">${practiReaccionHTML('saludo', 'empujonSaludo', 104, 'practi-saludo')}<div class="mensaje-inicio"></div></div></div>`);
+        : el(`<div class="saludo-inicio" style="position:relative;text-align:center;margin-bottom:14px"><div class="hueco-panel-fac"></div><div class="practi-inicio" style="margin-bottom:10px"><div class="practi-con-fecha"><time class="portada-fecha"></time>${practiReaccionHTML('saludo', 'empujonSaludo', 104, 'practi-saludo')}</div><div class="mensaje-inicio"></div></div></div>`);
+      if(!state.panelSub) fechaSobrePracti(greetPanel.querySelector('.portada-fecha'));
       if(!state.panelSub) prepararMensajeInicio(greetPanel.querySelector('.mensaje-inicio'));
       // (el() devuelve un fragmento: hay que buscar dentro antes de añadirlo a la página)
       greetPanel.querySelectorAll('.practi-tocable').forEach(c => { c.onclick = () => reaccionExterna(c, c.dataset.reaccion); });
@@ -14226,19 +14241,16 @@ lo que haces cada día es lo que vas a ser.`;
     actualizarGota();
     if(!lista) return;
     const fecha = ahoraRegistro(), hoy = isoLocal(fecha), en = IDIOMA === 'en';
-    const titulo = lista.closest('.portada-dia').querySelector('.portada-fecha');
-    if(titulo.dateTime !== hoy){
+    if(lista.dataset.dia !== hoy){
       clearTimeout(cambioMetasHoy);
       const manana = new Date(fecha.getFullYear(),fecha.getMonth(),fecha.getDate()+1);
       cambioMetasHoy = setTimeout(actualizarMetasHoy, manana - fecha + 100);
-      if(titulo.dateTime){
+      if(lista.dataset.dia){
         const bloque = lista.closest('.portada-dia');
         const boton = bloque.querySelector('.portada-registra');
         if(boton) actualizarBotonRegistro(boton);
       }
-      titulo.dateTime = hoy;
-      const semana = fecha.toLocaleDateString(en ? 'en-GB' : 'es-ES', {weekday:'long'});
-      titulo.textContent = semana + ' ' + fecha.getDate();
+      lista.dataset.dia = hoy;
     }
     let pendientes = 0;
     const poner = (n, nombre, registrado) => {
@@ -14368,8 +14380,8 @@ lo que haces cada día es lo que vas a ser.`;
     const dia = bloque('portada-dia', en ? 'What can I do today?' : '¿Qué puedo hacer hoy?', 'sB',
       infoMetasHoy(),
       toca === 'a' || (toca === 'b' && tocaRecordarRegistro()));
-    dia.insertAdjacentHTML('beforeend', '<time class="portada-fecha"></time><strong class="portada-paso">'
-      + (en ? '1. Practise today if you can.' : '1. Practica hoy, si puedes.')
+    dia.insertAdjacentHTML('beforeend', '<strong class="portada-paso">'
+      + (en ? '1. Practise today if you can:' : '1. Practica hoy, si puedes:')
       + '</strong><ul class="portada-metas-hoy"></ul><strong class="portada-paso">'
       + (en ? '2. Log each day, even if you didn’t practise.' : '2. Registra cada día aunque no hayas practicado.')
       + '</strong>');
@@ -14461,7 +14473,7 @@ lo que haces cada día es lo que vas a ser.`;
   function actualizarBotonRegistro(boton){
     const en = IDIOMA === 'en', ultimo = state.datosOk ? diasDesdeUltimoRegistro() : Infinity;
     const completo = !hayPracticasPendientes() && (ultimo === 0 || sencillasActivas().some(m => !!estadoDiaSencilla(m,hoyISO())));
-    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : (en ? 'Go to log' : 'Ir a registro');
+    const accion = !state.datosOk ? (en ? 'Loading…' : 'Cargando…') : (en ? 'Logging habit' : 'Hábito de registrar');
     boton.disabled = !state.datosOk;
     boton.classList.toggle('al-dia', completo);
     boton.textContent = accion;
@@ -15450,6 +15462,15 @@ lo que haces cada día es lo que vas a ser.`;
       const radio = Math.min(32*escala,h/16, margen+10);
       // Altura de Prácti en Inicio, independiente del desplazamiento de la página.
       const practi = app.querySelector('.saludo-inicio .practi-saludo');
+      const fechaInicio = app.querySelector('.portada-fecha');
+      if(fechaInicio){
+        const yFecha = Math.max(0,fechaInicio.getBoundingClientRect().top/h);
+        const rgb = color => color.match(/\d+/g).map(Number);
+        const fondoFecha = yFecha<.4 ? mezcla(rgb(alto),rgb(medio),yFecha/.4)
+          : mezcla(rgb(medio),rgb(bajo),Math.min(1,(yFecha-.4)/.3));
+        const [r,g,b] = fondoFecha.map(c=>c<=10 ? c/3294.6 : ((c/255+.055)/1.055)**2.4);
+        fechaInicio.classList.toggle('cielo-claro', .2126*r+.7152*g+.0722*b > .179);
+      }
       const caja = practi?.getBoundingClientRect();
       const nivel = caja?.width ? caja.top + window.scrollY + caja.height/2 : cima + 100;
       const horizonte = Math.max(cima, Math.min(.7*h-radio, nivel));
