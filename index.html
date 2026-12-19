@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.73 · App Amable Meta · 2026-12-06 11:57==== -->
+<!-- ==== index V18.74 · App Amable Meta · Tiempo en la luna ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1011,6 +1011,19 @@ body.con-fondo-vivo .saludo-inicio .mensaje-inicio > *{pointer-events:auto}
 .astro-fila small{display:block;font-weight:400;font-size:14px}
 .astro-fila.sol{background:#fff3d6;color:#754408}
 .astro-fila strong{font-size:18px;text-align:right}
+.astro-met{margin-top:8px;color:#18437d;font:14px/1.3 Karla,sans-serif}
+.astro-met nav,.astro-met footer,.met-dia{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.astro-met button{background:#edf4ff;border:0;border-radius:20px;padding:8px;color:inherit;font:700 13px Karla,sans-serif;cursor:pointer}
+.astro-met footer{font-size:12px;color:#52637c;margin-top:5px}
+.astro-met a{color:inherit;text-decoration:underline}
+.met-datos{margin-top:6px;border:1px solid #5891dc;border-radius:12px;overflow:hidden}
+.met-dia{padding:6px 8px;background:#eff6ff}
+.met-dia+.met-dia{border-top:1px solid #cfdef3}
+.met-franjas{display:flex;text-align:center;border-top:1px solid #cfdef3}
+.met-franjas>div{flex:1;padding:5px 0;font-size:13px}
+.met-franjas>div+div{border-left:1px solid #cfdef3}
+.met-franjas strong{display:block;font-size:16px}
+.met-franjas small{font-size:12px}
 .fondo-vivo .fv-suelo{bottom:0;height:30vh}
 body.con-fondo-nivel::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--velo-nivel,rgba(255,255,255,.55)),var(--velo-nivel,rgba(255,255,255,.55))),var(--fondo-nivel) center/cover no-repeat}
 .musica-oficial{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#FFF3C4,#FFD9E6);border:2px solid #101010;border-radius:16px;padding:12px 14px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #101010}
@@ -3345,7 +3358,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.73';
+  const APP_VERSION = 'V18.74';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -15098,7 +15111,7 @@ lo que haces cada día es lo que vas a ser.`;
     editor.innerHTML = '<summary>'+resumen+'</summary><form><label for="ciudad-cielo">'+
       (en?'City and country':'Ciudad y país')+'</label><input id="ciudad-cielo" autocomplete="address-level2" placeholder="'+
       (en?'Madrid, Spain':'Madrid, España')+'" required maxlength="100"><small role="alert"></small><small>'+
-      (en?'Saved on this device for the sky only.':'Se guarda en este dispositivo solo para el cielo.')+
+      (en?'Saved locally. The forecast uses city coordinates.':'Se guarda en este dispositivo. El pronóstico usa las coordenadas de la ciudad.')+
       '</small><button type="submit">'+(en?'Save city':'Guardar ciudad')+'</button></form>';
     if(esLuna && ciudad) editor.querySelector('summary').textContent += ' · ' + ciudad;
     const campo = editor.querySelector('input'), aviso = editor.querySelector('[role=alert]');
@@ -15126,6 +15139,95 @@ lo que haces cada día es lo que vas a ser.`;
       infoCielo(esLuna,lugar,valor);
     };
     capa.querySelector('.info-panel').appendChild(editor);
+  }
+
+  let previsionCielo;
+  async function tiempoLunar(panel,punto,en){
+    const caja = document.createElement('section');
+    caja.className = 'astro-met';
+    panel.append(caja);
+    const idioma = en?'en-GB':'es-ES';
+    const dia = d => d.toLocaleDateString(idioma);
+    const grados = n => Math.round(n)+'°';
+    const clima = codigo => {
+      const tipos = [
+        [/thunder/,'⛈️','Tormenta','Thunderstorm'],[/snow/,'🌨️','Nieve','Snow'],
+        [/sleet/,'🌨️','Aguanieve','Sleet'],[/rainshowers/,'🌦️','Chubascos','Showers'],
+        [/rain/,'🌧️','Lluvia','Rain'],[/fog/,'🌫️','Niebla','Fog'],
+        [/partlycloudy|fair/,codigo.includes('night')?'☁️':'⛅','Nubes y claros','Partly cloudy'],
+        [/cloudy/,'☁️','Nublado','Cloudy'],[/clearsky/,codigo.includes('night')?'🌙':'☀️','Despejado','Clear']
+      ];
+      const t = tipos.find(t=>t[0].test(codigo));
+      return t ? t[1]+' '+t[en?3:2] : '';
+    };
+    caja.textContent = en?'Loading forecast…':'Consultando el tiempo…';
+    const url = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+punto[0].toFixed(2)+'&lon='+punto[1].toFixed(2);
+    try {
+      if(previsionCielo?.url!==url || previsionCielo.hasta<=Date.now()){
+        const control = new AbortController();
+        const limite = setTimeout(()=>control.abort(),10000);
+        const datos = fetch(url,{signal:control.signal,credentials:'omit'}).then(async r=>{
+          if(!r.ok) throw Error('MET '+r.status);
+          return (await r.json()).properties.timeseries;
+        }).finally(()=>clearTimeout(limite));
+        previsionCielo = {url,hasta:Date.now()+1800000,datos};
+      }
+      const serie = await previsionCielo.datos;
+      if(!caja.isConnected) return;
+      // Usar el reloj del dispositivo, igual que para el sol y la luna.
+      const ahora = new Date();
+      const muestras = serie.map(({time,data})=>{
+        const tramo = data.next_1_hours || data.next_6_hours;
+        return {hora:new Date(time),temp:data.instant.details.air_temperature,codigo:tramo?.summary.symbol_code||'',mm:tramo?.details.precipitation_amount};
+      }).filter(m=>Number.isFinite(m.temp) && +m.hora+3600000>+ahora);
+      const dias = Array.from({length:7},(_,i)=>{
+        const d = new Date(ahora);
+        d.setDate(d.getDate()+i);
+        return {d,horas:muestras.filter(m=>dia(m.hora)===dia(d))};
+      });
+      if(!dias[0].horas.length || !dias[1].horas.length) throw Error('Incomplete forecast');
+      function resumen({d,horas},semana){
+        if(!horas.length) return '';
+        const temps = horas.map(m=>m.temp);
+        const destacado = horas.find(m=>m.hora.getHours()>=12) || horas[0];
+        const nombre = d.toLocaleDateString(idioma,semana?{weekday:'short',day:'numeric'}:{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase());
+        return '<div class="met-dia"><b>'+nombre+'</b><span>'+clima(destacado.codigo)+'</span><b>'+
+          grados(Math.max(...temps))+' / '+grados(Math.min(...temps))+'</b></div>';
+      }
+      function franjas(horas){
+        const nombres = en?['Morning','Afternoon','Night']:['Mañana','Tarde','Noche'];
+        return '<div class="met-franjas">'+nombres.map((nombre,i)=>{
+          const grupo = horas.filter(m=>{const h=m.hora.getHours();return (h<12?0:h<19?1:2)===i;});
+          if(!grupo.length) return '';
+          const m = grupo.find(m=>m.hora.getHours()>=[9,15,21][i]) || grupo[grupo.length-1];
+          const mm = grupo.reduce((a,b)=>a+b.mm,0);
+          return '<div>'+nombre+'<strong>'+clima(m.codigo).split(' ')[0]+' '+grados(m.temp)+'</strong><small>'+
+            (Number.isFinite(mm)?mm.toLocaleString(idioma,{maximumFractionDigits:1})+' mm':'—')+'</small></div>';
+        }).join('')+'</div>';
+      }
+      caja.innerHTML = '<nav><b>'+(en?'Weather':'El tiempo')+'</b><button type="button"></button><button type="button">'+(en?'Week':'Semana')+'</button></nav>'+
+        '<div class="met-datos" aria-live="polite"></div><footer><span></span><a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>'+
+        '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></footer>';
+      const [cambio,semana] = caja.querySelectorAll('button');
+      function ver(i){
+        cambio.textContent = i===0 ? (en?'Tomorrow':'Mañana') : (en?'Today':'Hoy');
+        cambio.onclick = ()=>ver(i===0?1:0);
+        caja.querySelector('.met-datos').innerHTML = i===2 ? dias.map(d=>resumen(d,true)).join('') :
+          resumen(dias[i],false)+franjas(dias[i].horas);
+        caja.querySelector('footer span').textContent = i===2 ? (en?'Max / min':'Máx. / mín.') :
+          (i===0?(en?'From now · ':'Desde ahora · '):'')+(en?'Rain in mm':'Lluvia en mm');
+      }
+      semana.onclick = ()=>ver(2);
+      ver(0);
+    } catch(err){
+      if(previsionCielo?.url===url) previsionCielo=null;
+      caja.textContent = en?'Forecast unavailable. ':'Tiempo no disponible. ';
+      const boton = document.createElement('button');
+      boton.type='button';
+      boton.textContent=en?'Retry':'Reintentar';
+      boton.onclick=()=>{caja.remove();tiempoLunar(panel,punto,en);};
+      caja.append(boton);
+    }
   }
 
   function infoCielo(esLuna, punto, ciudad){
@@ -15167,6 +15269,7 @@ lo que haces cada día es lo que vas a ser.`;
     cerrar.setAttribute('aria-label',en?'Close':'Cerrar');
     panel.prepend(cerrar);
     editorCiudad(capa,esLuna,ciudad);
+    if(esLuna && ciudad && punto) tiempoLunar(panel,punto,en);
     capa.setAttribute('aria-label',titulo);
     capa.onkeydown = e => { if(e.key==='Escape') capa.remove(); };
     cerrar.focus({preventScroll:true});
