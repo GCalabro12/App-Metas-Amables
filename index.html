@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.79 · App Amable Meta · Registro de hoy ==== -->
+<!-- ==== index V18.80 · App Amable Meta · Hábito de registrar ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1460,6 +1460,13 @@ body.riego-abierto{overflow:hidden}
 .rp-opciones button[data-estado=fallo][aria-pressed=true]::before{content:'× '}
 .rp-opciones button[data-estado=libre][aria-pressed=true]::before{content:'– '}
 .rp-rapido [role=status]{font-size:14px;text-align:center;font-weight:700}
+.rp-rapido [role=status].rp-felicita{padding:9px 12px;border-radius:12px;background:#eff8e9;color:#285526;line-height:1.35;margin:5px 0}
+.riego-capa .rp-plegable{flex:none;padding:0!important;box-sizing:border-box}
+.rp-plegable summary{cursor:pointer;list-style:none;padding:12px 30px;position:relative}
+.rp-plegable summary::-webkit-details-marker{display:none}
+.rp-plegable summary::after{content:'';position:absolute;right:15px;top:42%;width:8px;height:8px;border:solid #42683b;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rp-plegable details[open]>summary::after{transform:rotate(225deg)}
+.rp-plegable .rp-contenido{padding:0 12px 14px}
 .rp-historial summary{cursor:pointer;background:white;border-radius:12px;padding:13px 10px;text-align:center;font:700 16px/1.25 Karla,sans-serif;color:#24578a;margin-top:5px}
 .rp-historial .barra-trimestre{margin-top:12px}
 .rp-historial[open]{margin-bottom:10px}
@@ -3382,7 +3389,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.79';
+  const APP_VERSION = 'V18.80';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -13767,6 +13774,7 @@ lo que haces cada día es lo que vas a ser.`;
             if(actual===estado || pendientes.has(clave)) return;
             pendientes.set(clave,estado);
             historial.inert = true;
+            aviso.classList.remove('rp-felicita');
             aviso.textContent = en?'Saving…':'Guardando…';
             pintar();
             // Cada meta sencilla guarda la lista completa. Leer la siguiente tras guardar la anterior.
@@ -13782,7 +13790,11 @@ lo que haces cada día es lo que vas a ser.`;
                   const semana = capa.querySelector('.rp-semana');
                   if(!await semana.marcarRapido(fecha,estado)) throw Error('semana');
                 }
-                aviso.textContent = (en?'✓ Saved · ':'✓ Guardado · ')+tipo;
+                if(pendientes.size===1){
+                  aviso.classList.add('rp-felicita');
+                  aviso.textContent = en ? '🌱 Well done for logging today! Every entry helps build the habit.'
+                    : '🌱 ¡Bien por registrar hoy! Practiques o no, cada registro refuerza tu hábito.';
+                }
               } catch(e){
                 aviso.textContent = tipo + (en?' · Could not save. Try again.':' · No se pudo guardar. Inténtalo de nuevo.');
                 avisoBreve(aviso.textContent);
@@ -13810,6 +13822,23 @@ lo que haces cada día es lo que vas a ser.`;
     return panel;
   }
 
+  function plegarOpcionalRegistro(bloque){
+    const detalle = document.createElement('details');
+    const resumen = document.createElement('summary');
+    const contenido = document.createElement('div');
+    contenido.className = 'rp-contenido';
+    const titulo = document.createElement('span');
+    titulo.className = 'abonar-tit';
+    const anterior = bloque.querySelector('.abonar-tit');
+    titulo.append(...anterior.childNodes);
+    anterior.remove();
+    resumen.append(titulo,bloque.querySelector('.rp-opcional'));
+    contenido.append(...bloque.childNodes);
+    detalle.append(resumen,contenido);
+    bloque.classList.add('rp-plegable');
+    bloque.append(detalle);
+    return bloque;
+  }
   function abrirMomentoRiego(abrirEnAbonar){
     if(abrirEnAbonar !== true) abrirEnAbonar = false;
     document.querySelectorAll('.riego-capa').forEach(c => c.remove());
@@ -13900,7 +13929,8 @@ lo que haces cada día es lo que vas a ser.`;
     capa.append(historial);
     capa.prepend(registroRapido(capa,historial));
     // Y al final, el entorno y los sentimientos
-    try { if(ent) capa.appendChild(ent); if(clima) capa.appendChild(clima); } catch(e){}
+    if(ent) capa.appendChild(plegarOpcionalRegistro(ent));
+    if(clima) capa.appendChild(plegarOpcionalRegistro(clima));
     try { diagDiasSencillas(capa); } catch(e){}
     const verMes = el('<button type="button" class="panel-link-btn rp-vermes" style="width:min(420px,100%);flex:none;box-sizing:border-box;border:2px solid #6B9362;background:#fff;color:#3E7A2E;cursor:pointer;margin:12px 0 0"><i data-ico=calendario></i>Ver calendario de tu meta trimestral</button>').firstElementChild;
     capa.appendChild(verMes);
@@ -17732,4 +17762,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.79 · App Amable Meta · 2026-12-20 09:45==== -->
+<!-- ==== Fin del index V18.80 · App Amable Meta ==== -->
