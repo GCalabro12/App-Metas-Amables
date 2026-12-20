@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.77 · App Amable Meta · Fecha sobre Prácti ==== -->
+<!-- ==== index V18.78 · App Amable Meta · Alarmas sincronizadas ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3367,7 +3367,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.77';
+  const APP_VERSION = 'V18.78';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4060,6 +4060,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       state.miValoracion = (thisWeek.valoracion !== undefined && thisWeek.valoracion !== null) ? thisWeek.valoracion : null;
     }
     render();
+    setTimeout(() => { try{ alarmasAlIniciar(); }catch(e){} }, 0);
   }
 
   async function saveValoracion(nota){
@@ -4932,22 +4933,140 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const n = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
     return l.map(x => n[x]).join(', ');
   }
-  // Alarma de cada meta sencilla (3-11-2026, como la de Amable Fit): hora y días, guardados en este móvil.
-  // Con la app Android que tenga alarma (window.AmableMetaAndroid.guardarAlarma) suena de verdad; en la web se apunta en el calendario del móvil
+  // Alarma de cada meta sencilla: hora y días. El estado viaja con la meta en una nota reservada, de modo que
+  // encenderla o quitarla en un dispositivo vale para todos. En Android/iPhone con alarma nativa suena de verdad;
+  // en la web se apunta en el calendario del móvil.
   const ALARMA_HORA = '21:00';
+  const ALARMA_NOTA = '9999-12-31';   // nota reservada: el calendario solo enseña las notas del mes que se mira
   function alarmasSencillas(){ try { return JSON.parse(localStorage.getItem('ms-alarmas')) || {}; } catch(e){ return {}; } }
-  function alarmaSencilla(m){
-    const a = alarmasSencillas()[m.id], dias = a && Array.isArray(a.dias) ? DIAS_SEMANA.filter(L => a.dias.includes(L)) : [];
-    return a && /^\d\d:\d\d$/.test(a.hora) && dias.length ? { hora: a.hora, dias } : null;
+  function alarmaNotaMeta(m){
+    try{
+      const raw = m && m.notas && m.notas[ALARMA_NOTA]; if(!raw) return null;
+      const a = JSON.parse(raw); return a && typeof a === 'object' ? a : null;
+    }catch(e){ return null; }
+  }
+  function alarmaNormalizar(a){
+    if(!a || typeof a !== 'object') return null;
+    const mod = Number(a.mod) || 0;
+    if(a.on === false || a.on === 0) return { on: false, mod };
+    const dias = Array.isArray(a.dias) ? DIAS_SEMANA.filter(L => a.dias.includes(L)) : [];
+    if(!/^\d\d:\d\d$/.test(a.hora || '') || !dias.length) return null;
+    return { on: true, hora: a.hora, dias, mod };
+  }
+  function alarmaDeMeta(m){
+    const nota = alarmaNormalizar(alarmaNotaMeta(m)); if(nota) return nota;
+    const local = m && alarmasSencillas()[m.id];
+    return local ? alarmaNormalizar({ on: true, hora: local.hora, dias: local.dias, mod: 0 }) : null;
+  }
+  function alarmaSencilla(m){ const a = alarmaDeMeta(m); return a && a.on ? { hora: a.hora, dias: a.dias } : null; }
+  function alarmaEscribirMeta(m, valor){
+    if(!m) return null;
+    const previo = alarmaNormalizar(alarmaNotaMeta(m));
+    const mod = valor && Number(valor.mod) ? Number(valor.mod) : Math.max(Date.now(), (previo && previo.mod || 0) + 1);
+    const a = valor && valor.on ? alarmaNormalizar({ on: true, hora: valor.hora, dias: valor.dias, mod }) : { on: false, mod };
+    if(!a) return null;
+    m.notas = Object.assign({}, m.notas || {}); m.notas[ALARMA_NOTA] = JSON.stringify(a);
+    return a;
+  }
+  function alarmaCachePoner(id, a){
+    const l = alarmasSencillas();
+    if(a && a.on) l[id] = { hora: a.hora, dias: a.dias }; else delete l[id];
+    try{ localStorage.setItem('ms-alarmas', JSON.stringify(l)); }catch(e){}
+  }
+  function tituloAlarmaSencilla(m){
+    const nombre = String((m && m.nombre) || '').trim().replace(/[.。]+$/, '');
+    return (m && m.titulo) || (nombre.length > 70 ? nombre.slice(0, 69).trim() + '…' : nombre);
   }
   function textoAlarmaSencilla(m, num){
     const a = alarmaSencilla(m), de = 'Alarma de tu ' + TXT_SENCILLA.toLowerCase() + (num ? ' ' + num : '');
     if(!a) return de + '<small>Alarma desactivada</small>';   // 12-11-2026, Gustavo: sin hora ni más explicación, porque está desactivada
     return de + '<small>Activada a las ' + Number(a.hora.slice(0, 2)) + ':' + a.hora.slice(3) + ' · días: ' + a.dias.join('-') + '</small>';
   }
+  function alarmaNativaDe(m){
+    if(!(APP_NATIVA && NATIVO && typeof NATIVO.alarmas === 'function')) return null;
+    try{
+      const p = JSON.parse(NATIVO.alarmas() || '{}')[m.id]; if(!p) return null;
+      return alarmaNormalizar({ on: true, hora: p.hora, dias: String(p.dias || '').split(','), mod: 0 });
+    }catch(e){ return null; }
+  }
+  function alarmaNativaPuesta(m, a){
+    if(!(APP_NATIVA && NATIVO && NATIVO.alarmas)) return false;
+    try{
+      const p = JSON.parse(NATIVO.alarmas() || '{}')[m.id];
+      return !!(p && p.hora === a.hora && String(p.dias || '') === a.dias.join(',') && String(p.titulo || '') === tituloAlarmaSencilla(m));
+    }catch(e){ return false; }
+  }
+  function alarmaNativaAplicar(m, a){
+    if(!(APP_NATIVA && NATIVO)) return;
+    try{
+      if(a && a.on){
+        if(!alarmaNativaPuesta(m, a) && typeof NATIVO.guardarAlarma === 'function') NATIVO.guardarAlarma(m.id, a.dias.join(','), a.hora, tituloAlarmaSencilla(m));
+      } else if(typeof NATIVO.quitarAlarma === 'function'){
+        let puesta = true;
+        try{ if(typeof NATIVO.alarmas === 'function') puesta = !!(JSON.parse(NATIVO.alarmas() || '{}')[m.id]); }catch(e){ puesta = true; }
+        if(puesta) NATIVO.quitarAlarma(m.id);
+      }
+    }catch(e){}
+  }
+  function alarmasPintarBotones(){
+    const activas = sencillasActivas();
+    document.querySelectorAll('.ms-alarma').forEach((b, i) => { const m = activas[i]; if(m) b.innerHTML = textoAlarmaSencilla(m, i + 1); });
+  }
+  function alarmasAplicarActivas(){
+    const activas = sencillasActivas(), vivas = new Set(activas.map(m => m.id));
+    activas.forEach(m => { const a = alarmaDeMeta(m); alarmaCachePoner(m.id, a); alarmaNativaAplicar(m, a); });
+    const l = alarmasSencillas(); let cambioCache = false;
+    Object.keys(l).forEach(id => { if(!vivas.has(id)){ delete l[id]; cambioCache = true; } });
+    if(cambioCache) try{ localStorage.setItem('ms-alarmas', JSON.stringify(l)); }catch(e){}
+    if(APP_NATIVA && NATIVO && typeof NATIVO.alarmas === 'function' && typeof NATIVO.quitarAlarma === 'function'){
+      try{ const p = JSON.parse(NATIVO.alarmas() || '{}'); Object.keys(p).forEach(id => { if(!vivas.has(id)) NATIVO.quitarAlarma(id); }); }catch(e){}
+    }
+    alarmasPintarBotones();
+    return activas;
+  }
+  // Al abrir la app en el móvil, cada meta activa sin estado de alarma recibe la de por defecto (21:00, sus días).
+  // Si ya se quitó en algún dispositivo, su estado «quitada» se respeta y no se vuelve a encender.
+  async function alarmasAlIniciar(){
+    if(!state.datosOk || !state.me) return;
+    const d = datosSencillas(), activas = d.lista.slice(0, maxSencillas());
+    let cambios = false;
+    activas.forEach(m => {
+      if(alarmaNormalizar(alarmaNotaMeta(m))) return;
+      const local = alarmasSencillas()[m.id];
+      const a = (local ? alarmaNormalizar({ on: true, hora: local.hora, dias: local.dias, mod: 0 }) : null) || alarmaNativaDe(m) || (APP_NATIVA ? { on: true, hora: ALARMA_HORA, dias: diasPlanSencilla(m) } : null);
+      if(a && alarmaEscribirMeta(m, a)) cambios = true;
+    });
+    if(cambios){ try{ await guardarSencillas(d.lista, d.archivo); }catch(e){} }
+    alarmasAplicarActivas();
+  }
+  // Trae de la nube el estado de las alarmas para que apagar en un dispositivo apague en el otro.
+  let alarmasTrayendo = false;
+  async function alarmasTraerRemotas(){
+    if(alarmasTrayendo || !state.datosOk || !state.me || document.visibilityState !== 'visible' || !sencillasActivas().length) return;
+    alarmasTrayendo = true;
+    try{
+      const d = await api('/datos');
+      const df = d && d.gamifica && d.gamifica.datosFormulario;
+      const rem = df && Array.isArray(df.metasSencillas) ? df.metasSencillas.slice(0, maxSencillas()) : [];
+      if(!rem.length) return;
+      const activas = sencillasActivas(); let cambios = false;
+      rem.forEach(rm => {
+        const m = activas.find(x => x.id === rm.id); if(!m) return;
+        const ra = alarmaNormalizar(alarmaNotaMeta(rm)); if(!ra) return;
+        const la = alarmaNormalizar(alarmaNotaMeta(m));
+        if(!la || ra.mod > la.mod){ alarmaEscribirMeta(m, ra); cambios = true; }
+      });
+      if(cambios) alarmasAplicarActivas();
+    }catch(e){} finally { alarmasTrayendo = false; }
+  }
+  async function alarmasAlVolver(){ await alarmasTraerRemotas(); await alarmasAlIniciar(); }
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(alarmasAlVolver, 800); });
+  window.addEventListener('focus', () => { if(document.visibilityState === 'visible') setTimeout(alarmasTraerRemotas, 800); });
+  setInterval(() => { alarmasTraerRemotas(); }, 20000);
   function abrirAlarmaSencilla(m, alGuardar){
     document.querySelectorAll('.ms-al-capa').forEach(x => x.remove());
-    const ya = alarmaSencilla(m), a = ya || { hora: ALARMA_HORA, dias: m.diasDef || diasPlanSencilla(m) };
+    const real = datosSencillas().lista.find(x => x.id === m.id) || m;
+    const ya = alarmaSencilla(real), a = ya || { hora: ALARMA_HORA, dias: m.diasDef || diasPlanSencilla(m) };
     const nativa = !!(NATIVO && NATIVO.guardarAlarma);
     const f = el('<div class="ms-al-capa" role="dialog" aria-label="Alarma"><div class="ms-al-caja"><b class="ms-al-tit">' + (m.cab || '<i data-ico=alarma></i>Alarma de tu meta sencilla') + '</b>'
       + '<p class="ms-al-nombre">' + escapeAttr(m.nombre) + '</p>'
@@ -4959,34 +5078,42 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       + '<button type="button" class="ms-al-no">Cancelar</button></div></div>').firstElementChild;
     document.body.appendChild(f);
     const cerrar = () => f.remove();
-    const guardar = v => { const l = alarmasSencillas(); if(v) l[m.id] = v; else delete l[m.id]; try { localStorage.setItem('ms-alarmas', JSON.stringify(l)); } catch(e){} };
+    const guardar = async valor => {
+      const d = datosSencillas(), r = d.lista.find(x => x.id === m.id); if(!r) return false;
+      const antes = alarmaNotaMeta(r) ? JSON.stringify(alarmaNotaMeta(r)) : null;
+      if(!alarmaEscribirMeta(r, valor)) return false;
+      try{ await guardarSencillas(d.lista, d.archivo); }
+      catch(e){
+        if(antes) r.notas[ALARMA_NOTA] = antes; else if(r.notas) delete r.notas[ALARMA_NOTA];
+        alarmasAplicarActivas();
+        avisoBreve('No se pudo guardar. Revisa tu conexión.');
+        return false;
+      }
+      alarmasAplicarActivas();
+      if(alGuardar) alGuardar();
+      return true;
+    };
     f.onclick = e => { if(e.target === f) cerrar(); };
     f.querySelector('.ms-al-no').onclick = cerrar;
     const q = f.querySelector('.ms-al-quitar');
-    if(q) q.onclick = () => {
-      guardar(null); cerrar();
-      if(nativa) try { NATIVO.quitarAlarma(m.id); } catch(e){}
-      avisoBreve(nativa ? 'Alarma quitada' : 'Alarma quitada. Si la apuntaste en el calendario, bórrala también allí.');
-      if(alGuardar) alGuardar();
+    if(q) q.onclick = async () => {
+      cerrar();
+      if(await guardar({ on: false })) avisoBreve(nativa ? 'Alarma quitada' : 'Alarma quitada. Si la apuntaste en el calendario, bórrala también allí.');
     };
-    f.querySelector('.ms-al-ok').onclick = () => {
+    f.querySelector('.ms-al-ok').onclick = async () => {
       const dias = [...f.querySelectorAll('.ms-al-dias input:checked')].map(c => c.value), hora = f.querySelector('.ms-al-hora').value;
       if(!dias.length || !hora){ avisoBreve('Elige al menos un día y la hora'); return; }
-      guardar({ hora, dias }); cerrar();
-      const nombre = String(m.nombre || '').trim().replace(/[.。]+$/, ''), titulo = m.titulo || '' + (nombre.length > 70 ? nombre.slice(0, 69).trim() + '…' : nombre);
-      if(nativa){ try { NATIVO.guardarAlarma(m.id, dias.join(','), hora, titulo); } catch(e){} avisoBreve(APP_IOS ? 'Aviso activado' : 'Alarma activada'); }
-      else { const [hh, mm] = hora.split(':').map(Number); ponerRecordatorioCalendario(titulo, m.detalle || 'Tu meta sencilla de Amable Meta. Márcala aquí: https://app.practicaintegral.club', hh, mm, dias); }
-      if(alGuardar) alGuardar();
+      cerrar();
+      if(!(await guardar({ on: true, hora, dias }))) return;
+      if(nativa) avisoBreve(APP_IOS ? 'Aviso activado' : 'Alarma activada');
+      else { const [hh, mm] = hora.split(':').map(Number); ponerRecordatorioCalendario(tituloAlarmaSencilla(m), m.detalle || 'Tu meta sencilla de Amable Meta. Márcala aquí: https://app.practicaintegral.club', hh, mm, dias); }
     };
   }
   async function guardarSencillas(lista, archivo){
     const r = await api('/metas-sencillas', { lista, archivo });
     if(state.gamifica && r.datosFormulario) state.gamifica.datosFormulario = r.datosFormulario;
     actualizarMetasHoy();
-    if(APP_NATIVA && NATIVO.alarmas) try {
-      const vivas = new Set((lista || []).map(m => m.id)), puestas = JSON.parse(NATIVO.alarmas() || '{}');
-      Object.keys(puestas).forEach(id => { if(!vivas.has(id)) NATIVO.quitarAlarma(id); });
-    } catch(e){}
+    alarmasAplicarActivas();
   }
   // Estado de un día: 'hecho' (✓, verde), 'fallo' (✕, rojo: no hecho), 'libre' (–, negro: no tocaba) o '' (sin marcar).
   // Con «•••» se escribe un comentario de ese día (notas: { fecha: texto })
@@ -17488,4 +17615,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V16.61 · App Amable Meta · 2026-11-27 11:12==== -->
+<!-- ==== Fin del index V18.78 · App Amable Meta · 2026-12-20 09:45==== -->
