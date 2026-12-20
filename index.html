@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.80 · App Amable Meta · Hábito de registrar ==== -->
+<!-- ==== index V18.81 · App Amable Meta · Comentarios en registro rápido ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1453,7 +1453,17 @@ body.riego-abierto{overflow:hidden}
 .rp-rapido article{background:#fff;border-radius:16px;margin:0 0 9px;padding:10px 12px;border-left:5px solid var(--tono);box-shadow:0 2px 7px #62331b12}
 .rp-rapido h3{margin:0;color:var(--tono);font:800 14px/1.25 Nunito,sans-serif}
 .rp-rapido p{margin:4px 0 9px;overflow-wrap:anywhere;font:600 16px/1.24 Karla,sans-serif}
-.rp-opciones{display:grid;grid-template-columns:1fr 1fr 1.55fr;gap:6px}
+.rp-rapido .rp-opciones{display:grid;width:100%;grid-template-columns:1fr 1fr 1.85fr 44px;gap:clamp(3px,1.3vw,6px)}
+.rp-rapido .rp-opciones button{min-width:0;font-size:clamp(13px,4.1vw,15px)}
+.rp-opciones .rp-comentar{--marca:#616873;display:grid;place-items:center}
+.rp-comentar .mi-ico{color:inherit}
+.rp-opciones .rp-comentar.con-texto{--marca:#165cb7;background:#eaf3ff}
+.rp-comentar.con-texto .mi-ico{fill:currentColor}
+.rp-editor{margin-top:9px}
+.rp-editor textarea{display:block;width:100%;box-sizing:border-box;font:16px/1.35 Karla,sans-serif;border:1px solid #7996b7;border-radius:10px;padding:8px;resize:vertical}
+.rp-editor .rp-acciones{display:flex;justify-content:flex-end;gap:6px}
+.rp-acciones button{min-height:44px;background:white;color:#365478;border:1px solid #8199b6;border-radius:10px;padding:6px 12px;font:700 15px Karla,sans-serif;cursor:pointer}
+.rp-acciones button:last-child{background:#165cb7;color:white;border-color:#165cb7}
 .rp-opciones button{min-height:44px;padding:4px 1px;border:1.5px solid currentColor;border-radius:11px;background:white;color:var(--marca);font:800 15px/1.2 Karla,sans-serif;cursor:pointer}
 .rp-opciones button[aria-pressed=true]{color:white;background:var(--marca);border-color:var(--marca)}
 .rp-opciones button[aria-pressed=true]::before{content:'✓ '}
@@ -3389,7 +3399,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.80';
+  const APP_VERSION = 'V18.81';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11897,11 +11907,15 @@ lo que haces cada día es lo que vas a ser.`;
         const data = await guardarSemana(campos);
         if(nueva && data && data.id) fila.id = data.id;
         avisoBreve(texto ? 'Comentario guardado' : 'Comentario borrado');
+        card.closest('.riego-capa')?.refrescarHoy?.();
+        return true;
       } catch(e){
         if(nueva){ const i = lista().indexOf(fila); if(i >= 0) lista().splice(i, 1); } else fila.notasDias = antes;
         pintar(); avisoBreve('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.');
+        return false;
       }
     };
+    card.guardarComentario = guardarNota;
     const cambiar = async (f, n, fallo, libre=false) => {
       const d = letraDe(f), sem = weekShort(f), antesN = diaHechoFecha(f);
       let fila = lista().find(c => c.week === sem), nueva = false;
@@ -13745,6 +13759,7 @@ lo que haces cada día es lo que vas a ser.`;
     aviso.setAttribute('role','status');
     const opciones = [['hecho',en?'Yes':'Sí','#35733b'],['fallo','No','#b43229'],['libre',en?'Not due':'No tocaba','#45434a']];
     const pendientes = new Map();
+    const editores = new Map();
     let cola = Promise.resolve();
     function pintar(){
       const fecha = ahoraRegistro(), iso = isoLocal(fecha);
@@ -13808,6 +13823,72 @@ lo que haces cada día es lo que vas a ser.`;
           };
           grupo.append(b);
         }
+        const nota = (n ? m.notas?.[iso] : notaDiaGuia(fecha)) || '';
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'rp-comentar' + (nota.trim() ? ' con-texto' : '');
+        boton.innerHTML = icoMenu('comentario');
+        boton.setAttribute('aria-label',(nota.trim() ? (en?'Edit comment':'Editar comentario') : (en?'Add comment':'Añadir comentario'))+' · '+tipo);
+        const claveNota = iso+'-'+clave;
+        boton.setAttribute('aria-expanded',String(editores.has(claveNota) && !editores.get(claveNota).hidden));
+        boton.disabled = pendientes.size>0;
+        grupo.append(boton);
+        if(editores.has(claveNota)){
+          const abierto = editores.get(claveNota);
+          abierto.querySelector('.rp-acciones button:last-child').disabled = pendientes.size>0;
+          tarjeta.append(abierto);
+        }
+        boton.onclick = ()=>{
+          if(iso!==hoyISO()){ pintar(); return; }
+          if(editores.has(claveNota)){
+            const abierto = editores.get(claveNota);
+            abierto.hidden = !abierto.hidden;
+            boton.setAttribute('aria-expanded',String(!abierto.hidden));
+            if(!abierto.hidden) abierto.querySelector('textarea').focus();
+            return;
+          }
+          const editor = document.createElement('div');
+          editor.className = 'rp-editor';
+          editor.innerHTML = '<textarea maxlength="200" rows="2"></textarea><div class="rp-acciones"><button type="button">'+(en?'Cancel':'Cancelar')+'</button><button type="button">'+(en?'Save':'Guardar')+'</button></div>';
+          const campo = editor.querySelector('textarea');
+          campo.placeholder = en?'Comment for today…':'Comentario de hoy…';
+          campo.setAttribute('aria-label',campo.placeholder+' '+tipo);
+          campo.value = nota;
+          contadorCaracteres(campo);
+          const [cancelar,guardar] = editor.querySelectorAll('button');
+          cancelar.onclick = ()=>{ editores.delete(claveNota); pintar(); };
+          guardar.onclick = async()=>{
+            if(pendientes.size || panel.inert) return;
+            if(state.me!==usuario || iso!==hoyISO()){ pintar(); return; }
+            const texto = campo.value.trim();
+            if(texto===nota){ cancelar.click(); return; }
+            panel.inert = historial.inert = true;
+            aviso.classList.remove('rp-felicita');
+            aviso.textContent = en?'Saving…':'Guardando…';
+            try{
+              if(n){
+                if(!sencillasActivas().some(x=>x.id===id)) throw Error('meta');
+                await comentarDiaSencilla(id,iso,texto);
+                const bloque = capa.querySelectorAll('.rp-sencillas')[n-1];
+                bloque?.querySelector('[data-iso="'+iso+'"]')?.classList.toggle('con-nota',!!texto);
+              } else if(!await capa.querySelector('.rp-semana').guardarComentario(fecha,texto)){
+                throw Error('comentario');
+              }
+              editores.delete(claveNota);
+              aviso.textContent = texto ? (en?'Comment saved':'Comentario guardado') : (en?'Comment deleted':'Comentario borrado');
+            } catch(e){
+              aviso.textContent = en?'Could not save. Try again.':'No se pudo guardar. Inténtalo de nuevo.';
+              avisoBreve(aviso.textContent);
+            } finally {
+              panel.inert = historial.inert = false;
+              pintar();
+            }
+          };
+          editores.set(claveNota,editor);
+          tarjeta.append(editor);
+          boton.setAttribute('aria-expanded','true');
+          campo.focus();
+        };
         panel.append(tarjeta);
       },true);
       if(!panel.querySelector('article')){
@@ -17762,4 +17843,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.80 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.81 · App Amable Meta ==== -->
