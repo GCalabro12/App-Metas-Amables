@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.81 · App Amable Meta · Comentarios en registro rápido ==== -->
+<!-- ==== index V18.82 · App Amable Meta · Regala una meta amable ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -421,6 +421,13 @@ button, input, textarea, select{ font-family:inherit; }
   .ciclo{ margin:0 0 6px; }
 /* Inicio: las tres preguntas y el grupo conservan su lugar durante todo el día. */
 .portada{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.invita-inicio{position:relative;order:99;background:#f2f7ed;color:#244624;padding:16px;border:1px solid #a9c49d;border-radius:20px;text-align:left;box-shadow:0 3px 12px #24234818}
+.invita-inicio h3{margin:0 27px 6px 0;color:#305d2c;font:800 19px/1.2 Nunito,sans-serif}
+.invita-inicio p{margin:0 0 12px;font:16px/1.35 Karla,sans-serif}
+.invita-inicio button{cursor:pointer;border:0;min-height:44px}
+.invita-inicio .invita-cerrar{position:absolute;right:2px;top:3px;width:44px;color:#365730;background:none;font:26px/1 sans-serif}
+.invita-inicio .invita-compartir{display:flex;justify-content:center;align-items:center;gap:7px;background:#356833;color:white;font:700 15px Karla,sans-serif;width:100%;border-radius:12px;padding:8px}
+.invita-compartir .mi-ico{color:inherit;width:19px}
 .portada-bloque{position:relative;min-width:0;margin:0;padding:14px 16px;border:0;border-radius:16px;background:var(--papel);color:var(--tinta);font:500 15px/1.35 Karla,sans-serif;overflow-wrap:anywhere}
 .portada .ciclo-meta{--papel:#EEF6E9;--tinta:#285F21;border:0!important}
 .portada-dia{--papel:#FDF0F0;--tinta:#B0201A}
@@ -3399,7 +3406,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.81';
+  const APP_VERSION = 'V18.82';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6653,12 +6660,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     panel.querySelector('#mpAyuda').onclick = () => { state.menuOpen = false; state.prevView = state.view; state.view = 'ayuda'; window.scrollTo(0,0); render(); };
     panel.querySelector('#mpAcerca').onclick = () => { state.menuOpen = false; state.prevView = 'panel'; state.view = 'acerca'; window.scrollTo(0,0); render(); };
     panel.querySelector('#mpOpinion').onclick = () => { state.menuOpen = false; state.prevView = 'panel'; state.view = 'opinion'; window.scrollTo(0,0); render(); };
-    panel.querySelector('#mpInvitar').onclick = async () => {
-      const texto = 'Te recomiendo Amable Meta: una app para crear hábitos con amabilidad, paso a paso, con guías personalizadas y la compañía de Prácti. 🌱';
-      const url = 'https://play.google.com/store/apps/details?id=club.practicaintegral.metasamables';
-      try { if(navigator.share){ await navigator.share({ title: 'Amable Meta', text: texto, url }); return; } } catch(e){ if(e && e.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(texto + ' ' + url); avisoBreve('Enlace copiado: pégalo donde quieras'); } catch(e){}
-    };
+    panel.querySelector('#mpInvitar').onclick = compartirInvitacion;
     if(panel.querySelector('#miSituacionBtn')) panel.querySelector('#miSituacionBtn').onclick = () => { state.menuOpen = false; state.prevView = 'panel'; state.view = 'situacion'; window.scrollTo(0,0); render(); };
     if(panel.querySelector('#miPanelFacBtn')) panel.querySelector('#miPanelFacBtn').onclick = () => { state.menuOpen = false; abrirPanelFacilitador(); };
     // Moderador: cambiar de plan al momento para probar la app (solo en este móvil)
@@ -7502,6 +7504,14 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(esCuentaPruebas()) h += plegable('moderador', '<i data-ico=llave></i>Moderador · entrar como', '<p class="pf-gris" style="margin:0 0 8px;font-size:13.5px">Entra con otra cuenta de prueba para ver la app con ese plan.</p><div class="pf-mod-cuentas">'
       + CUENTAS_PRUEBA.map(([cuenta, t]) => '<button type="button" class="mod-cuenta' + (state.me === cuenta ? ' on' : '') + '" data-cuenta="' + escapeAttr(cuenta) + '">' + t + '</button>').join('') + '</div>', false);
     // «Datos de la versión», lo primero del panel (11-11-2026, Gustavo)
+    h = plegable('invitarApp','<i data-ico=invitar></i>Ventanas de invitar a compartir la app',
+      '<div class="card pf-lista"><b>🎁 Regala una meta amable</b>'
+      +'<p>La tarjeta aparece al final de Inicio después de siete días de uso. Se toma la primera fecha conocida de actividad o, si no hay datos anteriores, la primera visita en este dispositivo.</p>'
+      +'<ul><li>Del 20 al 31 de diciembre, cada 3 días.</li><li>Del 1 al 15 de enero, cada 4 días.</li><li>Del 16 al 31 de enero, cada 7 días.</li><li>El resto del año, una vez al mes.</li></ul>'
+      +'<p>Cuenta cuando se ve al menos la mitad de la tarjeta. La X la oculta hasta el siguiente recordatorio. El calendario se guarda por cuenta en este dispositivo.</p>'
+      +'<p>Compartir abre el menú del móvil. Si no está disponible, se copia la invitación. Al compartir o copiar se oculta hasta febrero en la campaña de fin de año, o el resto del periodo mensual fuera de campaña. Cancelar el envío no la oculta.</p>'
+      +'<p>También se puede usar Perfil y ajustes → Invita a tus amigos. El enlace ofrece Android, iPhone y acceso web. No incluye datos personales ni metas.</p>'
+      +'<a href="invitar.html" target="_blank" rel="noopener">Ver la página de invitación ↗</a></div>',false) + h;
     h = plegable('diag', '<i data-ico=llave></i>Datos de la versión', '<div id="pfDiagHueco"></div>') + h;   // el resumen ya no se ve sin desplegar
     // Mapa de la app (flujo de usuario): página privada de Gustavo en claude.ai; copia en «Documentos y sesiones/Mapa de Amable Vision.html»
     h += '<a class="card pf-pantalla" href="' + MAPA_APP_URL + '" target="_blank" rel="noopener" style="text-decoration:none;align-items:center;margin-top:14px">' + mini('#F6F8F3', '#4E7F2A', '<i data-ico=mapa></i>')
@@ -14697,6 +14707,94 @@ lo que haces cada día es lo que vas a ser.`;
     });
   }
 
+  // Campaña de fin de año y recordatorio mensual. Las fechas son días locales, sin horas.
+  const enlaceInvitacion = 'https://app.practicaintegral.club/invitar.html';
+  function periodoInvitacion(fecha){
+    const mes = fecha.getMonth()+1, dia = fecha.getDate(), ano = fecha.getFullYear();
+    if(mes===12 && dia>=20) return {clave:'fiestas-'+(ano+1), intervalo:3};
+    if(mes===1) return {clave:'fiestas-'+ano, intervalo:dia<=15?4:7};
+    return {clave:isoLocal(fecha).slice(0,7), intervalo:0};
+  }
+  function leerInvitacion(usuario){
+    try { return JSON.parse(localStorage.getItem('ma_invitar_'+usuario)) || {}; } catch(e){ return {}; }
+  }
+  function anotarInvitacion(usuario,datos){
+    try { localStorage.setItem('ma_invitar_'+usuario,JSON.stringify({...leerInvitacion(usuario),...datos})); } catch(e){}
+  }
+  function antiguedadInvitacion(fecha,registro){
+    const hoy = isoLocal(fecha);
+    const {lista,archivo} = datosSencillas();
+    const fechas = [hoy,registro.inicio,state.facturacion?.['Fecha de alta'],state.gamifica?.formulario,fechaMetaActual(),
+      ...lista.concat(archivo).map(m=>m.desde)].map(x=>String(x||'').slice(0,10)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
+    // En cuentas antiguas sin fecha de alta, buscar el primer día con actividad real.
+    for(const fila of state.checkins?.[state.me] || []){
+      const lunes = lunesDeSemanaTexto(fila.week);
+      if(!lunes) continue;
+      const notas = leerNotasDias(fila.notasDias);
+      const marcas = [...Object.keys(leerDias(fila.diasHechos)),...Object.keys(leerAbonos(fila.abonos)),...Object.keys(leerEntornos(fila.abonos)),
+        ...String(notas._no||'').split(','),...String(notas._libre||'').split(',')];
+      const i = DIAS_SEMANA.findIndex(d=>marcas.includes(d));
+      if(i>=0){ lunes.setDate(lunes.getDate()+i); fechas.push(isoLocal(lunes)); }
+    }
+    const inicio = fechas.sort()[0];
+    if(inicio!==registro.inicio) anotarInvitacion(state.me,{inicio});
+    return diasEntre(new Date(inicio+'T12:00:00'),new Date(hoy+'T12:00:00'));
+  }
+  async function compartirInvitacion(){
+    const usuario = state.me, en = IDIOMA==='en', url = enlaceInvitacion;
+    const text = en ? '🌱 I recommend Amable Meta. Choose a goal and build a habit at your own pace. Want to try it?'
+      : '🌱 Te recomiendo Amable Meta. Puedes elegir una meta y crear un hábito a tu ritmo, paso a paso. ¿Te animas a probarla?';
+    let compartido = false;
+    if(navigator.share){
+      try { await navigator.share({title:'Amable Meta',text,url}); compartido=true; }
+      catch(e){ if(e.name==='AbortError') return; }
+    }
+    if(!compartido){
+      try {
+        await navigator.clipboard.writeText(text+' '+url);
+        avisoBreve(en?'Invitation copied. Paste it into a message.':'Invitación copiada. Pégala en un mensaje.');
+      } catch(e){
+        window.prompt(en?'Copy the invitation':'Copia la invitación',text+' '+url);
+        return;
+      }
+    }
+    anotarInvitacion(usuario,{compartida:periodoInvitacion(new Date()).clave});
+    if(usuario===state.me) document.querySelector('.invita-inicio')?.remove();
+  }
+  let observadorInvitacion;
+  function agregarInvitacion(portada,fecha=new Date()){
+    observadorInvitacion?.disconnect();
+    if(!state.me || !state.datosOk) return;
+    const usuario=state.me, en=IDIOMA==='en', registro=leerInvitacion(usuario);
+    const {clave,intervalo}=periodoInvitacion(fecha), hoy=isoLocal(fecha);
+    if(registro.compartida===clave || antiguedadInvitacion(fecha,registro)<7) return;
+    if(registro.periodo===clave && registro.vista){
+      const dias=diasEntre(new Date(registro.vista+'T12:00:00'),new Date(hoy+'T12:00:00'));
+      if(dias===0 ? registro.cerrada===hoy : !intervalo || dias<intervalo) return;
+    }
+    const tarjeta=document.createElement('aside');
+    tarjeta.className='invita-inicio';
+    tarjeta.innerHTML='<button type="button" class="invita-cerrar" aria-label="'+(en?'Close':'Cerrar')+'">×</button>'
+      +'<h3>🎁 '+(en?'Give a kind goal':'Regala una meta amable')+'</h3><p>'
+      +(intervalo ? (en?'Who would you like to start the year with? Invite them to take the first step towards a goal.':'¿Con quién te gustaría empezar el año? Invítale a dar el primer paso hacia una meta.')
+        : (en?'Know someone who wants to start a new habit? Share Amable Meta with them.':'¿Conoces a alguien que quiera empezar un hábito? Comparte Amable Meta con esa persona.'))
+      +'</p><button type="button" class="invita-compartir">'+icoMenu('enviar')+(en?'Share Amable Meta':'Compartir Amable Meta')+'</button>';
+    portada.append(tarjeta);
+    const visto = () => anotarInvitacion(usuario,{periodo:clave,vista:hoy});
+    tarjeta.querySelector('.invita-cerrar').onclick=()=>{
+      observadorInvitacion?.disconnect();
+      anotarInvitacion(usuario,{periodo:clave,vista:hoy,cerrada:hoy});
+      tarjeta.remove();
+    };
+    tarjeta.querySelector('.invita-compartir').onclick=compartirInvitacion;
+    if('IntersectionObserver' in window){
+      observadorInvitacion=new IntersectionObserver(([entrada],obs)=>{
+        if(entrada.intersectionRatio>=.5 && tarjeta.isConnected){ visto(); obs.disconnect(); }
+      },{threshold:.5});
+      observadorInvitacion.observe(tarjeta);
+    } else visto();
+  }
+
   function portadaInicio(ip){
     const en = IDIOMA === 'en', grupo = tienePlan('sesiones');
     const toca = tareaDelDia(), completa = !ip || ip.c;
@@ -14803,6 +14901,7 @@ lo que haces cada día es lo que vas a ser.`;
       portada.insertAdjacentHTML('beforeend', '<button type="button" class="inicio-utilidades" data-ir="utilidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + BRUJULA_TAB + '</svg>' + (en ? 'Utilities' : 'Utilidades') + '<span aria-hidden="true">›</span></button>');
     }
     ordenarPortada(portada, metas, dia, progreso, definida, toca === 'a', recordarCompromiso);
+    agregarInvitacion(portada);
     portada.querySelectorAll('button[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     return portada;
   }
@@ -17843,4 +17942,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.81 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.82 · App Amable Meta ==== -->
