@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.82 · App Amable Meta · Regala una meta amable ==== -->
+<!-- ==== index V18.83 · App Amable Meta · Regala una meta amable ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3406,7 +3406,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.82';
+  const APP_VERSION = 'V18.83';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14776,8 +14776,7 @@ lo que haces cada día es lo que vas a ser.`;
     tarjeta.className='invita-inicio';
     tarjeta.innerHTML='<button type="button" class="invita-cerrar" aria-label="'+(en?'Close':'Cerrar')+'">×</button>'
       +'<h3>🎁 '+(en?'Give a kind goal':'Regala una meta amable')+'</h3><p>'
-      +(intervalo ? (en?'Who would you like to start the year with? Invite them to take the first step towards a goal.':'¿Con quién te gustaría empezar el año? Invítale a dar el primer paso hacia una meta.')
-        : (en?'Know someone who wants to start a new habit? Share Amable Meta with them.':'¿Conoces a alguien que quiera empezar un hábito? Comparte Amable Meta con esa persona.'))
+      +(en?'Is Amable Meta helping you? Share it with someone you care about who could benefit from it too.':'¿Te está ayudando Amable Meta? Compártela con alguien que quieres y a quien también le pueda ayudar.')
       +'</p><button type="button" class="invita-compartir">'+icoMenu('enviar')+(en?'Share Amable Meta':'Compartir Amable Meta')+'</button>';
     portada.append(tarjeta);
     const visto = () => anotarInvitacion(usuario,{periodo:clave,vista:hoy});
@@ -17942,4 +17941,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.82 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.83 · App Amable Meta ==== -->
