@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.91 · App Amable Meta · Registro diario completo ==== -->
+<!-- ==== index V18.92 · App Amable Meta · La hoja de la semana ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1493,11 +1493,21 @@ body.riego-abierto{overflow:hidden}
 .reto-capa{position:fixed;inset:0;z-index:9700;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto}
 .reto-card{width:min(420px,100%);max-height:100%;overflow:auto;border-radius:22px;background:#FFFDF8;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .reto-cab{background:linear-gradient(160deg,#FFE7B8 0%,#FFD3D8 55%,#E7DBFF 100%);padding:18px 0 6px;display:flex;justify-content:center}
-.reto-practi{position:relative;display:flex;flex-direction:column;align-items:center}
-.reto-cartel-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.reto-cartel-practi{position:absolute;left:0}
+.reto-cab.hoja-semana{align-items:center;gap:2%;padding:6px 8px;background:radial-gradient(ellipse at 68% 55%,#fffddf,transparent 58%),linear-gradient(145deg,#e1f4ff,#fffaea 72%,#e0f1cf);color:#244e32}
+.hoja-resumen{width:39%;display:grid;justify-items:center;gap:2px;text-align:center;font:700 14px/1.18 Karla,sans-serif}
+.hoja-resumen b{font:900 23px/1.1 Nunito,sans-serif;color:#25613b}
+.hoja-resumen .practi{display:block;max-width:100%;margin-bottom:4px}
+.hoja-resumen img{width:92px;max-width:100%;border-radius:50%}
+.hoja-dias{width:59%;max-width:203px;overflow:visible}
+.hoja-dias text{font:800 15px Karla,sans-serif}
+.hoja-viva .hoja-dias{transform-origin:42% 84%;animation:desplegarHoja 1.65s ease-out both}
+@keyframes desplegarHoja{0%,12%{transform:scale(.88)}82%{transform:scale(1.02)}100%{transform:scale(1)}}
+.hoja-viva .hoja-brote{transform-origin:92px 126px;animation:brotarHoja 1.5s cubic-bezier(.2,.8,.25,1) both}
+.hoja-viva .hoja-luz{animation:luzHoja 1.75s ease-out both}
+@keyframes brotarHoja{from{transform:scale(.06)}to{transform:scale(1)}}
+@keyframes luzHoja{0%,100%{opacity:0}40%{opacity:1;stroke-dashoffset:-18;filter:drop-shadow(0 0 4px #ffbd23)}85%{stroke-dashoffset:-48}}
 .reto-cuerpo{padding:14px 20px 18px;text-align:center}
-.reto-cuerpo h2{margin:0 0 8px;font:700 24px Nunito,serif;color:#5B3FA8}
+.reto-cuerpo h2{margin:0 0 8px;font:800 clamp(18px,5.6vw,23px)/1.2 Nunito,sans-serif;color:#5B3FA8}
 .reto-cuerpo p{margin:0 0 8px;font-size:15.5px;line-height:1.45;color:#2B2B2B;text-align:left}
 .reto-cuerpo .reto-premio{text-align:center;font-size:16.5px}.reto-cuerpo .reto-falta{text-align:center;color:#7A6A50;font-size:14px}
 .reto-camino{display:block;width:100%;max-width:330px;margin:6px auto 10px;overflow:visible}.reto-pasar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#2B2420;color:#fff;font:700 15px Karla,sans-serif}.reto-pasar button{border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#2B2420;font:800 15px Karla,sans-serif;cursor:pointer}.reto-pasar button:disabled{opacity:.35;cursor:default}.reto-regalo{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.reto-regalo:focus{outline:none}.reto-premio-caja{margin:4px 0 12px;padding:14px 16px;border-radius:16px;background:#5B3FA8;color:#fff;font-size:17px;line-height:1.4;text-align:center;box-shadow:0 8px 22px rgba(40,20,90,.25)}.reto-premio-caja b{color:#FFE7A3}.reto-premio-caja .reto-pop-ico{display:block;font-size:34px;margin:0 0 4px}.reto-btn.reto-premio-btn{background:#5B3FA8}
@@ -3475,7 +3485,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.91';
+  const APP_VERSION = 'V18.92';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -4961,13 +4971,28 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     10: { id: 'nota', ico: '📝', tit: 'la nota a tu yo del próximo mes', boton: 'Escribirla' },
     15: { id: 'juego', ico: '🎮', tit: 'el juego «Salta la valla con Prácti»', boton: 'Jugar' }
   };
-  function diasRegistradosReto(desde){
+  // Una fecha, un avance. No modifica las estadísticas de prácticas realizadas.
+  function fechasRegistroReto(){
     const dias = new Set();
     ((state.checkins && state.checkins[state.me]) || []).forEach(c => {
       const l = lunesDeSemanaTexto(c.week); if(!l) return;
       const letras = new Set([...Object.keys(leerDias(c.diasHechos)), ...Object.keys(leerAbonos(c.abonos)), ...Object.keys(leerEntornos(c.abonos))]);
+      const notas = leerNotasDias(c.notasDias);
+      for(const k of ['_no','_libre']) String(notas[k] || '').split(',').forEach(d=>letras.add(d.trim()));
       letras.forEach(L => { const i = DIAS_SEMANA.indexOf(L); if(i >= 0) dias.add(isoLocal(new Date(l.getFullYear(), l.getMonth(), l.getDate() + i))); });
     });
+    const { lista, archivo } = datosSencillas();
+    for(const meta of [...lista,...archivo]){
+      for(const campo of ['dias','fallos','libres']){
+        for(const iso of meta[campo] || []) if(/^\d{4}-\d{2}-\d{2}$/.test(iso)) dias.add(iso);
+      }
+    }
+    const hoy = hoyISO();
+    for(const fecha of dias) if(fecha>hoy) dias.delete(fecha);
+    return dias;
+  }
+  function diasRegistradosReto(desde){
+    const dias = fechasRegistroReto();
     return desde ? [...dias].filter(x => x >= desde).length : dias.size;
   }
   // Los regalos que se ven: en el modo minimalista no hay juego, así que el día 15 no lleva regalo
@@ -5000,21 +5025,48 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     }
     return s + '</svg>';
   }
-  // El cartel va detrás de Prácti: sus manos tapan la parte de abajo de cada asa, y sube y baja con él
-  function practiCartelHTML(n, tam){
-    const s = tam / 200, asa = x => '<rect x="' + (x - 8.5) + '" y="-2" width="17" height="44" rx="8.5" fill="none" stroke="#8A5A1E" stroke-width="5"/>';
-    const txt = String(n), fs = txt.length > 2 ? 46 : 58;
-    return '<div class="reto-practi" style="width:' + tam + 'px;height:' + Math.round(292 * s) + 'px">'
-      + '<svg class="reto-cartel-svg" viewBox="0 -80 200 292" aria-hidden="true"><g class="reto-cartel-g">' + asa(51.3) + asa(128.7)
-      + '<rect x="18" y="-74" width="144" height="78" rx="12" fill="#C98A00"/><rect x="18" y="-78" width="144" height="78" rx="12" fill="#fff" stroke="#8A5A1E" stroke-width="5"/>'
-      + '<text x="90" y="' + (-39 + fs * 0.36) + '" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-weight="800" font-size="' + fs + '" fill="#2F5F93">' + txt + '</text></g></svg>'
-      + '<div class="reto-cartel-practi" style="top:' + Math.round(80 * s) + 'px">' + practiHTML('cartel', '🎉', tam) + '</div></div>';
-  }
-  // Sube y baja a la vez que el cuerpo de Prácti (0 → 6 → 0 en cada vuelta de 20 fotogramas)
-  function moverCartelConPracti(raiz){
-    const nodo = raiz.querySelector('.practi[data-practi="cartel"]'), g = raiz.querySelector('.reto-cartel-g');
-    if(!nodo || !g || !nodo.animacion) return;
-    nodo.animacion.addEventListener('enterFrame', e => g.setAttribute('transform', 'translate(0 ' + (3 - 3 * Math.cos(Math.PI * e.currentTime / 10)).toFixed(2) + ')'));
+  // Los siete sectores conservan su día aunque haya huecos en la semana.
+  function hojaSemanal(antes, ejemplo){
+    const fechas = fechasRegistroReto(), lunes = lunesDe(ahoraRegistro());
+    const dias = DIAS_SEMANA.map((_,i)=>{
+      const f = new Date(lunes);
+      f.setDate(f.getDate()+i);
+      const iso = isoLocal(f);
+      return { nombre:DIAS_ES[f.getDay()], marcado:ejemplo ? i<ejemplo : fechas.has(iso), nuevo:ejemplo ? i===ejemplo-1 : antes ? !antes.has(iso) : iso===hoyISO() };
+    });
+    const total = dias.filter(d=>d.marcado).length;
+    const animar = dias.some(d=>d.marcado && d.nuevo) && !practiSinMovimiento();
+    const borde = 'M60 202 C-9 162 0 42 122 6 C211 78 175 194 60 202Z';
+    let trozos = '', textos = '', sectores = '';
+    dias.forEach(({nombre,marcado,nuevo},i)=>{
+      const y = 160-21*i, x = 76+i*5;
+      const zona = i===6 ? 'M0 0 H184 V55 q-92 10 -184 0Z' :
+        'M0 '+y+' q92 10 184 0 '+(i===0 ? 'V208 H0' : 'v21 q-92 10 -184 0')+'Z';
+      const relleno = i%2 ? '#327a43' : '#27683b';
+      const forma = '<path d="'+zona+'" fill="'+relleno+'"/>';
+      if(marcado){
+        if(nuevo && animar){
+          sectores += '<clipPath id="sector'+i+'">'+forma+'</clipPath>';
+          trozos += '<g clip-path="url(#sector'+i+')"><circle class="hoja-brote" cx="92" cy="126" r="140" fill="'+relleno+'"/></g>';
+        } else trozos += forma;
+      }
+      trozos += '<path d="M0 '+y+' q92 10 184 0" fill="none" stroke="#90b974" stroke-dasharray="2 3"/>';
+      textos += '<text x="'+x+'" y="'+(y+20)+'" text-anchor="middle" fill="'+(marcado?'white':'#42604a')+'">'+nombre
+        + (marcado ? '<tspan dx="4" fill="#eaff86">✓</tspan>' : '')+'</text>';
+    });
+    const lista = dias.filter(d=>d.marcado).map(d=>d.nombre).join(', ');
+    return '<div class="reto-cab hoja-semana'+(animar?' hoja-viva':'')+'">'
+      + '<div class="hoja-resumen">'+practiHTML('saludo','<img alt="" src="'+imgRegando(3)+'">',106)
+      + '<b>'+total+' de 7</b><span>Esta semana</span></div>'
+      + '<svg class="hoja-dias" viewBox="0 0 184 214" role="img" aria-label="Días registrados esta semana: '+(lista||'ninguno')+'">'
+      + '<defs><clipPath id="contornoHoja"><path d="'+borde+'"/></clipPath>'
+      + sectores+'</defs>'
+      + '<path d="M31 210 Q58 204 72 185" stroke="#467838" stroke-width="6" stroke-linecap="round" fill="none"/>'
+      + '<path d="'+borde+'" fill="#e2f1d0"/><g clip-path="url(#contornoHoja)">'+trozos+'</g>'
+      + '<path d="M60 201 Q-22 95 122 6" fill="none" stroke="#90b974" stroke-width="1.7" opacity=".7"/>'
+      + '<path d="'+borde+'" stroke="#447c39"  stroke-width="2.3" stroke-linecap="round" stroke-dasharray="2 5" fill="none"/>'
+      + (animar?'<path class="hoja-luz" d="'+borde+'" stroke="#ffce35" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6" fill="none"/>':'')
+      + textos+'</svg></div>';
   }
   // ===== Metas sencillas (13-10-2026): un nombre, los días de la semana en que quieres hacerla y su calendario propio.
   // No tocan la planta, la montaña, la guía, la racha ni las insignias. Plan Guías: 1; Plan Guías + Grupo: 2; Plan Libre: ninguna
@@ -5844,7 +5896,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : '';
   }
   function diasRegistradosMeta(){ return diasRegistradosReto(fechaMetaActual()); }
-  // Después del reto: solo Prácti con el cartel de los días registrados con esta meta, sin camino ni regalos
+  // Después del reto: la hoja semanal junto al total de días con la meta actual.
   // El cartel de los días (reto y días con la meta) es una capa encima de la pantalla: el botón «atrás» del móvil la cierra
   // (sin repintar lo de debajo). Al abrirla se apunta una entrada en el historial; si se cierra con un botón, se gasta con history.back()
   let retoHist = false, retoIgnorarPop = false;
@@ -5853,25 +5905,25 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     retirarCapaReto(capa);
     if(retoHist){ retoHist = false; if(!sinVolver){ retoIgnorarPop = true; try { history.back(); } catch(e){ retoIgnorarPop = false; } } }
   }
-  function abrirDiasMeta(n){
+  function abrirDiasMeta(n,antes,ejemplo){
     document.querySelectorAll('.reto-capa').forEach(retirarCapaReto);
     const capa = el('<div class="reto-capa" role="dialog" aria-label="Días registrados"><div class="reto-card">'
-      + '<div class="reto-cab">' + practiCartelHTML(n, 140) + '</div>'
+      + hojaSemanal(antes,ejemplo)
       + '<div class="reto-cuerpo"><h2>¡Llevas ' + n + (n === 1 ? ' día registrado' : ' días registrados') + '!</h2>'
       + '<p class="reto-falta">con tu meta actual. ¡Sigue así!</p>'
       + '<button type="button" class="reto-btn reto-ok">Continuar</button></div></div></div>').firstElementChild;
     document.body.appendChild(capa);
-    try { activarPracti(capa); moverCartelConPracti(capa); } catch(e){}
+    try { activarPracti(capa); } catch(e){}
     try { launchConfetti(); musicaCartel(); } catch(e){}
     retoApuntarHist();
     capa.querySelector('.reto-ok').onclick = () => retoCerrarCapa(capa);
   }
   // pasarDias (vista previa del panel): flechas arriba para ir del día 1 al 15 y ver cómo cambia la pantalla
-  function abrirRetoDia(n, soloVer, pasarDias){
+  function abrirRetoDia(n, soloVer, pasarDias, antes, demo=false){
     document.querySelectorAll('.reto-capa').forEach(retirarCapaReto);
     const premio = premiosReto()[n];
     const siguiente = Object.keys(premiosReto()).map(Number).find(d => d > n);
-    const tit = n >= RETO_DIAS ? '¡Tus 15 primeros registros!' : '¡Has completado tu día ' + n + '!';
+    const tit = n >= RETO_DIAS ? '¡Tus 15 primeros registros!' : '¡Día ' + n + ' registrado!';
     let tx = '';
     if(n === 1) tx = '<p>Muchas personas que empiezan un hábito nuevo lo dejan en las dos primeras semanas. Por eso te propongo algo sencillo: <b>registra tus primeros 15 días</b>.</p><p>No hace falta que sean seguidos: puedes descansar algún día entremedias. Cada 5 días te espera un regalo.</p>';
     else if(premio) tx = '<div class="reto-premio-caja"><span class="reto-pop-ico">' + premio.ico + '</span>¡Has desbloqueado <b>' + premio.tit + '</b>!</div>';
@@ -5880,18 +5932,18 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       + (pasarDias ? '<div class="reto-pasar"><button type="button" class="reto-pasar-ant"' + (n <= 1 ? ' disabled' : '') + '>‹ Día ' + (n - 1) + '</button><b>Día ' + n + ' de ' + RETO_DIAS + '</b><button type="button" class="reto-pasar-sig"' + (n >= RETO_DIAS ? ' disabled' : '') + '>Día ' + (n + 1) + ' ›</button></div>' : '')
       // Arriba: el día del reto y el día de la semana en que registra («¡Feliz martes!»), aunque se haya saltado alguno (26-10-2026, Gustavo)
       + '<div class="reto-dia"><span>Día ' + n + '</span><b>¡Feliz ' + DIAS_ES[ahoraRegistro().getDay()] + '!</b></div>'
-      + '<div class="reto-cab"><span class="reto-rayos" aria-hidden="true"></span>' + practiCartelHTML(n, 140) + '</div>'
+      + hojaSemanal(antes,demo ? (n-1)%7+1 : 0)
       + '<div class="reto-cuerpo"><h2>' + tit + '</h2>' + tx + caminoRetoSVG(n)
       + (premio ? '<button type="button" class="reto-btn reto-premio-btn">' + premio.ico + ' ' + premio.boton + '</button>' : '')
       + '<button type="button" class="reto-btn ' + (premio ? 'reto-sec' : '') + ' reto-ok">' + (n === 1 ? '¡Vamos allá!' : 'Continuar') + '</button></div></div></div>').firstElementChild;
     document.body.appendChild(capa);
-    try { activarPracti(capa); moverCartelConPracti(capa); } catch(e){}
+    try { activarPracti(capa); } catch(e){}
     try { musicaCartel(); } catch(e){}   // siempre que sale el número: rayos detrás de Prácti (sin confeti, que ya sale en otras pantallas) y un poco de música
     retoApuntarHist();
     const cerrar = sinVolver => retoCerrarCapa(capa, sinVolver);
     capa.querySelector('.reto-ok').onclick = () => cerrar();
     if(pasarDias){
-      const ir = d => { if(d >= 1 && d <= RETO_DIAS && d !== n) abrirRetoDia(d, soloVer, true); };
+      const ir = d => { if(d >= 1 && d <= RETO_DIAS && d !== n) abrirRetoDia(d, soloVer, true, antes, demo); };
       capa.querySelector('.reto-pasar-ant').onclick = () => ir(n - 1);
       capa.querySelector('.reto-pasar-sig').onclick = () => ir(n + 1);
       // Deslizando: hacia la izquierda, el día siguiente; hacia la derecha, el anterior
@@ -5938,9 +5990,10 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   // Tras registrar: si hay un día nuevo dentro del reto, se celebra (una vez por día)
   function comprobarDiaQuince(){
     botonRegistra();
+    if(document.querySelector('.riego-capa')) return;
     if(diasRegistradosMeta() === RETO_DIAS || diasRegistradosReto() === RETO_DIAS) comprobarReto();
   }
-  function comprobarReto(){
+  function comprobarReto(antes){
     if(!state.me) return;
     const n = diasRegistradosReto(), k = 'reto_visto_' + state.me;
     let visto = 0; try { visto = Number(localStorage.getItem(k)) || 0; } catch(e){}
@@ -5948,12 +6001,11 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const nm = diasRegistradosMeta(), km = 'dias_meta_visto_' + state.me, fm = fechaMetaActual();
     let vm = 0; try { const [f, v] = String(localStorage.getItem(km) || '').split('|'); if(f === fm) vm = Number(v) || 0; } catch(e){}
     if(nm > vm){ try { localStorage.setItem(km, fm + '|' + nm); } catch(e){} }
-    if(n > visto && n <= RETO_DIAS){ try { localStorage.setItem(k, String(n)); } catch(e){} abrirRetoDia(n); return; }   // el reto (una sola vez en la vida)
+    if(n > visto && n <= RETO_DIAS){ try { localStorage.setItem(k, String(n)); } catch(e){} abrirRetoDia(n,false,false,antes); return; }   // el reto (una sola vez en la vida)
     if(n > visto){ try { localStorage.setItem(k, String(n)); } catch(e){} }
     if(n > RETO_DIAS && nm > vm){
-      if(nm === RETO_DIAS) abrirRetoDia(RETO_DIAS);
-      else abrirDiasMeta(nm);
-    }   // reto ya hecho: solo el cartel con los días de esta meta
+      abrirDiasMeta(nm,antes);
+    }   // reto ya hecho: solo la hoja con los días de esta meta
   }
 
   function abrirJuegoVallas(){
@@ -6709,7 +6761,6 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         if(!d || !L2 || !nodo.isConnected) return;   // sin reproductor: lo animará activarPracti cuando llegue
         if(!animarNodoPracti(nodo, L2, practiSinMovimiento())) return;
         // Lo que se hace justo después de activarPracti y necesita la animación ya puesta
-        if(clave === 'cartel' && nodo.parentNode && nodo.parentNode.parentNode){ try { moverCartelConPracti(nodo.parentNode.parentNode); } catch(e){} }
         if(nodo.closest('.practi-par')){ try { activarReacciones(document); } catch(e){} }
       });
     });
@@ -7642,12 +7693,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       { grupo: 'registro', tit: 'Hoy, sé amable contigo', img: mini('linear-gradient(180deg,#9AA59A 0 45%,#EEF5E6 45%)', '#3B6D11', '<i data-ico=hoja></i>'),
         cuando: 'Al marcar un clima difícil (enfadado, estresado, preocupado, desmotivado, cansado) o un entorno complicado (acelerado, fuera de la rutina, enfermo o cuidando a alguien). Una vez al día.',
         abrir: () => abrirHojaAmable('clima', true) },
-      { grupo: 'registro', tit: 'Tus primeros 15 registros (cartel del día)', img: mini('linear-gradient(160deg,#FFE7B8,#E7DBFF)', '#5B3FA8', '<i data-ico=nota></i>'),
+      { grupo: 'registro', tit: 'Tus primeros 15 registros (hoja semanal)', img: mini('linear-gradient(160deg,#FFE7B8,#E7DBFF)', '#5B3FA8', '<i data-ico=nota></i>'),
         cuando: 'Al cerrar Registros amables (o marcar un día del calendario) cuando hay un día registrado nuevo, del día 1 al 15. Una vez en la vida. En la vista previa, con las flechas de arriba pasas de un día a otro.',
-        abrir: () => abrirRetoDia(1, true, true) },
+        abrir: () => abrirRetoDia(1, true, true, null, true) },
       { grupo: 'registro', tit: 'Días registrados con tu meta', img: mini('linear-gradient(160deg,#FFE7B8,#FFD3D8)', '#2F5F93', '23'),
         cuando: 'Después del reto (día 16 en adelante): cada día registrado nuevo. Cuenta los días desde la meta actual y vuelve a 1 con cada meta nueva.',
-        abrir: () => abrirDiasMeta(23) },
+        abrir: () => abrirDiasMeta(23,null,4) },
       { grupo: 'meta', tit: 'Meta lograda o sin interés', img: mini('linear-gradient(180deg,#fff 72%,#7A1C6A 72%)', '#4F3A86', '<i data-ico=bandera></i>'),
         cuando: 'Desde el botón de Registro y compromiso, o con «Ya no me interesa» en la pausa para tu meta. En la vista previa no se guarda nada.',
         abrir: () => abrirFinMeta('elegir', true) },
@@ -14324,6 +14375,7 @@ lo que haces cada día es lo que vas a ser.`;
       }
       panel.append(aviso);
     }
+    capa.esperarRegistro = () => cola;
     capa.refrescarHoy = pintar;
     pintar();
     return panel;
@@ -14347,6 +14399,7 @@ lo que haces cada día es lo que vas a ser.`;
     return bloque;
   }
   function abrirMomentoRiego(abrirEnAbonar){
+    const diasAlEntrar = fechasRegistroReto(), cuentaRegistro = state.me;
     if(abrirEnAbonar !== true) abrirEnAbonar = false;
     document.querySelectorAll('.riego-capa').forEach(c => c.remove());
     // En registro se muestra la descripción del formulario. El resumen corto se reserva para Inicio.
@@ -14448,11 +14501,13 @@ lo que haces cada día es lo que vas a ser.`;
       try { botonRegistra(); } catch(err){}
       try { apagarSintoniaSuave(1200); } catch(err){}
     };
-    capa.retirarParaNavegar = retirarParaNavegar;
     const quitar = () => {
       retirarParaNavegar();
-      setTimeout(() => { try { comprobarReto(); } catch(err){} }, 350);
+      capa.esperarRegistro().then(()=>setTimeout(()=>{
+        if(state.me===cuentaRegistro && !document.querySelector('.riego-capa')) comprobarReto(diasAlEntrar);
+      },350));
     };
+    capa.retirarParaNavegar = quitar;
     const abrirDesdeRegistro = (vista, seccion = null) => {
       const posicion = capa.scrollTop;
       if(vista === 'calendarioPracticas'){
@@ -18398,4 +18453,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.91 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.92 · App Amable Meta ==== -->
