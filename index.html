@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.85 · App Amable Meta · Invitación de regalo ==== -->
+<!-- ==== index V18.86 · App Amable Meta · Prácti abre su carta ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -298,18 +298,23 @@ button, input, textarea, select{ font-family:inherit; }
   .practi.activo{ display:block; margin-left:auto; margin-right:auto; line-height:0; }
   .practi.activo svg{ width:100% !important; height:100% !important; display:block; }
   /* Navidad · Prácti y el correo de diciembre */
-  .nav-practi{pointer-events:auto;background:none;border:0;padding:0;width:112px;cursor:pointer;display:block}
-  .nav-practi svg{width:100%;display:block;overflow:visible}
-  .nav-gorro{transform-origin:53px 41px;animation:nav-saludo 2.6s ease-in-out infinite alternate}
-  .nav-mano{transform-origin:32px 95px;animation:nav-saludo 1s ease-in-out infinite alternate}
-  .nav-envio{transform-origin:100px 100px;animation:nav-saludo 1.65s ease-in-out infinite alternate}
-  @keyframes nav-saludo{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+  .nav-practi{pointer-events:auto;background:none;border:0;padding:0;width:104px;cursor:pointer;display:block}
+  .nav-practi svg{width:100%;display:block}
+  .nav-gorro{transform-origin:101px 24px;animation:nav-balanceo 1.3s ease-in-out infinite alternate}
+  .nav-respira{animation:nav-respira 1s ease-in-out infinite alternate}
+  .nav-brazo,.nav-codo,.nav-muneca{animation:nav-saludo .96s ease-in-out infinite alternate}
+  .nav-brazo{transform-origin:114px 125px;--giro:-3.6deg}
+  .nav-codo{transform-origin:0 0;--giro:-8deg}
+  .nav-muneca{transform-origin:0 0;--giro:17deg}
+  @keyframes nav-respira{to{transform:translateY(3px)}}
+  @keyframes nav-balanceo{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes nav-saludo{to{transform:rotate(var(--giro))}}
   .nav-llamada{background:#fffcf2;border:2px solid #ac872e;color:#25573f;padding:12px;border-radius:20px;text-align:left;font:700 16px/1.3 Karla,sans-serif;cursor:pointer;overflow-wrap:anywhere}
   .nav-llamada small{display:block;color:#9e3236;margin-top:6px}
   dialog.nav-carta{position:fixed;inset:0;margin:auto;padding:0;width:min(92vw,460px);max-width:96vw;max-height:none;overflow:visible;border:none;background:transparent;color:#423328;font:17px/1.44 Karla,sans-serif}
   .nav-carta::backdrop{background:rgba(13,20,46,.86)}
   body:has(.nav-carta[open]){overflow:hidden}
-  .nav-papel{background:linear-gradient(130deg,#fffefd,#fff7df);max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;border:4px double #c49a46;border-radius:16px;box-shadow:0 12px 45px #10092466;padding:22px clamp(15px,5vw,30px);animation:nav-hoja 3.2s both;overflow-wrap:anywhere}
+  .nav-papel{background:linear-gradient(130deg,#fffefd,#fff7df);max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;border:4px double #c49a46;border-radius:16px;box-shadow:0 12px 45px #10092466;padding:22px clamp(15px,5vw,30px);overflow-wrap:anywhere}
   .nav-papel p{margin:12px 0}
   .nav-papel h2{color:#215841;font: bold 27px/1.12 Georgia,serif;margin:12px 0}
   .nav-papel blockquote{margin:18px 0;padding:13px 0;border-block:1px solid #d5b478;color:#9a2c39;text-align:center;font: bold italic 21px/1.28 Georgia,serif}
@@ -324,19 +329,25 @@ button, input, textarea, select{ font-family:inherit; }
   .nav-carta .prueba-grupo{font:700 16px/1.3 Karla,sans-serif;background:#803917;color:white;border:0;padding:12px;border-radius:12px}
   .nav-carta .nav-cab{position:sticky;top:-22px;background:#fffcf3;z-index:2;margin:-22px -12px 0;padding:14px 40px 10px 12px;min-height:50px;border-bottom:1px solid #e8cc94}
   .nav-carta .nav-papel{scroll-padding-top:60px}
-  .nav-sobre{position:absolute;box-shadow:0 12px 35px #0f092880;pointer-events:none;z-index:2;left:8%;top:50%;width:84%;aspect-ratio:1.55;border-radius:10px;background:#d1a462;animation:nav-baja 3.3s both;perspective:900px}
-  .nav-sobre:after,.nav-solapa{content:"";position:absolute;inset:0;background:#ffeaca;clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);border-radius:10px}
-  .nav-solapa{background:#fff6dd;z-index:1;transform-origin:top;clip-path:polygon(0 0,100% 0,50% 65%);animation:nav-abre .75s 1.25s both}
-  .nav-sello{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;background:#a22338;border:3px double #fed880;border-radius:50%;padding:8px;animation:nav-despega .32s 1s both}
-  .nav-para{position:absolute;bottom:7%;z-index:1;text-align:center;width:100%;font:italic 20px Georgia;color:#744630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @keyframes nav-baja{0%{transform:translate(-35%,-30%) scale(.22) rotate(-17deg)}24%,62%{transform:translateY(-42%);opacity:1}100%{transform:translateY(60vh);opacity:0;visibility:hidden}}
-  @keyframes nav-abre{to{transform:rotateX(179deg)}}
-  @keyframes nav-despega{to{opacity:0}}
-  @keyframes nav-hoja{0%,55%{opacity:0;transform:translateY(7%) scale(.5);clip-path:inset(40% 0)}66%{opacity:1;clip-path:inset(25% 0)}100%{transform:none;clip-path:inset(0)}}
+  /* El dorso y el bolsillo se deslizan juntos, a ambos lados de la hoja. */
+  .nav-correo{position:relative;isolation:isolate}
+  .nav-folio{position:relative;z-index:1}
+  .nav-sobre{position:absolute;top:50%;left:50%;width:88%;width:min(88%,61dvh);aspect-ratio:1.55;transform:translate(-50%,-50%);pointer-events:none;border-radius:9px}
+  .nav-dorso{background:linear-gradient(#e9c585,#9b6036);box-shadow:0 12px 35px #0f092880}
+  .nav-frente{z-index:2;filter:drop-shadow(0 -2px 3px #63330733)}
+  .nav-pliegues,.nav-pliegues:before,.nav-pliegues:after,.nav-solapa{position:absolute;inset:0;border-radius:inherit}
+  .nav-pliegues{background:linear-gradient(95deg,#ffedc8,#f1cf92);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+  .nav-pliegues:before,.nav-pliegues:after{content:"";clip-path:polygon(0 98%,50% 42%,100% 98%,100% 100%,0 100%);background:#d7ac69}
+  .nav-pliegues:after{background:linear-gradient(#f3d9a6,#ffeecf);transform:translateY(2px);bottom:-3px}
+  .nav-solapa{height:65%;transform-origin:top;clip-path:polygon(0 0,100% 0,51% 99%,49% 99%);background:linear-gradient(#fff9e8,#ffe4b2)}
+  .nav-dorso .nav-solapa{background:linear-gradient(#e8c185,#ffebc5);transform:rotateX(180deg)}
+  .nav-frente .nav-tapa{position:absolute;inset:0;filter:drop-shadow(0 2px 2px #73390f55)}
+  .nav-sello{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(at 38% 30%,#d63740,#95142b);box-shadow:0 3px 4px #54230d55,inset 0 0 0 2px #981b31;border:4px double #f4c572;border-radius:50%;color:#fff3cd;font:700 clamp(16px,5vw,25px) Georgia,serif}
+  .nav-para{position:absolute;bottom:7%;text-align:center;width:100%;font:italic clamp(16px,5vw,23px) Georgia,serif;color:#744630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
   .nav-estrellas{position:absolute;top:-5vh;color:#ffdd85;width:100%;text-align:center;animation:nav-brillo 2s infinite alternate;pointer-events:none}
   @keyframes nav-brillo{to{opacity:.42;transform:translateY(-5px)}}
   .nav-lista .nav-sobre{display:none}
-  .nav-lista .nav-papel{animation:none}
+  .nav-carta:not(.nav-lista) .nav-papel{overflow:hidden}
   @media(prefers-reduced-motion:reduce){.nav-carta .nav-sobre{display:none}.nav-carta .nav-papel,.nav-practi g,.nav-estrellas{animation:none}}
   .practi-saludo.activo{ margin-bottom:4px; }
   .result-emoji.practi.activo{ margin-bottom:8px; }
@@ -3447,7 +3458,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.85';
+  const APP_VERSION = 'V18.86';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6116,21 +6127,63 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   function estadoCarta(ano){
     try{return localStorage.getItem(claveCarta(ano)) || '';}catch(e){return '';}
   }
+  // Mismas coordenadas del saludo original (practi-saludo.json), con 30 unidades extra por arriba.
   function practiNavidadHTML(ano){
     const regalo=estadoCarta(ano)==='leida';
     return `<button type="button" class="practi-saludo nav-practi" aria-label="Abrir mi carta de Navidad">
-      <svg viewBox="0 0 136 146" aria-hidden="true" fill="#ccc" stroke="#1b1512" stroke-width="2" stroke-linejoin="round">
-        <g class="nav-mano"><rect x="12" y="88" width="31" height="10" rx="5" transform="rotate(32 32 95)"/><rect x="9" y="59" width="10" height="30" rx="5" transform="rotate(-14 14 74)"/><ellipse cx="10" cy="55" rx="7" ry="10"/></g>
-        <path d="M66 94L87 111L109 86" fill="none" stroke-width="12" stroke-linecap="round"/><path d="M66 94L87 111L109 86" fill="none" stroke="#ccc" stroke-width="8" stroke-linecap="round"/>
-        <rect x="43" y="76" width="15" height="16" rx="6" fill="#dda128"/>
-        <path d="M29 96Q28 90 35 90H66Q73 90 72 96L67 126H34Z" fill="#cc9721"/><path d="M34 126H67L70 145H31Z" fill="#f32216"/>
-        <circle cx="51" cy="56" r="28" fill="#ffca05"/>
-        <ellipse cx="40" cy="56" rx="10" ry="12" fill="white"/><ellipse cx="62" cy="56" rx="10" ry="12" fill="white"/>
-        <g fill="#111"><circle cx="42" cy="57" r="4"/><circle cx="64" cy="57" r="4"/><path d="M38 70Q51 84 64 70Z"/></g>
-        <g class="nav-gorro"><path fill="#d32237" d="M22 34Q48 -20 98 28Q73 17 74 40Z"/><path fill="#fffdf3" d="M20 30Q44 21 79 31Q85 37 78 43Q47 35 20 42Q15 37 20 30Z"/><circle fill="#fffdf3" cx="98" cy="28" r="10"/></g>
-        <g class="nav-envio"><g transform="rotate(-12 105 85)" stroke="#885021"><rect x="79" y="65" width="54" height="37" rx="4" fill="${regalo?'#d52f36':'#fff3ce'}"/>
-        ${regalo?'<path stroke="#ffdb72" stroke-width="6" d="M106 65V102M79 78H133"/><path fill="#ffdb72" d="M106 65Q83 42 88 64H124Q127 42 106 65"/>':'<path d="M80 68L106 87L132 68" fill="none"/><circle cx="106" cy="86" r="8" fill="#b52434"/><path fill="#fff4b7" stroke="none" d="M106 92Q93 80 106 85Q119 80 106 92"/>'}
-        </g><ellipse cx="106" cy="101" rx="10" ry="6" transform="rotate(-20 106 101)"/></g>
+      <svg viewBox="0 -30 200 242" aria-hidden="true" fill="#cfcfcf" stroke="#121212" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <g class="nav-respira">
+          <rect transform="translate(66 125) rotate(14)" x="-8" y="-7" width="16" height="50" rx="8"/>
+          <g transform="translate(55.6 166.72) rotate(60)">
+            <rect x="-7" y="-5" width="14" height="46" rx="7"/>
+            <ellipse transform="translate(0 49) rotate(-20)" rx="7.5" ry="12.5"/>
+          </g>
+          <g class="nav-brazo">
+            <rect transform="translate(114 125) rotate(-136)" x="-8" y="-7" width="16" height="50" rx="8"/>
+            <g transform="translate(143.87 94.07) rotate(-139.92)">
+              <g class="nav-codo">
+                <rect x="-7" y="-5" width="14" height="46" rx="7"/>
+                <g transform="translate(0 49) rotate(139.92)">
+                  <g class="nav-muneca">
+                    <g class="nav-envio" transform="translate(-4 -16) rotate(-10)" stroke="#5d381a" stroke-width="2">
+                      ${regalo ? `<rect x="-26" y="-16" width="52" height="35" rx="4" fill="#d42e35"/>
+                      <path stroke="#ffdb72" stroke-width="6" d="M0 -16V19M-26 -5H26"/>
+                      <path fill="#ffdb72" d="M0 -16Q-22 -37 -18 -16H18Q22 -37 0 -16"/>` :
+                      `<rect x="-29" y="-19" width="58" height="38" rx="4" fill="#fff3cd"/>
+                      <path d="M-28 17L0 -5L28 17" fill="#ffe1a2" stroke="#bc833f"/>
+                      <path d="M-28 -17L-3 2Q0 5 3 2L28 -17" fill="#fffae9"/>
+                      <circle r="7" fill="#bd2035" stroke="#891126"/>
+                      <path d="M0 4Q-7 -1 -3 -3Q-1 -4 0 -2Q1 -4 3 -3Q7 -1 0 4" fill="#fff1d2" stroke="none"/>`}
+                    </g>
+                  </g>
+                </g>
+                <ellipse transform="translate(0 49) rotate(30.18)" rx="7.5" ry="12.5"/>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(-10 3)">
+            <path fill="#c7961f" d="M74 117C74 113.67 75.67 112 79 112H121C124.33 112 126 113.67 126 117L121 183H79Z"/>
+            <path fill="#ff1f14" d="M79 185H121C121 188.33 125 210.67 125 214H75Z"/>
+            <ellipse fill="#ffbf00" cx="100" cy="104" rx="11" ry="8"/>
+            <path fill="#ffbf00" d="M100 22C77 22 65 41 67 63C69 86 84 98 100 98C116 98 131 86 133 63C135 41 123 22 100 22Z"/>
+            <ellipse fill="white" cx="86" cy="64" rx="11" ry="13.5"/>
+            <ellipse fill="white" cx="114" cy="64" rx="11" ry="13.5"/>
+            <g fill="#121212" stroke="none">
+              <circle cx="86" cy="64" r="5.6"/><circle cx="114" cy="64" r="5.6"/>
+              <rect transform="translate(85.5 45.8) rotate(2)" x="-10.5" y="-1.8" width="21" height="3.6" rx="1.8"/>
+              <rect transform="translate(114.5 45.8) rotate(-2)" x="-10.5" y="-1.8" width="21" height="3.6" rx="1.8"/>
+            </g>
+            <path fill="#121212" stroke-width="2.4" d="M85 80C95 92.67 105 92.67 115 80Z"/>
+            <g stroke="#131313" stroke-linejoin="round" stroke-width="2.2">
+              <g class="nav-gorro"><path fill="#d91e31" d="M68 28 Q75 10 92 1 Q81 -2 65 12 L53 15 C60 -14 92 -31 109 -12 Q127 8 130 29Z"/>
+              <path fill="#b91329" stroke="none" d="M81 22 Q93 5 103 1 Q91 0 80 13 L72 24Z"/>
+              <path d="M58 6Q78 -25 98 -16" stroke="#fa4b50" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <circle cx="55" cy="15" r="11.5" fill="#fffdf5"/><path stroke="none" fill="#e1e4eb" d="M45 15Q52 25 65 15Q63 25 55 25Q46 25 45 15"/></g>
+              <path fill="#fffef8" d="M68 21Q100 14 132 21C138 22 139 37 132 37Q100 32 68 37C61 37 62 22 68 21Z"/>
+              <path fill="#e6e9ef" stroke="none" d="M65 31Q102 25 135 31Q135 36 131 36Q101 31 68 36Q65 36 65 31"/>
+              </g>
+          </g>
+        </g>
       </svg></button>`;
   }
   function saludoNavidad(caja,fecha){
@@ -6143,7 +6196,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     }
     const estado=estadoCarta(ano);
     personaje.outerHTML=practiNavidadHTML(ano);
-    const abrir=()=>abrirCartaNavidad(ano);
+    const abrir=()=>abrirCartaNavidad(ano,false,zona.querySelector('.nav-envio').getBoundingClientRect());
     zona.querySelector('.nav-practi').onclick=abrir;
     if(estado==='regalos'||estado==='leida') return;
     const nombre=nombrePila();
@@ -6151,7 +6204,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     caja.innerHTML='<button type="button" class="nav-llamada">'+(nombre?escapeAttr(nombre)+', hay':'Hay')+' algo que quiero agradecerte…<small>Abrir mi carta ✉</small></button>';
     caja.firstElementChild.onclick=abrir;
   }
-  function abrirCartaNavidad(ano,previa=false){
+  function abrirCartaNavidad(ano,previa=false,origen=null){
     if(document.querySelector('.nav-carta')) return;
     const nombre=escapeAttr(nombrePila()), datos=datosMontana();
     let semanas=0;
@@ -6165,7 +6218,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     modal.innerHTML=`
       <div class="nav-estrellas" aria-hidden="true">✦　 ·　 ✧　　 ✦　 ·　 ✧</div>
       <button class="nav-x" aria-label="Cerrar carta" autofocus>×</button>
-      <div class="nav-sobre" aria-hidden="true"><div class="nav-solapa"></div><span class="nav-sello">🌱</span><span class="nav-para">Para ${nombre||'ti'}</span></div>
+      <div class="nav-correo">
+        <div class="nav-sobre nav-dorso" aria-hidden="true"><div class="nav-solapa"></div></div>
+        <div class="nav-folio">
       <article class="nav-papel">
         <div class="nav-cab"><small style="color:#805523">✦ NAVIDAD · ${ano}</small>
         ${'speechSynthesis' in window?'<button class="nav-leer">Escuchar</button>':''}</div>
@@ -6193,7 +6248,14 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
           </details>
           <details><summary>🎁 Regala una meta amable</summary><p>¿A quién le vendría bien un poco de compañía para empezar una meta? Invítale a empezar gratis. Tu carta y tus registros se quedan contigo.</p><button class="nav-accion nav-regala">Compartir invitación</button></details>
         </div>
-      </article>`;
+      </article>
+        </div>
+        <div class="nav-sobre nav-frente" aria-hidden="true">
+          <div class="nav-pliegues"></div>
+          <div class="nav-tapa"><div class="nav-solapa"></div></div>
+          <span class="nav-sello">♥</span><span class="nav-para">Para ${nombre||'ti'}</span>
+        </div>
+      </div>`;
     const q=s=>modal.querySelector(s), papel=q('article');
     let leyendo=false;
     function recordar(valor){
@@ -6239,10 +6301,68 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     document.body.appendChild(modal);
     modal.showModal();
     if(!estadoCarta(ano)) recordar('leida');
-    const terminar=()=>modal.classList.add('nav-lista');
-    q('.nav-sobre').onanimationend=e=>{if(e.animationName==='nav-baja') terminar();};
-    papel.onpointerdown=terminar;
-    papel.onfocusin=terminar;
+    try{animarCorreo(modal,origen);}catch(e){modal.classList.add('nav-lista');}
+  }
+  function animarCorreo(modal,origen){
+    const q=s=>modal.querySelector(s), papel=q('.nav-papel');
+    const animaciones=[];
+    function terminar(){
+      modal.classList.add('nav-lista');
+      animaciones.forEach(a=>a.cancel());
+      modal.removeEventListener('pointerdown',terminar);
+      window.removeEventListener('resize',terminar);
+    }
+    if(!papel.animate || practiSinMovimiento()){ terminar(); return; }
+    const sobre=q('.nav-frente').getBoundingClientRect();
+    const caja=papel.getBoundingClientRect();
+    const escala=.91*sobre.width/caja.width;
+    const desplazamiento=sobre.top-caja.top;
+    const alto=sobre.height;
+    const salida=window.innerHeight-sobre.top+alto;
+    const giro='cubic-bezier(.44,0,.24,1)';
+    function mover(nodo,fotogramas){
+      const a=nodo.animate(fotogramas,{duration:4300,fill:'both'});
+      animaciones.push(a);
+      return a;
+    }
+    const origenX=origen?origen.left+origen.width/2-sobre.left-sobre.width/2:0;
+    const origenY=origen?origen.top+origen.height/2-sobre.top-alto/2:alto*.4;
+    mover(q('.nav-correo'),[
+      {transform:'translate('+origenX+'px,'+origenY+'px) rotate(-10deg) scale('+(origen?origen.width/sobre.width:.5)+')',easing:giro},
+      {offset:.21,transform:'none'},{transform:'none'}
+    ]);
+    mover(q('.nav-sello'),[
+      {offset:0,opacity:1},{offset:.27,opacity:1},{offset:.34,opacity:0},{opacity:0}
+    ]);
+    // El anverso gira hasta quedar de canto. El reverso termina el giro detrás del papel.
+    mover(q('.nav-frente .nav-solapa'),[
+      {transform:'rotateX(0deg)'},{offset:.32,transform:'rotateX(0deg)',easing:'ease-in'},
+      {offset:.42,transform:'rotateX(90deg)'},{transform:'rotateX(90deg)'}
+    ]);
+    mover(q('.nav-dorso .nav-solapa'),[
+      {transform:'rotateX(90deg)'},{offset:.42,transform:'rotateX(90deg)',easing:'ease-out'},
+      {offset:.54,transform:'rotateX(180deg)'},{transform:'rotateX(180deg)'}
+    ]);
+    // La máscara sigue el fondo del bolsillo, incluso con pantallas muy bajas.
+    const recorrido=[[0,0],[.55,0],[.76,alto*.46],[.96,salida],[1,salida]];
+    for(const lado of modal.querySelectorAll('.nav-sobre')){
+      mover(lado,recorrido.map(([offset,y])=>({offset,transform:'translate(-50%,calc(-50% + '+y+'px))',easing:'ease-in'})));
+    }
+    mover(q('.nav-folio'),recorrido.map(([offset,y])=>({
+      offset,clipPath:'inset(-50px -50px '+(caja.height-desplazamiento-alto*.94-y)+'px -50px)',easing:'ease-in'
+    })));
+    // El borde superior asoma en la abertura en V antes de deslizarse hacia arriba.
+    const hoja=(offset,y,s)=>({offset,transformOrigin:'top center',transform:'translateY('+y+'px) scale('+s+')',easing:giro});
+    const inicio=desplazamiento+alto*.15;
+    mover(papel,[
+      hoja(0,inicio,escala),hoja(.5,inicio,escala),
+      hoja(.73,Math.max(0,desplazamiento-alto*.7),escala),
+      hoja(.84,0,escala),hoja(1,0,1)
+    ]).onfinish=terminar;
+    modal.addEventListener('pointerdown',terminar);
+    modal.addEventListener('close',terminar,{once:true});
+    papel.addEventListener('focusin',terminar,{once:true});
+    window.addEventListener('resize',terminar,{once:true});
   }
   function prepararMensajeInicio(caja){
     const fecha = new Date();
@@ -18156,4 +18276,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.85 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.86 · App Amable Meta ==== -->
