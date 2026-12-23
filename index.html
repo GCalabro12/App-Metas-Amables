@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.87 · App Amable Meta · Lectura de la carta sin emojis ==== -->
+<!-- ==== index V18.88 · App Amable Meta · Saltar la nota de este periodo ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1697,6 +1697,12 @@ textarea.ms-nombre-in:focus{outline:none;border-color:#C9942D;box-shadow:0 0 0 3
 .ms-dia:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion: reduce){.rp-flecha > span[aria-hidden],.riego-escena img,.riego-mariposa,.riego-sol{animation:none}.riego-brillo{display:none}}
 .futuro-grupo{margin:24px 0 18px}
+.nota-saltar.link-quiet{display:block;width:fit-content;max-width:100%;margin:2px auto 0;padding:9px 2px;color:#684a95;font-family:inherit;font-size:14px;line-height:1.35;text-align:center;text-underline-offset:3px;box-shadow:none;background:none;border:0}
+button:disabled + .nota-saltar.link-quiet{display:none}
+/* Al omitir la grabación, una nota anterior sigue disponible para escuchar. */
+.futuro-grupo .nota-omitida:not(:has(.voz-escuchar:not(:empty))),
+.futuro-grupo .nota-omitida>.voz-grabar,.futuro-grupo .nota-omitida>p{display:none}
+.futuro-grupo:not(:has(.ps-recuadro:not(.nota-omitida),.voz-escuchar:not(:empty)))>.futuro-cab{border:2px solid #8767bf;border-radius:var(--radius)}
 .futuro-grupo>.futuro-cab{border-radius:var(--radius) var(--radius) 0 0;border-bottom:0}
 .futuro-grupo>.card.ps-recuadro{margin:0;border-radius:0;border:2px solid #8767bf;border-top:1px solid #cebee9;border-bottom:0;box-shadow:none}
 .futuro-grupo>.card.ps-recuadro:last-child{border-bottom:2px solid #8767bf;border-radius:0 0 var(--radius) var(--radius)}
@@ -3458,7 +3464,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.87';
+  const APP_VERSION = 'V18.88';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -11691,7 +11697,7 @@ lo que haces cada día es lo que vas a ser.`;
         if(!puedeNotaMes()){ avisoPremioBloqueado('nota'); return; }   // regalo del día 10 del reto (o Plan Guías)
         sonidoTing(); state.view = 'posit'; window.scrollTo(0,0); render();
       };
-      if(ep.estado === 'escribir') comprobarBotonNota(posit.querySelector('button'), 'mes', ultimoLunes(mesClave()));
+      if(ep.estado === 'escribir' && puedeNotaMes()) prepararNotaPendiente(posit.querySelector('button'), 'mes', ultimoLunes(mesClave()));
       grupoFuturo.appendChild(posit);
       // Carta a mi yo del futuro, para todos, en su recuadro
       const carta = el('<div class="card ps-recuadro"><p class="nota-tit" style="font-weight:700;margin:0 0 4px;color:#6B4FA8"><i data-ico=reloj></i>Nota a tu yo: final de trimestre</p><p style="margin:0 0 8px;font-size:14px">' + (estadoTrim === 'abrir' ? '¡Ya puedes leer tu nota de final de trimestre!' : 'Cuéntale cómo te sientes y qué esperas para el <b>lunes ' + fechaConAnio(cartaVigente() ? aperturaCarta(cartaGuardada()) : lunesProximoTrimestre()) + '</b>.') + '</p>' + botonNotaEscrita(estadoTrim, tienePlan('sesiones') ? '' : '👑👑 ') + '</div>');
@@ -11699,7 +11705,7 @@ lo que haces cada día es lo que vas a ser.`;
         if(!tienePlan('sesiones')){ avisoCorona('La nota a tu yo de dentro de tres meses es del Plan Guías + Grupo'); return; }
         state.prevView = 'practicaSemanal'; state.view = 'carta'; window.scrollTo(0,0); render();
       };
-      if(estadoTrim === 'escribir') comprobarBotonNota(carta.querySelector('button'), 'trimestre', lunesProximoTrimestre());
+      if(estadoTrim === 'escribir' && tienePlan('sesiones')) prepararNotaPendiente(carta.querySelector('button'), 'trimestre', lunesProximoTrimestre());
       grupoFuturo.appendChild(carta);
       app.appendChild(cajaMostrar('registro'));
       try { app.appendChild(tarjetaAvisosMovil()); } catch(e){ console.error('Avisos:', e); }
@@ -12957,6 +12963,47 @@ lo que haces cada día es lo que vas a ser.`;
   function diaUnoTexto(d){ return d.getDate() + ' de ' + d.toLocaleDateString('es-ES', { month: 'long' }); }
   function positGuardado(){ const d = (state.gamifica && state.gamifica.datosFormulario) || {}; return d.cartaMensual && d.cartaMensual.texto ? d.cartaMensual : null; }
   // Estado del pósit: 'escribir' | 'guardado' (aún cerrado) | 'abrir' (ya se puede leer)
+  // Un destino por cuenta y tipo. El lunes de apertura puede coincidir para las tres notas.
+  function claveSaltoNota(tipo){ return 'ma_nota_omitida_' + tipo + '_' + state.me; }
+  function notaOmitida(tipo,fecha){
+    try { return localStorage.getItem(claveSaltoNota(tipo)) === isoLocal(fecha); }
+    catch(e){ return false; }
+  }
+  function ofrecerSaltoNota(boton,tipo,fecha){
+    const tarjeta=boton.closest('.ps-recuadro');
+    const usuario=state.me;
+    const en=IDIOMA==='en';
+    const enlace=document.createElement('button');
+    enlace.type='button';
+    enlace.className='link-quiet nota-saltar';
+    enlace.textContent=en
+      ? {voz:'Skip this week’s recording',mes:'Skip this month’s note',trimestre:'Skip this quarter’s note'}[tipo]
+      : {voz:'Esta semana me salto la grabación',mes:'Este mes me salto la nota',trimestre:'Este trimestre me salto la nota'}[tipo];
+    enlace.onclick=()=>{
+      if(boton.disabled || state.me!==usuario) return;
+      const borrador=boton.classList.contains('voz-guardar') ||
+        (!tarjeta && Array.from(boton.parentElement.querySelectorAll('textarea')).some(t=>t.value.trim()));
+      if(borrador && !confirm(en?'Discard this unsaved note and skip it?':'¿Descartar esta nota sin guardar y saltarla?')) return;
+      try { localStorage.setItem(claveSaltoNota(tipo),isoLocal(fecha)); }
+      catch(e){ avisoBreve(en?'Could not save your choice.':'No se pudo guardar tu elección en este dispositivo.'); return; }
+      if(tarjeta){
+        const audio=tarjeta.querySelector('.voz-grabar audio');
+        if(audio){ audio.pause(); URL.revokeObjectURL(audio.src); }
+        tarjeta.classList.add('nota-omitida');
+      }else if(!volverPantallaAnterior()){
+        app.querySelector('#btnVolver')?.click();
+      }
+      avisoBreve(en?'Note skipped until next time.':'Te lo recordaré la próxima vez que toque.');
+    };
+    boton.after(enlace);
+  }
+  async function prepararNotaPendiente(boton,tipo,fecha){
+    if(notaOmitida(tipo,fecha)){
+      boton.closest('.ps-recuadro').classList.add('nota-omitida');
+      return;
+    }
+    if(await comprobarBotonNota(boton,tipo,fecha) && boton.isConnected) ofrecerSaltoNota(boton,tipo,fecha);
+  }
   function avisoFechaNota(fecha){
     return IDIOMA === 'en' ? 'You already have another note for ' + fecha.toLocaleDateString('en-US', {month:'long', day:'numeric'}) : 'Ya tienes otra nota para el ' + diaUnoTexto(fecha);
   }
@@ -12994,7 +13041,10 @@ lo que haces cada día es lo que vas a ser.`;
     if(!p) return { estado: 'escribir' };
     const abre = ultimoLunes(p.mes || p.trimestre), cierre = new Date(abre); cierre.setDate(cierre.getDate() + 14);
     if(hoy >= cierre) return { estado: 'escribir', anterior: p };          // ya pasó: toca uno nuevo
-    if(hoy >= abre) return { estado: 'abrir', p, abre };
+    if(hoy >= abre){
+      try { if(localStorage.getItem('posit_archivada_' + state.me + '_' + p.fecha)) return {estado:'escribir',anterior:p}; } catch(e){}
+      return { estado: 'abrir', p, abre };
+    }
     if(deMetaAnterior(p)) return { estado: 'escribir' };   // aún cerrada, pero de la meta anterior: se escribe otra
     return { estado: 'guardado', p, abre };   // aún no toca abrirla (aunque sea del mes pasado)
   }
@@ -13064,8 +13114,6 @@ lo que haces cada día es lo que vas a ser.`;
     }
     // «Leída - Archivar» (9-11-2026): la nota leída se guarda en este móvil como archivada y se pasa a escribir la nueva
     const archivoPosit = e.p ? 'posit_archivada_' + state.me + '_' + e.p.fecha : '';
-    let positArchivada = false; try { positArchivada = !!(archivoPosit && localStorage.getItem(archivoPosit)); } catch(err){}
-    if(e.estado === 'abrir' && positArchivada) state.positNueva = true;
     if(e.estado === 'abrir' && !state.positNueva){
       caja.innerHTML = '<p class="posit-intro">Tu yo de principio del mes pasado te dejó esta nota:</p><div class="posit posit-abierto"><p class="posit-fecha">Escrita el ' + new Date(e.p.fecha + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '</p>' + escapeAttr(e.p.texto).replace(/\n/g, '<br>') + '</div>' + bloqueReaccionHTML(true, '<button type="button" class="voz-archivar" id="positArchivar">' + icoMenu('hecho') + 'Leída - Archivar</button>')
         + '<button type="button" class="btn-nota" id="positOtra">Escribir la nota para el lunes ' + diaUnoTexto(ultimoLunes(mesClave())) + '</button>';
@@ -13091,12 +13139,14 @@ lo que haces cada día es lo que vas a ser.`;
     micDentro(ta); micDentro(ta2);
     contadorCaracteres(ta); contadorCaracteres(ta2);
     creceConTexto(ta); creceConTexto(ta2);
+    ofrecerSaltoNota(caja.querySelector('#positGuardar'), 'mes', abre);
     caja.querySelector('#positGuardar').onclick = async ev => {
       const b = ev.currentTarget, msg = caja.querySelector('#positMsg');
       if(!await comprobarBotonNota(b, 'mes', abre)) return;
       if(ta.value.trim().length < 5){ msg.textContent = 'Cuéntate qué te habías planteado para esta fecha'; ta.focus(); return; }
       const texto = saludo + '\n\n' + p1 + ' ' + ta.value.trim() + '\n\n' + p2 + ' ' + (ta2.value.trim() || '…') + '\n\n' + cierre;
       [ta, ta2].forEach(t => { t.readOnly = true; t.blur(); });
+      caja.querySelector('.nota-saltar').remove();
       b.remove(); msg.textContent = '';
       // La nota se dobla por la mitad, aparece la caja y la nota entra sola; la tapa se cierra
       const nota = caja.querySelector('.posit');
@@ -13435,10 +13485,13 @@ lo que haces cada día es lo que vas a ser.`;
     const fechaMes = ep.estado === 'guardado' && ep.abre ? ep.abre : ultimoLunes(mesClave());
     const fechaTrim = lunesProximoTrimestre();
     const voz = vozViaje && vozViaje.usuario === state.me ? vozViaje.fecha : '';
-    pasos.push({ id: 'nota', titulo: ep.estado === 'abrir' && !nota ? 'Abre la nota que te dejaste' : 'Nota a tu yo: próximo mes (' + fechaCorta(fechaMes) + ')', hecho: nota, plan: (plan1 || premioRetoDesbloqueado('nota')) ? '' : '👑 Plan Guías', bloqueo: (nota || contrato || ep.estado === 'abrir') ? '' : 'Aún no desbloqueado', sub: nota ? 'Guardada en la caja hasta ese lunes' : ep.estado === 'abrir' ? '¡Ya puedes abrirla!' : 'Se abrirá el primer lunes del mes que viene' });
+    const omitirMes = !nota && ep.estado==='escribir' && notaOmitida('mes',fechaMes);
+    if(!omitirMes) pasos.push({ id: 'nota', titulo: ep.estado === 'abrir' && !nota ? 'Abre la nota que te dejaste' : 'Nota a tu yo: próximo mes (' + fechaCorta(fechaMes) + ')', hecho: nota, plan: (plan1 || premioRetoDesbloqueado('nota')) ? '' : '👑 Plan Guías', bloqueo: (nota || contrato || ep.estado === 'abrir') ? '' : 'Aún no desbloqueado', sub: nota ? 'Guardada en la caja hasta ese lunes' : ep.estado === 'abrir' ? '¡Ya puedes abrirla!' : 'Se abrirá el primer lunes del mes que viene' });
     const c = cartaGuardada(), ab = aperturaCarta(c);
     const carta = !!(ab && ab > new Date());
-    pasos.push({ id: 'carta', titulo: 'Nota a tu yo: final de trimestre (' + fechaCorta(ab && carta ? ab : lunesProximoTrimestre()) + ')', hecho: carta, plan: plan2 ? '' : (MODO_IOS ? '👑👑 Grupo de apoyo' : '👑👑 Plan Guías + Grupo'), bloqueo: (carta || nota) ? '' : 'Aún no desbloqueado', sub: carta ? 'Cerrada hasta ese lunes' : 'Se abrirá el primer lunes del próximo trimestre' });
+    const omitirTrimestre = !carta && notaOmitida('trimestre',fechaTrim) && (!c || localStorage.getItem('carta_archivada_' + state.me + '_' + c.fecha));
+    if(!omitirTrimestre)
+      pasos.push({ id: 'carta', titulo: 'Nota a tu yo: final de trimestre (' + fechaCorta(ab && carta ? ab : lunesProximoTrimestre()) + ')', hecho: carta, plan: plan2 ? '' : (MODO_IOS ? '👑👑 Grupo de apoyo' : '👑👑 Plan Guías + Grupo'), bloqueo: (carta || nota || (omitirMes && contrato)) ? '' : 'Aún no desbloqueado', sub: carta ? 'Cerrada hasta ese lunes' : 'Se abrirá el primer lunes del próximo trimestre' });
     // Una sola nota cubre todas las tareas que se abren el mismo día.
     for(const paso of pasos){
       if(paso.hecho || paso.plan) continue;
@@ -13855,7 +13908,9 @@ lo que haces cada día es lo que vas a ser.`;
         catch(e){ otra.disabled = false; otra.textContent = 'Borrar y regrabar (solo admin app)'; avisoBreve(mensajeError(e, 'No se pudo borrar la nota. Revisa tu conexión.')); }
       };
       const r = zona.querySelector('.voz-rec'); if(r) r.onclick = grabar;
-      if(r && estado === 'inicio') comprobarBotonNota(r, 'voz', proximo);
+      if(estado === 'guardado') card.classList.remove('nota-omitida');
+      if(r && estado === 'inicio') prepararNotaPendiente(r, 'voz', proximo);
+      if(estado === 'listo') ofrecerSaltoNota(zona.querySelector('.voz-guardar'), 'voz', proximo);
       const p = zona.querySelector('.voz-parar'); if(p) p.onclick = parar;
       const g = zona.querySelector('.voz-guardar'); if(g) g.onclick = guardar;
       const v = zona.querySelector('.voz-ver'); if(v) v.onclick = () => { const d = zona.querySelector('.voz-detalle'); d.hidden = !d.hidden; };
@@ -17189,7 +17244,8 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
   }
   // La carta se abre el primer lunes del trimestre siguiente (p. ej. lunes 4 de enero de 2027)
   function lunesProximoTrimestre(){
-    return primerLunesDelMes(currentQ === 4 ? currentQYear + 1 : currentQYear, (currentQ % 4) * 3);
+    const lunes = lunesDe(ahoraRegistro());
+    return primerLunesDelMes(lunes.getFullYear(), (Math.floor(lunes.getMonth()/3)+1)*3);
   }
   function fechaConAnio(d){ return d.getDate() + ' de ' + d.toLocaleDateString('es-ES', { month: 'long' }) + ' de ' + d.getFullYear(); }
   // ¿Hay una nota de trimestre guardada que aún no se ha abierto?
@@ -17237,6 +17293,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
     const ts = ['#cartaT1', '#cartaT3'].map(s => caja.querySelector(s));
     ts.forEach(micDentro);
     ts.forEach(contadorCaracteres);
+    ofrecerSaltoNota(caja.querySelector('#cartaGuardar'), 'trimestre', abre);
     caja.querySelector('#cartaGuardar').onclick = async (e) => {
       const b = e.currentTarget, msg = caja.querySelector('#cartaMsg');
       if(!await comprobarBotonNota(b, 'trimestre', abre)) return;
@@ -18276,4 +18333,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.87 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.88 · App Amable Meta ==== -->
