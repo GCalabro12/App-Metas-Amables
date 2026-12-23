@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.84 · App Amable Meta · Navidad con Prácti ==== -->
+<!-- ==== index V18.85 · App Amable Meta · Invitación de regalo ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3447,7 +3447,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.84';
+  const APP_VERSION = 'V18.85';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -14922,10 +14922,34 @@ lo que haces cada día es lo que vas a ser.`;
     if(inicio!==registro.inicio) anotarInvitacion(state.me,{inicio});
     return diasEntre(new Date(inicio+'T12:00:00'),new Date(hoy+'T12:00:00'));
   }
+  const mensajeRegalo = `🎁 *Tengo un regalo para ti.*
+
+Estoy utilizando Amable Meta y he pensado que a ti también podría ayudarte a conseguir algo que te haga ilusión.
+
+🌱 Una guía personalizada cada semana, gratis.
+
+🎁 Además, puedes disfrutar de 45 días gratuitos en un grupo de apoyo, con tres encuentros con Gustavo.
+
+¡Me encantaría que lo probaras! ❤️
+
+👇 Abre tu regalo.`;
+  const mensajeRegaloEn = `🎁 *I have a gift for you.*
+
+I’ve been using Amable Meta and thought it might help you reach a goal you’re excited about, too.
+
+🌱 A free personalised guide every week.
+
+🎁 You can also try a support group free for 45 days, including three sessions with Gustavo.
+
+I’d love for you to try it! ❤️
+
+👇 Open your gift.`;
   async function compartirInvitacion(regalo=false){
     const usuario = state.me, en = IDIOMA==='en', url = enlaceInvitacion+(regalo===true?'?regalo=1':'');
-    const text = regalo===true ? '🎁 Me he acordado de ti. Te regalo una invitación a Amable Meta para que empieces gratis una meta que te haga ilusión, a tu ritmo.' : en ? '🌱 I recommend Amable Meta. Choose a goal and build a habit at your own pace. Want to try it?'
+    const text = regalo===true ? (en ? mensajeRegaloEn : mensajeRegalo)
+      : en ? '🌱 I recommend Amable Meta. Choose a goal and build a habit at your own pace. Want to try it?'
       : '🌱 Te recomiendo Amable Meta. Puedes elegir una meta y crear un hábito a tu ritmo, paso a paso. ¿Te animas a probarla?';
+    const mensajeConEnlace = text + (regalo===true ? '\n' : ' ') + url;
     let compartido = false;
     if(navigator.share){
       try { await navigator.share({title:'Amable Meta',text,url}); compartido=true; }
@@ -14933,10 +14957,10 @@ lo que haces cada día es lo que vas a ser.`;
     }
     if(!compartido){
       try {
-        await navigator.clipboard.writeText(text+' '+url);
+        await navigator.clipboard.writeText(mensajeConEnlace);
         avisoBreve(en?'Invitation copied. Paste it into a message.':'Invitación copiada. Pégala en un mensaje.');
       } catch(e){
-        window.prompt(en?'Copy the invitation':'Copia la invitación',text+' '+url);
+        window.prompt(en?'Copy the invitation':'Copia la invitación',mensajeConEnlace);
         return;
       }
     }
@@ -14968,7 +14992,7 @@ lo que haces cada día es lo que vas a ser.`;
       anotarInvitacion(usuario,{periodo:clave,vista:hoy,cerrada:hoy});
       tarjeta.remove();
     };
-    tarjeta.querySelector('.invita-compartir').onclick=compartirInvitacion;
+    tarjeta.querySelector('.invita-compartir').onclick=()=>compartirInvitacion(true);
     if('IntersectionObserver' in window){
       observadorInvitacion=new IntersectionObserver(([entrada],obs)=>{
         if(entrada.intersectionRatio>=.5 && tarjeta.isConnected){ visto(); obs.disconnect(); }
@@ -18132,4 +18156,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.84 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.85 · App Amable Meta ==== -->
