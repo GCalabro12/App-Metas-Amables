@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.89 · App Amable Meta · Regalos según el plan ==== -->
+<!-- ==== index V18.90 · App Amable Meta · Vista previa de Navidad por plan ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -327,6 +327,7 @@ button, input, textarea, select{ font-family:inherit; }
   .nav-carta details.nav-regalo-amigo{background:#ece6fc;color:#533272}
   .nav-carta summary{cursor:pointer;font-weight:800;min-height:32px}
   .nav-carta .prueba-grupo{font:700 16px/1.3 Karla,sans-serif;background:#803917;color:white;border:0;padding:12px;border-radius:12px}
+  .nav-carta .nav-regalos button:disabled{cursor:default;opacity:1}
   .nav-carta .nav-cab{position:sticky;top:-22px;background:#fffcf3;z-index:2;margin:-22px -12px 0;padding:14px 40px 10px 12px;min-height:50px;border-bottom:1px solid #e8cc94}
   .nav-carta .nav-papel{scroll-padding-top:60px}
   /* El dorso y el bolsillo se deslizan juntos, a ambos lados de la hoja. */
@@ -2051,6 +2052,13 @@ html.ocultar-practi .hablar-bajo{display:none}
 .pf-tarjeta-tx{flex:1;display:flex;flex-direction:column;gap:2px}.pf-tarjeta-tx b{font-size:16px;color:#3F6338}.pf-tarjeta-tx small{font-size:13.5px;color:var(--ink-soft)}
 .pf-num{min-width:34px;height:34px;border-radius:17px;background:#C0392B;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;padding:0 8px}.pf-num.cero{background:#6B9362}
 .pf-plegable{margin:0 0 6px}
+#pfCartaPlan{padding:0;margin:16px 0 10px;min-width:0;border:0}
+#pfCartaPlan legend{font-weight:700;color:#3F6338;padding:0 0 6px}
+#pfCartaPlan label{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 7px;border-radius:10px;font-size:15px;cursor:pointer}
+#pfCartaPlan input{width:17px;height:17px;margin:0;flex:none;accent-color:#386643}
+#pfCartaPlan small{margin-left:auto;white-space:nowrap;color:#505951;font-size:13px}
+#pfCartaPlan label:has(:checked){background:#e5f3e7;color:#23553f;font-weight:700}
+#pfCarta{background:#386643;color:white;text-align:center;font-family:inherit}
 .pf-plegable>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
 .pf-plegable>summary::-webkit-details-marker{display:none}
 .pf-plegable>summary::before{content:"▶";font-size:17px;line-height:1;color:#3F6338;transition:transform .2s;margin-top:10px}
@@ -3464,7 +3472,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.89';
+  const APP_VERSION = 'V18.90';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6202,7 +6210,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     }
     const estado=estadoCarta(ano);
     personaje.outerHTML=practiNavidadHTML(ano);
-    const abrir=()=>abrirCartaNavidad(ano,false,zona.querySelector('.nav-envio').getBoundingClientRect());
+    const abrir=()=>abrirCartaNavidad(ano,{origen:zona.querySelector('.nav-envio').getBoundingClientRect()});
     zona.querySelector('.nav-practi').onclick=abrir;
     if(estado==='regalos'||estado==='leida') return;
     const nombre=nombrePila();
@@ -6210,18 +6218,20 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     caja.innerHTML='<button type="button" class="nav-llamada">'+(nombre?escapeAttr(nombre)+', hay':'Hay')+' algo que quiero agradecerte…<small>Abrir mi carta ✉</small></button>';
     caja.firstElementChild.onclick=abrir;
   }
-  function abrirCartaNavidad(ano,previa=false,origen=null){
+  function abrirCartaNavidad(ano,{planVista='',origen=null}={}){
     if(document.querySelector('.nav-carta')) return;
     const nombre=escapeAttr(nombrePila()), datos=datosMontana();
     let semanas=0;
     for(let i=0;i<4;i++) semanas+=datos.bancal(ano*4+i-datos.primerQ).hojas;
-    const prueba=state.datosOk && state.plan ? botonPruebaGrupoHTML(true) : '';
-    const grupo=tienePlan('sesiones');
-    // El administrador puede revisar las tres tarjetas, sin saltarse las condiciones de la prueba.
-    const revisar=previa || soyModerador();
-    const tieneGuia=!!(state.guiaTexto || state.guiaUrl);
+    // Las vistas de ejemplo no cambian de cuenta ni generan enlaces de pago.
+    const previa=!!planVista;
+    const grupo=previa ? planVista==='sesiones' : tienePlan('sesiones');
+    const prueba=previa ? (grupo ? '' : accionPruebaGrupoHTML(true))
+      : state.datosOk && state.plan ? botonPruebaGrupoHTML(true) : '';
+    const revisar=!previa && soyModerador();
+    const tieneGuia=previa ? planVista!=='libre' : !!(state.guiaTexto || state.guiaUrl);
     const guia=tieneGuia?'s3':'s4';
-    const mostrarGuia=revisar || (!tienePlan('guias') && !tieneGuia);
+    const mostrarGuia=previa ? !tieneGuia : revisar || (!tienePlan('guias') && !tieneGuia);
     const mostrarGrupo=revisar || !!prueba;
     const total=1 + Number(mostrarGuia) + Number(mostrarGrupo);
     const posdata=total===3 ? 'Hay tres regalos para ti.' : total===2 ? 'Hay dos regalos para ti.'
@@ -6302,11 +6312,15 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         if(Array.from(regalos).every(r=>r.dataset.visto)) recordar('regalos');
       }
     });
-    q('.nav-regala').onclick=()=>compartirInvitacion(true);
-    modal.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{
-      modal.close();
-      state.view='panel';state.panelSub=b.dataset.ir;render();window.scrollTo(0,0);
-    });
+    if(previa){
+      modal.querySelectorAll('.nav-regalos button').forEach(b=>b.disabled=true);
+    }else{
+      q('.nav-regala').onclick=()=>compartirInvitacion(true);
+      modal.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{
+        modal.close();
+        state.view='panel';state.panelSub=b.dataset.ir;render();window.scrollTo(0,0);
+      });
+    }
     q('.nav-x').onclick=()=>modal.close();
     modal.onclose=()=>{
       parar();
@@ -7822,7 +7836,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     h = plegable('invitarApp','<i data-ico=invitar></i>Ventanas de invitar a compartir la app',
       '<div class="card pf-lista"><b>🎁 Regala una meta amable</b>'
       +'<p>Del 20 de diciembre al 6 de enero, Prácti sustituye esta tarjeta por una carta. Toca el sobre para ver los regalos. La carta queda en Progreso → Mis resúmenes anuales en este dispositivo.</p>'
+      +'<fieldset id="pfCartaPlan"><legend>Ver la carta como alguien…</legend>'
+      +'<label><input type="radio" name="pfPlanNavidad" value="libre" checked>Sin guías <small>3 regalos</small></label>'
+      +'<label><input type="radio" name="pfPlanNavidad" value="guias">Con guías <small>2 regalos</small></label>'
+      +'<label><input type="radio" name="pfPlanNavidad" value="sesiones">Con guías y grupo <small>1 regalo</small></label></fieldset>'
       +'<button type="button" class="btn" id="pfCarta">Ver carta de Navidad</button>'
+      +'<p class="pf-aviso">Puedes escuchar la carta y abrir los regalos. Esta vista previa no cambia tu plan ni permite activar la prueba o enviar invitaciones.</p>'
       +'<p>La tarjeta aparece al final de Inicio después de siete días de uso. Se toma la primera fecha conocida de actividad o, si no hay datos anteriores, la primera visita en este dispositivo.</p>'
       +'<ul><li>Del 20 al 31 de diciembre, cada 3 días.</li><li>Del 1 al 15 de enero, cada 4 días.</li><li>Del 16 al 31 de enero, cada 7 días.</li><li>El resto del año, una vez al mes.</li></ul>'
       +'<p>Cuenta cuando se ve al menos la mitad de la tarjeta. La X la oculta hasta el siguiente recordatorio. El calendario se guarda por cuenta en este dispositivo.</p>'
@@ -7838,7 +7857,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     h += `<button type="button" class="pf-btn pf-actualizar" id="pfActualizar">${p.cargando ? '<i data-ico=espera></i>Actualizando…' : '<i data-ico=ciclo></i>Actualizar'}</button>`;
     h += `<button type="button" class="link-quiet" id="pfTelegram" style="display:block;margin:-12px auto 20px;font-size:13.5px"><i data-ico=enviar></i>Mandarme ahora el resumen a Telegram y WhatsApp</button>`;
     app.appendChild(el(h));
-    app.querySelector('#pfCarta')?.addEventListener('click',()=>abrirCartaNavidad(temporadaCarta()||new Date().getFullYear(),true));
+    app.querySelector('#pfCarta').onclick=()=>abrirCartaNavidad(temporadaCarta()||new Date().getFullYear(),{
+      planVista:app.querySelector('#pfCartaPlan input:checked').value
+    });
     try { const hd = app.querySelector('#pfDiagHueco'); if(hd){ const dc = tarjetaDiagAdmin(); dc.classList.remove('card'); const tt = dc.querySelector('.diag-tit'); if(tt) tt.remove(); hd.appendChild(dc); } } catch(e){}
     const hecho = async (b, cuerpo, quitar) => {
       b.disabled = true; b.textContent = '…';
@@ -17729,9 +17750,15 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
   // Prueba de 45 días del Plan Guías + Grupo (con tarjeta, por Stripe): solo para quien no la ha tenido y no está en el grupo.
   // PRUEBA_GRUPO_URL: el Payment Link de Stripe (trimestral de 105 € con 45 días de prueba); sin él, no se enseña el botón
   const PRUEBA_GRUPO_URL = 'https://buy.stripe.com/3cIcN47ep9Bt4Dv5yKbZe0m';
+  function accionPruebaGrupoHTML(previa){
+    const attrs='class="btn btn-yes prueba-grupo" style="display:block;text-align:center;text-decoration:none"';
+    const texto='<i data-ico=grupo></i>Prueba el grupo 45 días gratis';
+    if(previa) return '<button type="button" disabled '+attrs+'>'+texto+'</button>';
+    return '<a '+attrs+' target="_blank" rel="noopener" href="'+enlacePago(PRUEBA_GRUPO_URL)+'">'+texto+'</a>';
+  }
   function botonPruebaGrupoHTML(soloBoton=false){
     return (PRUEBA_GRUPO_URL && !tienePlan('sesiones') && !datosForm().pruebaGrupo)
-      ? '<a class="btn btn-yes prueba-grupo" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + enlacePago(PRUEBA_GRUPO_URL) + '"><i data-ico=grupo></i>Prueba el grupo 45 días gratis</a>'
+      ? accionPruebaGrupoHTML(false)
         + (soloBoton===true?'':'<p class="prueba-nota">Incluye 3 sesiones de grupo. No se cobra nada hasta el día 46; si cancelas antes, no pagas. Después, 105 € al trimestre, impuestos incluidos.</p>')
       : '';
   }
@@ -18343,4 +18370,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.89 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.90 · App Amable Meta ==== -->
