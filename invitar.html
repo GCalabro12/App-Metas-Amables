@@ -30,6 +30,15 @@ a:focus-visible{outline:3px solid #704fac;outline-offset:3px}
 <a class="tienda" href="https://play.google.com/store/apps/details?id=club.practicaintegral.metasamables">Descargar para Android<small>Google Play</small></a>
 <a class="tienda" href="https://apps.apple.com/app/id6838431899">Descargar para iPhone<small>App Store</small></a>
 <a href="./">Abrir en el navegador</a>
+<script>
+if(new URLSearchParams(location.search).get('regalo')==='1'){
+  document.querySelector('h1').textContent='Te han regalado una meta amable';
+  document.querySelector('p').textContent='Alguien ha pensado en ti. Empieza gratis en Amable Meta, elige una meta y rellena el formulario para recibir tu guía semanal.';
+  const nota=document.createElement('p');
+  nota.textContent='Si también quieres probar el grupo de apoyo, consulta Tu plan en Perfil y ajustes. La prueba opcional incluye tres sesiones en 45 días y requiere tarjeta. Desde el día 46 se cobran 105 € cada trimestre salvo que canceles antes.';
+  document.querySelector('main').appendChild(nota);
+}
+</script>
 </main>
 </body>
 </html>

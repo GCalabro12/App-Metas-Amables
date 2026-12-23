@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.83 · App Amable Meta · Regala una meta amable ==== -->
+<!-- ==== index V18.84 · App Amable Meta · Navidad con Prácti ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -297,6 +297,47 @@ button, input, textarea, select{ font-family:inherit; }
   .result-emoji{ font-size:64px; margin-bottom:18px; display:block; }
   .practi.activo{ display:block; margin-left:auto; margin-right:auto; line-height:0; }
   .practi.activo svg{ width:100% !important; height:100% !important; display:block; }
+  /* Navidad · Prácti y el correo de diciembre */
+  .nav-practi{pointer-events:auto;background:none;border:0;padding:0;width:112px;cursor:pointer;display:block}
+  .nav-practi svg{width:100%;display:block;overflow:visible}
+  .nav-gorro{transform-origin:53px 41px;animation:nav-saludo 2.6s ease-in-out infinite alternate}
+  .nav-mano{transform-origin:32px 95px;animation:nav-saludo 1s ease-in-out infinite alternate}
+  .nav-envio{transform-origin:100px 100px;animation:nav-saludo 1.65s ease-in-out infinite alternate}
+  @keyframes nav-saludo{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+  .nav-llamada{background:#fffcf2;border:2px solid #ac872e;color:#25573f;padding:12px;border-radius:20px;text-align:left;font:700 16px/1.3 Karla,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+  .nav-llamada small{display:block;color:#9e3236;margin-top:6px}
+  dialog.nav-carta{position:fixed;inset:0;margin:auto;padding:0;width:min(92vw,460px);max-width:96vw;max-height:none;overflow:visible;border:none;background:transparent;color:#423328;font:17px/1.44 Karla,sans-serif}
+  .nav-carta::backdrop{background:rgba(13,20,46,.86)}
+  body:has(.nav-carta[open]){overflow:hidden}
+  .nav-papel{background:linear-gradient(130deg,#fffefd,#fff7df);max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;border:4px double #c49a46;border-radius:16px;box-shadow:0 12px 45px #10092466;padding:22px clamp(15px,5vw,30px);animation:nav-hoja 3.2s both;overflow-wrap:anywhere}
+  .nav-papel p{margin:12px 0}
+  .nav-papel h2{color:#215841;font: bold 27px/1.12 Georgia,serif;margin:12px 0}
+  .nav-papel blockquote{margin:18px 0;padding:13px 0;border-block:1px solid #d5b478;color:#9a2c39;text-align:center;font: bold italic 21px/1.28 Georgia,serif}
+  .nav-carta button{cursor:pointer;font:inherit}
+  .nav-carta .nav-x{position:absolute;right:5px;top:6px;z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid #deceac;color:#513930;background:#fffcf2;font-size:26px;line-height:1}
+  .nav-carta .nav-accion{background:#23553f;color:white;font-weight:bold;border:0;border-radius:14px;padding:12px;width:100%}
+  .nav-carta .nav-leer{background:none;color:#775521;border:none;padding:0 0 0 8px;text-decoration:underline}
+  .nav-carta details{margin:10px 0;padding:13px;background:#e3f2e7;border-radius:14px;color:#214d3d}
+  .nav-carta details:nth-of-type(2){background:#ffebcf;color:#733f1d}
+  .nav-carta details:nth-of-type(3){background:#ece6fc;color:#533272}
+  .nav-carta summary{cursor:pointer;font-weight:800;min-height:32px}
+  .nav-carta .prueba-grupo{font:700 16px/1.3 Karla,sans-serif;background:#803917;color:white;border:0;padding:12px;border-radius:12px}
+  .nav-carta .nav-cab{position:sticky;top:-22px;background:#fffcf3;z-index:2;margin:-22px -12px 0;padding:14px 40px 10px 12px;min-height:50px;border-bottom:1px solid #e8cc94}
+  .nav-carta .nav-papel{scroll-padding-top:60px}
+  .nav-sobre{position:absolute;box-shadow:0 12px 35px #0f092880;pointer-events:none;z-index:2;left:8%;top:50%;width:84%;aspect-ratio:1.55;border-radius:10px;background:#d1a462;animation:nav-baja 3.3s both;perspective:900px}
+  .nav-sobre:after,.nav-solapa{content:"";position:absolute;inset:0;background:#ffeaca;clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);border-radius:10px}
+  .nav-solapa{background:#fff6dd;z-index:1;transform-origin:top;clip-path:polygon(0 0,100% 0,50% 65%);animation:nav-abre .75s 1.25s both}
+  .nav-sello{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;background:#a22338;border:3px double #fed880;border-radius:50%;padding:8px;animation:nav-despega .32s 1s both}
+  .nav-para{position:absolute;bottom:7%;z-index:1;text-align:center;width:100%;font:italic 20px Georgia;color:#744630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes nav-baja{0%{transform:translate(-35%,-30%) scale(.22) rotate(-17deg)}24%,62%{transform:translateY(-42%);opacity:1}100%{transform:translateY(60vh);opacity:0;visibility:hidden}}
+  @keyframes nav-abre{to{transform:rotateX(179deg)}}
+  @keyframes nav-despega{to{opacity:0}}
+  @keyframes nav-hoja{0%,55%{opacity:0;transform:translateY(7%) scale(.5);clip-path:inset(40% 0)}66%{opacity:1;clip-path:inset(25% 0)}100%{transform:none;clip-path:inset(0)}}
+  .nav-estrellas{position:absolute;top:-5vh;color:#ffdd85;width:100%;text-align:center;animation:nav-brillo 2s infinite alternate;pointer-events:none}
+  @keyframes nav-brillo{to{opacity:.42;transform:translateY(-5px)}}
+  .nav-lista .nav-sobre{display:none}
+  .nav-lista .nav-papel{animation:none}
+  @media(prefers-reduced-motion:reduce){.nav-carta .nav-sobre{display:none}.nav-carta .nav-papel,.nav-practi g,.nav-estrellas{animation:none}}
   .practi-saludo.activo{ margin-bottom:4px; }
   .result-emoji.practi.activo{ margin-bottom:8px; }
   .practi-bocadillo{
@@ -3406,7 +3447,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.83';
+  const APP_VERSION = 'V18.84';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6066,6 +6107,143 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
 
   let relojMensajeInicio;
   const cierresInicio = new Map();
+  function temporadaCarta(f=new Date()){
+    if(f.getMonth()===11 && f.getDate()>=20) return f.getFullYear();
+    if(f.getMonth()===0 && f.getDate()<=6) return f.getFullYear()-1;
+    return 0;
+  }
+  function claveCarta(ano){ return 'navidad_'+ano+'_'+state.me; }
+  function estadoCarta(ano){
+    try{return localStorage.getItem(claveCarta(ano)) || '';}catch(e){return '';}
+  }
+  function practiNavidadHTML(ano){
+    const regalo=estadoCarta(ano)==='leida';
+    return `<button type="button" class="practi-saludo nav-practi" aria-label="Abrir mi carta de Navidad">
+      <svg viewBox="0 0 136 146" aria-hidden="true" fill="#ccc" stroke="#1b1512" stroke-width="2" stroke-linejoin="round">
+        <g class="nav-mano"><rect x="12" y="88" width="31" height="10" rx="5" transform="rotate(32 32 95)"/><rect x="9" y="59" width="10" height="30" rx="5" transform="rotate(-14 14 74)"/><ellipse cx="10" cy="55" rx="7" ry="10"/></g>
+        <path d="M66 94L87 111L109 86" fill="none" stroke-width="12" stroke-linecap="round"/><path d="M66 94L87 111L109 86" fill="none" stroke="#ccc" stroke-width="8" stroke-linecap="round"/>
+        <rect x="43" y="76" width="15" height="16" rx="6" fill="#dda128"/>
+        <path d="M29 96Q28 90 35 90H66Q73 90 72 96L67 126H34Z" fill="#cc9721"/><path d="M34 126H67L70 145H31Z" fill="#f32216"/>
+        <circle cx="51" cy="56" r="28" fill="#ffca05"/>
+        <ellipse cx="40" cy="56" rx="10" ry="12" fill="white"/><ellipse cx="62" cy="56" rx="10" ry="12" fill="white"/>
+        <g fill="#111"><circle cx="42" cy="57" r="4"/><circle cx="64" cy="57" r="4"/><path d="M38 70Q51 84 64 70Z"/></g>
+        <g class="nav-gorro"><path fill="#d32237" d="M22 34Q48 -20 98 28Q73 17 74 40Z"/><path fill="#fffdf3" d="M20 30Q44 21 79 31Q85 37 78 43Q47 35 20 42Q15 37 20 30Z"/><circle fill="#fffdf3" cx="98" cy="28" r="10"/></g>
+        <g class="nav-envio"><g transform="rotate(-12 105 85)" stroke="#885021"><rect x="79" y="65" width="54" height="37" rx="4" fill="${regalo?'#d52f36':'#fff3ce'}"/>
+        ${regalo?'<path stroke="#ffdb72" stroke-width="6" d="M106 65V102M79 78H133"/><path fill="#ffdb72" d="M106 65Q83 42 88 64H124Q127 42 106 65"/>':'<path d="M80 68L106 87L132 68" fill="none"/><circle cx="106" cy="86" r="8" fill="#b52434"/><path fill="#fff4b7" stroke="none" d="M106 92Q93 80 106 85Q119 80 106 92"/>'}
+        </g><ellipse cx="106" cy="101" rx="10" ry="6" transform="rotate(-20 106 101)"/></g>
+      </svg></button>`;
+  }
+  function saludoNavidad(caja,fecha){
+    const ano=temporadaCarta(fecha), zona=caja.closest('.practi-inicio');
+    if(!zona) return;
+    const personaje=zona.querySelector('.practi-saludo');
+    if(!ano){
+      if(personaje?.classList.contains('nav-practi')) render();
+      return;
+    }
+    const estado=estadoCarta(ano);
+    personaje.outerHTML=practiNavidadHTML(ano);
+    const abrir=()=>abrirCartaNavidad(ano);
+    zona.querySelector('.nav-practi').onclick=abrir;
+    if(estado==='regalos'||estado==='leida') return;
+    const nombre=nombrePila();
+    caja.hidden=false;
+    caja.innerHTML='<button type="button" class="nav-llamada">'+(nombre?escapeAttr(nombre)+', hay':'Hay')+' algo que quiero agradecerte…<small>Abrir mi carta ✉</small></button>';
+    caja.firstElementChild.onclick=abrir;
+  }
+  function abrirCartaNavidad(ano,previa=false){
+    if(document.querySelector('.nav-carta')) return;
+    const nombre=escapeAttr(nombrePila()), datos=datosMontana();
+    let semanas=0;
+    for(let i=0;i<4;i++) semanas+=datos.bancal(ano*4+i-datos.primerQ).hojas;
+    const prueba=state.datosOk && state.plan ? botonPruebaGrupoHTML(true) : '';
+    const grupo=tienePlan('sesiones');
+    const guia=state.guiaTexto?'s3':'s4';
+    const modal=document.createElement('dialog');
+    modal.className='nav-carta';
+    modal.setAttribute('aria-labelledby','nav-titulo');
+    modal.innerHTML=`
+      <div class="nav-estrellas" aria-hidden="true">✦　 ·　 ✧　　 ✦　 ·　 ✧</div>
+      <button class="nav-x" aria-label="Cerrar carta" autofocus>×</button>
+      <div class="nav-sobre" aria-hidden="true"><div class="nav-solapa"></div><span class="nav-sello">🌱</span><span class="nav-para">Para ${nombre||'ti'}</span></div>
+      <article class="nav-papel">
+        <div class="nav-cab"><small style="color:#805523">✦ NAVIDAD · ${ano}</small>
+        ${'speechSynthesis' in window?'<button class="nav-leer">Escuchar</button>':''}</div>
+        <section>
+          <h2 id="nav-titulo">Gracias por este año${nombre?', '+nombre:''}</h2>
+          <p>Gracias por cada vez que has abierto Amable Meta. Por cada pequeño paso, por cada intento y también por cada vez que has vuelto.</p>
+          <p>${semanas>1?'En '+ano+' has registrado tu camino durante '+semanas+' semanas. Cada una dejó una hoja en tus plantas.':'Hay días en los que apenas queda tiempo para ti. Y, sin embargo, aquí estás.'}</p>
+          <blockquote>Que sigas aquí es el mejor regalo que te puedes hacer. ❤️</blockquote>
+          <p>Cada vez que vuelves a tu meta, le dedicas un poquito de tiempo a la persona que quieres llegar a ser.</p>
+          <p>Para ${ano+1} te deseo constancia para avanzar, paciencia para esperar y, sobre todo, amabilidad contigo cuando las cosas salgan de otra manera.</p>
+          <p>Gracias por dejarme formar parte de tu camino.</p>
+          <p>Con mucho cariño,<br><strong>Gustavo y Prácti 🌱</strong></p>
+          <p>P. D. ¡Se me olvidaba! Hay tres regalos para ti.</p>
+        </section>
+        <button class="nav-accion nav-descubre" aria-expanded="false">Descubrir mis regalos</button>
+        <div class="nav-regalos" hidden>
+          <details><summary>🎁 Una guía cada semana</summary>
+            <p>${GUIAS_GRATIS?'Ya tienes activadas las guías semanales gratis.':'Consulta las guías disponibles en tu plan.'} Si aún no has definido tu meta, rellena el formulario para recibir la primera.</p>
+            <button class="nav-accion" data-ir="${guia}">${guia==='s3'?'Ver mi guía':'Ver mis metas'}</button>
+          </details>
+          <details><summary>🎁 ${prueba?'45 días gratis en el grupo de apoyo':'Tu grupo de apoyo'}</summary>
+          ${prueba?'<p>Te invito a tres encuentros conmigo y el grupo. La activación es opcional. Stripe pide tarjeta y la suscripción se renueva automáticamente por 105 € al trimestre, impuestos incluidos, desde el día 46 si no cancelas antes.</p>'+prueba:
+            grupo?'<p>Ya formas parte del grupo'+escapeAttr(textoPruebaGrupo())+'. Gracias por acompañar también a los demás.</p><button class="nav-accion" data-ir="s1">Ver mi grupo</button>':
+            '<p>'+(datosForm().pruebaGrupo?'Ya has disfrutado de tu prueba del grupo.':'Consulta la disponibilidad de la prueba en Perfil y ajustes → Tu plan.')+'</p>'}
+          </details>
+          <details><summary>🎁 Regala una meta amable</summary><p>¿A quién le vendría bien un poco de compañía para empezar una meta? Invítale a empezar gratis. Tu carta y tus registros se quedan contigo.</p><button class="nav-accion nav-regala">Compartir invitación</button></details>
+        </div>
+      </article>`;
+    const q=s=>modal.querySelector(s), papel=q('article');
+    let leyendo=false;
+    function recordar(valor){
+      if(previa) return;
+      try{localStorage.setItem(claveCarta(ano),valor);}catch(e){}
+    }
+    function parar(){
+      if(leyendo) window.speechSynthesis.cancel();
+      leyendo=false;
+      if(q('.nav-leer')) q('.nav-leer').textContent='Escuchar';
+    }
+    if(q('.nav-leer')) q('.nav-leer').onclick=()=>{
+      if(leyendo) return parar();
+      leyendo=true;
+      speak(q('section').innerText);
+      q('.nav-leer').textContent='Detener';
+    };
+    q('.nav-descubre').onclick=()=>{
+      q('.nav-regalos').hidden=false;
+      q('.nav-descubre').hidden=true;
+      q('summary').focus({preventScroll:true});
+      papel.scrollTop=papel.scrollHeight;
+    };
+    modal.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{
+      if(d.open){
+        d.dataset.visto='1';
+        papel.scrollTop+=d.getBoundingClientRect().top-papel.getBoundingClientRect().top-q('.nav-cab').offsetHeight-12;
+        if(modal.querySelectorAll('[data-visto]').length===3) recordar('regalos');
+      }
+    });
+    q('.nav-regala').onclick=()=>compartirInvitacion(true);
+    modal.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{
+      modal.close();
+      state.view='panel';state.panelSub=b.dataset.ir;render();window.scrollTo(0,0);
+    });
+    q('.nav-x').onclick=()=>modal.close();
+    modal.onclose=()=>{
+      parar();
+      modal.remove();
+      const caja=app.querySelector('.mensaje-inicio');
+      if(caja && !previa){prepararMensajeInicio(caja);activarBocadillos(caja);}
+    };
+    document.body.appendChild(modal);
+    modal.showModal();
+    if(!estadoCarta(ano)) recordar('leida');
+    const terminar=()=>modal.classList.add('nav-lista');
+    q('.nav-sobre').onanimationend=e=>{if(e.animationName==='nav-baja') terminar();};
+    papel.onpointerdown=terminar;
+    papel.onfocusin=terminar;
+  }
   function prepararMensajeInicio(caja){
     const fecha = new Date();
     const dia = isoLocal(fecha);
@@ -6086,6 +6264,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
         try{ window.speechSynthesis.cancel(); }catch(e){}
       };
     }
+    saludoNavidad(caja,fecha);
     clearTimeout(relojMensajeInicio);
     const cambio = new Date(fecha);
     cambio.setHours([6,14,21,24].find(h=>h>fecha.getHours()),0,0,0);
@@ -7506,6 +7685,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     // «Datos de la versión», lo primero del panel (11-11-2026, Gustavo)
     h = plegable('invitarApp','<i data-ico=invitar></i>Ventanas de invitar a compartir la app',
       '<div class="card pf-lista"><b>🎁 Regala una meta amable</b>'
+      +'<p>Del 20 de diciembre al 6 de enero, Prácti sustituye esta tarjeta por una carta. Toca el sobre para ver los regalos. La carta queda en Progreso → Mis resúmenes anuales en este dispositivo.</p>'
+      +'<button type="button" class="btn" id="pfCarta">Ver carta de Navidad</button>'
       +'<p>La tarjeta aparece al final de Inicio después de siete días de uso. Se toma la primera fecha conocida de actividad o, si no hay datos anteriores, la primera visita en este dispositivo.</p>'
       +'<ul><li>Del 20 al 31 de diciembre, cada 3 días.</li><li>Del 1 al 15 de enero, cada 4 días.</li><li>Del 16 al 31 de enero, cada 7 días.</li><li>El resto del año, una vez al mes.</li></ul>'
       +'<p>Cuenta cuando se ve al menos la mitad de la tarjeta. La X la oculta hasta el siguiente recordatorio. El calendario se guarda por cuenta en este dispositivo.</p>'
@@ -7521,6 +7702,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     h += `<button type="button" class="pf-btn pf-actualizar" id="pfActualizar">${p.cargando ? '<i data-ico=espera></i>Actualizando…' : '<i data-ico=ciclo></i>Actualizar'}</button>`;
     h += `<button type="button" class="link-quiet" id="pfTelegram" style="display:block;margin:-12px auto 20px;font-size:13.5px"><i data-ico=enviar></i>Mandarme ahora el resumen a Telegram y WhatsApp</button>`;
     app.appendChild(el(h));
+    app.querySelector('#pfCarta')?.addEventListener('click',()=>abrirCartaNavidad(temporadaCarta()||new Date().getFullYear(),true));
     try { const hd = app.querySelector('#pfDiagHueco'); if(hd){ const dc = tarjetaDiagAdmin(); dc.classList.remove('card'); const tt = dc.querySelector('.diag-tit'); if(tt) tt.remove(); hd.appendChild(dc); } } catch(e){}
     const hecho = async (b, cuerpo, quitar) => {
       b.disabled = true; b.textContent = '…';
@@ -14740,9 +14922,9 @@ lo que haces cada día es lo que vas a ser.`;
     if(inicio!==registro.inicio) anotarInvitacion(state.me,{inicio});
     return diasEntre(new Date(inicio+'T12:00:00'),new Date(hoy+'T12:00:00'));
   }
-  async function compartirInvitacion(){
-    const usuario = state.me, en = IDIOMA==='en', url = enlaceInvitacion;
-    const text = en ? '🌱 I recommend Amable Meta. Choose a goal and build a habit at your own pace. Want to try it?'
+  async function compartirInvitacion(regalo=false){
+    const usuario = state.me, en = IDIOMA==='en', url = enlaceInvitacion+(regalo===true?'?regalo=1':'');
+    const text = regalo===true ? '🎁 Me he acordado de ti. Te regalo una invitación a Amable Meta para que empieces gratis una meta que te haga ilusión, a tu ritmo.' : en ? '🌱 I recommend Amable Meta. Choose a goal and build a habit at your own pace. Want to try it?'
       : '🌱 Te recomiendo Amable Meta. Puedes elegir una meta y crear un hábito a tu ritmo, paso a paso. ¿Te animas a probarla?';
     let compartido = false;
     if(navigator.share){
@@ -14764,6 +14946,7 @@ lo que haces cada día es lo que vas a ser.`;
   let observadorInvitacion;
   function agregarInvitacion(portada,fecha=new Date()){
     observadorInvitacion?.disconnect();
+    if(temporadaCarta(fecha)) return;
     if(!state.me || !state.datosOk) return;
     const usuario=state.me, en=IDIOMA==='en', registro=leerInvitacion(usuario);
     const {clave,intervalo}=periodoInvitacion(fecha), hoy=isoLocal(fecha);
@@ -14980,6 +15163,14 @@ lo que haces cada día es lo que vas a ser.`;
       render();
       window.scrollTo(0,0);
     });
+    for(let ano=fecha.getFullYear(); ano>=2026; ano--){
+      if(!estadoCarta(ano) && temporadaCarta(fecha)!==ano) continue;
+      const carta=document.createElement('button');
+      carta.type='button';
+      carta.textContent='✉ Carta de Navidad '+ano;
+      carta.onclick=()=>abrirCartaNavidad(ano);
+      archivo.querySelector('.anual-archivo').appendChild(carta);
+    }
     return archivo;
   }
   function botonResumenAnual(fecha){
@@ -17327,10 +17518,10 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
   // Prueba de 45 días del Plan Guías + Grupo (con tarjeta, por Stripe): solo para quien no la ha tenido y no está en el grupo.
   // PRUEBA_GRUPO_URL: el Payment Link de Stripe (trimestral de 105 € con 45 días de prueba); sin él, no se enseña el botón
   const PRUEBA_GRUPO_URL = 'https://buy.stripe.com/3cIcN47ep9Bt4Dv5yKbZe0m';
-  function botonPruebaGrupoHTML(){
+  function botonPruebaGrupoHTML(soloBoton=false){
     return (PRUEBA_GRUPO_URL && !tienePlan('sesiones') && !datosForm().pruebaGrupo)
       ? '<a class="btn btn-yes prueba-grupo" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + enlacePago(PRUEBA_GRUPO_URL) + '"><i data-ico=grupo></i>Prueba el grupo 45 días gratis</a>'
-        + '<p class="prueba-nota">Incluye 3 sesiones de grupo. No se cobra nada hasta el día 46; si cancelas antes, no pagas. Después, 105 € al trimestre, impuestos incluidos.</p>'
+        + (soloBoton===true?'':'<p class="prueba-nota">Incluye 3 sesiones de grupo. No se cobra nada hasta el día 46; si cancelas antes, no pagas. Después, 105 € al trimestre, impuestos incluidos.</p>')
       : '';
   }
   // Mientras dura la prueba del grupo: «prueba gratis hasta el…»
@@ -17941,4 +18132,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.83 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.84 · App Amable Meta ==== -->
