@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.86 · App Amable Meta · Prácti abre su carta ==== -->
+<!-- ==== index V18.87 · App Amable Meta · Lectura de la carta sin emojis ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3458,7 +3458,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.86';
+  const APP_VERSION = 'V18.87';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -6270,7 +6270,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     if(q('.nav-leer')) q('.nav-leer').onclick=()=>{
       if(leyendo) return parar();
       leyendo=true;
-      speak(q('section').innerText);
+      speak(q('section').innerText.split('\n').map(linea=>sinEmojis(linea).trim()).join('\n'));
       q('.nav-leer').textContent='Detener';
     };
     q('.nav-descubre').onclick=()=>{
@@ -18276,4 +18276,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.86 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.87 · App Amable Meta ==== -->
