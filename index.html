@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.99 · App Amable Meta · Hojas interactivas y cabecera de administrador ==== -->
+<!-- ==== index V19.00 · App Amable Meta · Riego con estrellas y detalle de registros diarios ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1563,9 +1563,11 @@ body.riego-abierto{overflow:hidden}
 .rp-plegable .rp-contenido{padding:0 12px 14px}
 .rp-rapido .rp-completo{width:100%;cursor:pointer;color:#285526;border-radius:12px;font:700 14px/1.3 Karla,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 8px;margin:0 0 5px;text-align:left;background:#fff;border:1px solid #93bc83}
 .rp-completo .rp-ver-hoja{display:block;color:#24578a;font-size:14px;text-decoration:underline;text-underline-offset:2px;margin-top:3px}
-.rp-regadera{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;margin-left:-72px;width:108px;height:110px;pointer-events:none;z-index:9550}
+.rp-regadera{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:10%;width:108px;height:110px;pointer-events:none;z-index:9550}
 .rp-regadera svg{position:absolute;inset:0;width:108px;height:110px;overflow:visible;transform-origin:34px 40px}
-.rp-regadera i{position:absolute;left:79px;top:96px;width:5px;height:8px;border-radius:1px}
+.rp-regadera i{position:absolute;left:78px;top:96px;width:8px;height:8px;opacity:0}
+.rp-regadera .gota{border-radius:0 55% 55% 55%;background:radial-gradient(circle at 34% 64%,#e0faff 8%,#48caff 24%,#1687df 67%,#1351b6)}
+.rp-regadera .estrella{width:11px;height:11px;background:radial-gradient(#fff4a8,#ffbe09 45%,#c97a00 72%);clip-path:polygon(50% 0,64% 34%,100% 38%,72% 62%,81% 100%,50% 79%,19% 100%,28% 62%,0 38%,36% 34%)}
 .rp-completo img,.rp-completo .planta-anim{flex:none;width:58px;height:62px;object-fit:contain}
 .rp-completo strong{display:block;font:800 17px/1.2 Nunito,sans-serif}
 .rp-historial{margin-top:5px}
@@ -2223,6 +2225,9 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .detalle-hoja::backdrop{background:#14231980}
 .detalle-hoja h2{color:#32652b;font-size:21px;margin:0 28px 4px 0}
 .detalle-hoja p{margin:12px 0 0}
+.detalle-hoja .hoja-total{background:linear-gradient(110deg,#c7f1df,#e2f4c4 32%,#ffedb9 61%,#ffdadd 84%,#eadbff);color:#224c35;border-radius:14px;padding:10px 6px;text-align:center;font-size:19px;font-weight:800}
+.detalle-hoja .hoja-faltan{font-size:16px;margin-top:8px}
+.hoja-faltan b{display:block;color:#285987;text-wrap:balance}
 .detalle-hoja button{position:absolute;top:6px;right:6px;width:44px;height:44px;background:transparent;color:#345a2c;border:0;font-size:28px;cursor:pointer}
 .planta-cartel:focus-visible rect{stroke:#ffca28;stroke-width:3}
 /* La abeja atraviesa también el margen de la planta, hasta el borde interior de la tarjeta. */
@@ -3516,7 +3521,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.99';
+  const APP_VERSION = 'V19.00';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5487,7 +5492,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       cerrar(); b.disabled = true;
       try {
         const est = await marcarDiaSencilla(id, b.dataset.iso, e);
-        if(est) regarConfeti(b.closest('.riego-capa'));
+        if(est) regarConEstrellas(b.closest('.riego-capa'));
         if(est === 'hecho') try { sonidoLogro(); } catch(err){}
         if(alElegir) alElegir(est, b);
       } catch(err){ avisoBreve('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'); }
@@ -12467,7 +12472,7 @@ lo que haces cada día es lo que vas a ser.`;
         const r7 = resumen7();
         card.querySelector('.dias-msg').textContent = '✓ Guardado' + (r7 ? ' · Práctica en los últimos 7 días: ' + r7 : '');
         if(alCambiar) alCambiar(d, antesN, n);
-        if(n || fallo || libre) regarConfeti(card.closest('.riego-capa'));
+        if(n || fallo || libre) regarConEstrellas(card.closest('.riego-capa'));
         comprobarDiaQuince();
       } catch(e){
         if(nueva){ const i = lista().indexOf(fila); if(i >= 0) lista().splice(i, 1); } else { fila.diasHechos = textoAntes; fila.notasDias = notasAntes; }
@@ -14331,7 +14336,7 @@ lo que haces cada día es lo que vas a ser.`;
     }
   }
   // Misma geometría y color de las cuatro capas visibles de practi-crece.json.
-  function regarConfeti(capa){
+  function regarConEstrellas(capa){
     // Un fallo de animación no debe revertir un registro que ya se guardó.
     try { animarRegadera(capa); } catch(e){ console.warn('Regadera',e); }
   }
@@ -14346,30 +14351,46 @@ lo que haces cada día es lo que vas a ser.`;
       + '<rect x="85" y="1.5" width="8" height="17" rx="3" transform="rotate(-30 89 10)"/>'
       + '<rect x="-1" y="10" width="50" height="40" rx="9"/></svg>';
     // El efecto queda fuera del historial para que no se recorte al desplazarse.
-    const carril = [0,-1,1].find(n=>!capa.querySelector('.rp-regadera[data-lugar="'+n+'"]')) ?? 0;
+    const carril = [0,1,2].find(n=>!capa.querySelector('.rp-regadera[data-lugar="'+n+'"]')) ?? 0;
     fx.dataset.lugar = carril;
-    fx.style.transform = 'translateX('+carril*90+'px)';
+    fx.style.transform = 'translateX('+carril*Math.min(90,innerWidth*.26)+'px)';
     capa.append(fx);
-    setTimeout(()=>fx.remove(),1900);
-    fx.firstChild.animate([
-      {transform:'translateY(-42px) rotate(0deg)',opacity:0},
-      {transform:'rotate(68deg)',opacity:1,offset:.29},
-      {transform:'rotate(68deg)',opacity:1,offset:.70},
+    const giro = fx.firstChild.animate([
+      {transform:'translateY(-42px) rotate(0deg)',opacity:0,easing:'ease-out'},
+      {transform:'translateY(0) rotate(8deg)',opacity:1,offset:.1,easing:'ease-in-out'},
+      {transform:'rotate(68deg)',opacity:1,offset:.38},
+      {transform:'rotate(68deg)',opacity:1,offset:.78,easing:'ease-in-out'},
       {transform:'translateY(-42px) rotate(0deg)',opacity:0}
-    ],{duration:1150,easing:'ease-in-out',fill:'both'});
-    const colores = ['#e84054','#ffa81c','#6b2fa0','#2d9c66','#2575d3','#ff6da5'];
-    for(let i=0;i<32;i++){
-      const papel = document.createElement('i');
-      papel.style.background = colores[i%colores.length];
-      fx.append(papel);
-      const x = Math.random()*150-56, y = 110+Math.random()*150;
-      papel.animate([
-        {transform:'translate(0,0) scale(.5)',opacity:1},
-        {transform:'translate('+x*.68+'px,'+y*.28+'px) rotate(165deg) rotateY(145deg)',opacity:1,offset:.45},
-        {transform:'translate('+x+'px,'+y+'px) rotate(430deg) rotateY(335deg)',opacity:0}
-      ],{delay:400+i*11,duration:740+Math.random()*320,fill:'forwards'});
-      papel.style.opacity='0';
+    ],{duration:2100,fill:'both'});
+    giro.onfinish = () => delete fx.dataset.lugar;
+    const origen = fx.getBoundingClientRect();
+    const ancho = document.documentElement.clientWidth, caida = innerHeight - origen.top - 96 + 18;
+    const cantidad = 48;
+    const vuelos = [];
+    for(let i=0;i<cantidad;i++){
+      const pieza = document.createElement('i'), estrella = i%4===2;
+      pieza.className = estrella ? 'estrella' : 'gota';
+      fx.append(pieza);
+      // Intercalar los destinos para cubrir el ancho durante todo el vertido.
+      const franja = (i*19)%cantidad;
+      const x = ancho*(.035+.93*(franja+Math.random())/cantidad) - origen.left - 82;
+      const vaiven = (Math.random()-.5)*Math.min(50,ancho*.12);
+      const giroEstrella = Math.random()<.5 ? -360 : 360;
+      const rumbo = -Math.atan2(x,caida)*180/Math.PI;
+      const punto = (offset,dx,dy,escala) => ({
+        offset, opacity:1,
+        transform:`translate(${dx}px,${caida*dy}px) rotate(${estrella ? giroEstrella*offset : 45+rumbo*(1-offset)}deg) scale(${escala})`
+      });
+      const vuelo = pieza.animate([
+        punto(0,0,0,.45),
+        punto(.22,x*.47,.12,estrella ? 1.15 : 1),
+        punto(.5,x*.8+vaiven,.41,estrella ? .72 : 1),
+        punto(.76,x*.95-vaiven*.4,.72,estrella ? 1.15 : 1),
+        punto(1,x,1,.9)
+      ],{delay:800+i*17,duration:1750+Math.random()*650});
+      vuelos.push(vuelo.finished);
     }
+    Promise.allSettled(vuelos).then(()=>fx.remove());
   }
 
   function celebrarRegistro(en){
@@ -14451,7 +14472,7 @@ lo que haces cada día es lo que vas a ser.`;
                 if(state.me!==usuario || iso!==hoyISO()) throw Error('registro');
                 if(n){
                   if(await marcarDiaSencilla(id,iso,estado)!==estado) throw Error('meta');
-                  regarConfeti(capa);
+                  regarConEstrellas(capa);
                   const bloque = capa.querySelectorAll('.rp-sencillas')[n-1];
                   const dia = bloque?.querySelector('[data-iso="'+iso+'"]');
                   if(dia) pintarDiaSencilla(dia,estado,estado==='hecho'?1:0);
@@ -16856,16 +16877,26 @@ I’d love for you to try it! ❤️
   function detalleSemanaPlanta(w){
     const en = IDIOMA === 'en', lunes = w.lunes, domingo = new Date(lunes);
     domingo.setDate(lunes.getDate()+6);
-    const formato = new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES',{day:'numeric', month:'long'});
+    const formato = new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES',{day:'numeric', month:'long',year:'numeric'});
     const rango = formato.formatRange ? formato.formatRange(lunes,domingo) : formato.format(lunes)+' – '+formato.format(domingo);
     const i = Math.floor((lunes.getDate()-1)/7);
-    const titulo = en ? 'Week '+(i+1)+' of '+lunes.toLocaleString('en',{month:'long'})
-      : ['Primera','Segunda','Tercera','Cuarta','Quinta'][i]+' semana de '+monthNamesEs[lunes.getMonth()];
+    const mes = monthNamesEs[lunes.getMonth()];
+    const titulo = w.hoy ? (en ? 'This week' : 'Esta semana')
+      : en ? 'Week '+(i+1)+' of '+lunes.toLocaleString('en',{month:'long'})
+      : (i+1)+'º sem. '+mes.charAt(0).toUpperCase()+mes.slice(1);
     const fin = isoLocal(domingo), inicio = fechaMetaActual();
     const historica = registrosMetasResumen(lunes.getFullYear(),domingo).pop()?.texto || '';
     const actual = inicio ? inicio <= fin : w.hoy || (historica && historica === origenResumenHoy());
     const meta = (actual && nombreMetaTrimestral()) || abreviarParaInicio(resumenLocalMeta(historica),MAX_RESUMEN_TRIMESTRAL);
     const n = w.registros;
+    let pendientes = '';
+    if(w.hoy && n < 7){
+      const registrados = fechasRegistroReto();
+      const dias = en ? ['MON','TUE','WED','THU','FRI','SAT','SUN'] : ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+      const faltan = dias.filter((_,k)=>!registrados.has(isoLocal(new Date(lunes.getFullYear(),lunes.getMonth(),lunes.getDate()+k))));
+      const lista = faltan.length<2 ? faltan.join('') : faltan.slice(0,-1).join(', ')+(en?' and ':' y ')+faltan.at(-1);
+      if(lista) pendientes = '<p class="hoja-faltan">'+(en?'Still to log':faltan.length===1?'Te queda por registrar':'Te quedan por registrar')+': <b>'+lista+'</b></p>';
+    }
     const flor = w.completa ? (en ? '🌼 Golden flower for seven days logged.' : '🌼 Flor dorada por siete días de registro.')
       : w.cumple ? (en ? '🌸 Pink flower for meeting your weekly commitment.' : '🌸 Flor rosa por cumplir tu compromiso semanal.') : '';
     const dialogo = document.createElement('dialog');
@@ -16873,7 +16904,8 @@ I’d love for you to try it! ❤️
     dialogo.setAttribute('aria-label',titulo);
     dialogo.innerHTML = `<button type="button" aria-label="${en?'Close':'Cerrar'}">×</button>
       <h2>${titulo}</h2><small>${rango}</small>
-      <p><b>${n} ${en ? (n===1?'entry':'entries') : (n===1?'registro':'registros')}</b></p>
+      <p class="hoja-total">${n} ${en ? (n===1?'day logged':'days logged') : (n===1?'registro diario':'registros diarios')}</p>
+      ${pendientes}
       <p><b>${en?'Goal':'Meta'}:</b> ${escapeAttr(meta || (en?'No saved summary':'Sin resumen guardado'))}</p>
       ${flor ? '<p>'+flor+'</p>' : ''}`;
     dialogo.querySelector('button').onclick = () => dialogo.close();
@@ -18731,4 +18763,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.99 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.00 · App Amable Meta ==== -->
