@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V19.03 · App Amable Meta · Prácti riega la hoja y muestra la planta ==== -->
+<!-- ==== index V19.04 · App Amable Meta · Ordinal elevado en el detalle semanal ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2236,6 +2236,7 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .detalle-hoja{box-sizing:border-box;width:min(340px,92vw);border:2px solid #6b9465;border-radius:20px;background:#fffdf7;color:#273d25;padding:22px;overflow-wrap:anywhere;font:500 17px/1.35 Karla,sans-serif}
 .detalle-hoja::backdrop{background:#14231980}
 .detalle-hoja h2{color:#32652b;font-size:21px;margin:0 28px 4px 0}
+.detalle-hoja h2 sup{display:inline-block;vertical-align:.4em;width:.32em;height:.32em;box-sizing:border-box;border:.085em solid currentColor;border-radius:50%;margin-left:.06em;font-size:inherit;line-height:0}
 .detalle-hoja p{margin:12px 0 0}
 .detalle-hoja .hoja-total{background:linear-gradient(110deg,#c7f1df,#e2f4c4 32%,#ffedb9 61%,#ffdadd 84%,#eadbff);color:#224c35;border-radius:14px;padding:10px 6px;text-align:center;font-size:19px;font-weight:800}
 .detalle-hoja .hoja-faltan{font-size:16px;margin-top:8px}
@@ -3533,7 +3534,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V19.03';
+  const APP_VERSION = 'V19.04';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -16966,7 +16967,7 @@ I’d love for you to try it! ❤️
     dialogo.className = 'detalle-hoja';
     dialogo.setAttribute('aria-label',titulo);
     dialogo.innerHTML = `<button type="button" aria-label="${en?'Close':'Cerrar'}">×</button>
-      <h2>${titulo}</h2><small>${rango}</small>
+      <h2 aria-label="${titulo}">${titulo.replace('º','<sup aria-hidden="true"></sup>')}</h2><small>${rango}</small>
       <p class="hoja-total">${n} ${en ? (n===1?'day logged':'days logged') : (n===1?'registro diario':'registros diarios')}</p>
       ${pendientes}
       <p><b>${en?'Goal':'Meta'}:</b> ${escapeAttr(meta || (en?'No saved summary':'Sin resumen guardado'))}</p>
@@ -18866,4 +18867,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V19.03 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.04 · App Amable Meta ==== -->
