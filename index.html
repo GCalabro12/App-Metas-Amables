@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V19.02 · App Amable Meta · Prácti riega la hoja y muestra la planta ==== -->
+<!-- ==== index V19.03 · App Amable Meta · Prácti riega la hoja y muestra la planta ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1511,11 +1511,11 @@ body.riego-abierto{overflow:hidden}
 .hoja-con-mov .brazo-riego{transform-origin:113px 125px;animation:regarBrazo 2.1s ease-in-out both}
 .hoja-con-mov .muneca-riego{animation:regarMuneca 2.1s ease-in-out both}
 .hoja-con-mov .gota-hoja{animation:regarGota .63s ease-in both}
-.hoja-con-mov .brazo-bien{transform-origin:66px 125px;animation:pulgarBien 2.7s ease-in-out both}
+.hoja-con-mov .brazo-bien{transform-origin:66px 125px;animation:gestoBien 2.7s ease-in-out both}
 @keyframes regarBrazo{0%,100%{transform:rotate(0)}30%,68%{transform:rotate(-46deg)}}
 @keyframes regarMuneca{0%,100%{transform:rotate(0)}30%,68%{transform:rotate(102deg)}}
 @keyframes regarGota{0%{opacity:0;transform:translate(-5px,19px)}12%{opacity:1}55%{transform:translate(calc(var(--dx)*.7),54px)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),155px)}}
-@keyframes pulgarBien{0%,54%{transform:rotate(-68deg)}73%,90%{transform:rotate(6deg)}82%,100%{transform:rotate(0)}}
+@keyframes gestoBien{0%,54%{transform:rotate(-68deg)}73%,90%{transform:rotate(6deg)}82%,100%{transform:rotate(0)}}
 .hoja-dias{width:59%;max-width:203px;overflow:visible}
 .hoja-dias text{font:800 13px Karla,sans-serif;fill:white}
 .hoja-viva .hoja-luz{animation:luzHoja 1.65s ease-out both}
@@ -3533,7 +3533,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V19.02';
+  const APP_VERSION = 'V19.03';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5077,23 +5077,20 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     return `<path d="M-2 14 C-8 -6 24 -10 24 10" stroke-width="5" fill="none"/><path d="M44 26 L46 40 90 14 88 6Z"/><rect x="85" y="1.5" width="8" height="17" rx="3" transform="rotate(-30 89 10)"/><rect x="-1" y="10" width="50" height="40" rx="9"/>`;
   }
   function practiRiegaHoja(){
-    return `<svg class="practi-riega-hoja" viewBox="-12 0 249 221" aria-hidden="true" fill="#cfcfcf" stroke="#121212" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    return `<svg class="practi-riega-hoja" viewBox="-12 0 249 235" aria-hidden="true" fill="#cfcfcf" stroke="#121212" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
       <g class="brazo-riego">
         <rect transform="translate(113 125) rotate(-23)" x="-8" y="-7" width="16" height="51" rx="8"/>
         <rect transform="translate(130 165) rotate(-70)" x="-7" y="-6" width="14" height="48" rx="7"/>
         <g transform="translate(169 179)">
-          <g class="muneca-riego"><g fill="#6b2fa0" transform="scale(.7) translate(-7 -1)">${regaderaPractiSVG()}</g></g>
-          <ellipse rx="11" ry="7" transform="rotate(15)"/>
+          <g class="muneca-riego"><g fill="#6b2fa0" transform="translate(-7 -1)">${regaderaPractiSVG()}</g></g>
+          <ellipse rx="12.5" ry="7.5" transform="rotate(15)"/>
         </g>
       </g>
-      <g fill="#299dea" stroke="none">${[0,1,2,3,4,5].map(i=>`<path class="gota-hoja" style="--dx:${95+i%3*19}px;animation-delay:${.65+i*.12}s" d="M225 149q-10 14 0 14t0-14"/>`).join('')}</g>
+      <g fill="#299dea" stroke="none">${[0,1,2,3,4,5].map(i=>`<path class="gota-hoja" style="--dx:${95+i%3*19}px;animation-delay:${.65+i*.12}s" d="M238 181q-10 14 0 14t0-14"/>`).join('')}</g>
       <g class="brazo-bien">
         <rect transform="translate(66 125) rotate(68)" x="-8" y="-7" width="16" height="50" rx="8"/>
         <rect transform="translate(27 140) rotate(165)" x="-7" y="-6" width="14" height="48" rx="7"/>
-        <g transform="translate(15 98)">
-          <path d="M-9 3Q-16 0 -12 -15L-6 -20L-7 -33Q-2 -40 2 -31L4 -20H13Q19 -19 16 -12L14 0Q12 5 5 5Z"/>
-          <path d="M16 -13H7M15 -7H7M14 -1H7" fill="none"/>
-        </g>
+        <ellipse transform="translate(15 93) rotate(-12)" rx="7.5" ry="12.5"/>
       </g>
           <g transform="translate(-10 3)">
             <path fill="#c7961f" d="M74 117C74 113.67 75.67 112 79 112H121C124.33 112 126 113.67 126 117L121 183H79Z"/>
@@ -18869,4 +18866,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V19.02 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.03 · App Amable Meta ==== -->
