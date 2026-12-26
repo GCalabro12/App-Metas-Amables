@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V19.00 · App Amable Meta · Riego con estrellas y detalle de registros diarios ==== -->
+<!-- ==== index V19.01 · App Amable Meta · Abeja con carteles en Progreso ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2219,8 +2219,10 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .planta-ley svg{vertical-align:middle}
 .planta-info{background:none;border:0;color:#214E82;padding:6px 2px;font:inherit;text-decoration:underline;cursor:pointer}
 .planta-cartel[role=button]{cursor:pointer}
-.planta-semana{cursor:pointer}
-.planta-semana:focus-visible rect{stroke:#285987;stroke-width:2}
+.planta-semana{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.planta-dibujo .planta-semana:focus{outline:none;box-shadow:none}
+.planta-dibujo.con-mensajes{padding-top:46px}
+.planta-dibujo .hoja-teclado path:first-child{stroke:#285987;stroke-width:2}
 .detalle-hoja{box-sizing:border-box;width:min(340px,92vw);border:2px solid #6b9465;border-radius:20px;background:#fffdf7;color:#273d25;padding:22px;overflow-wrap:anywhere;font:500 17px/1.35 Karla,sans-serif}
 .detalle-hoja::backdrop{background:#14231980}
 .detalle-hoja h2{color:#32652b;font-size:21px;margin:0 28px 4px 0}
@@ -3521,7 +3523,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V19.00';
+  const APP_VERSION = 'V19.01';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -16935,7 +16937,13 @@ I’d love for you to try it! ❤️
     // Solo la planta personal de Progreso recibe el bancal con los registros.
     if(bancal) svg.querySelectorAll('.planta-semana').forEach(zona => {
       const w = bancal.semanas[Number(zona.dataset.semana)];
-      zona.onclick = () => detalleSemanaPlanta(w);
+      const hoja = svg.querySelector('[data-hoja="'+zona.dataset.semana+'"]');
+      zona.onfocus = () => hoja.classList.toggle('hoja-teclado',zona.matches(':focus-visible'));
+      zona.onblur = () => hoja.classList.remove('hoja-teclado');
+      zona.onclick = e => {
+        if(e?.detail) zona.blur();
+        detalleSemanaPlanta(w);
+      };
       zona.onkeydown = e => {
         if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); zona.onclick(); }
       };
@@ -16962,8 +16970,9 @@ I’d love for you to try it! ❤️
       return {x:m.e, y:m.f-12};
     });
     const recorridos = [];
-    let ultimoRecorrido = -1;
-    function volar(espera){
+    let ultimoRecorrido = -1, visitasCompletas = 0;
+    if(bancal) svg.parentElement.classList.add('con-mensajes');
+    function volar(espera, mensaje = ''){
       if(!abeja.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // Medimos en unidades SVG para que la entrada y la salida alcancen ambos bordes incluso en tablet.
       const vista = svg.viewBox.baseVal, dibujo = svg.getBoundingClientRect();
@@ -16972,6 +16981,36 @@ I’d love for you to try it! ❤️
       const izquierda = (marco.left - dibujo.left)*escala - 20;
       const derecha = (marco.right - dibujo.left)*escala + 20;
       const azar = (min,max) => min + Math.random()*(max-min);
+      if(mensaje){
+        const vuelta = mensaje === 'guia', en = IDIOMA === 'en';
+        const color = vuelta ? '#215990' : '#306625';
+        const lineas = vuelta
+          ? (en ? ['Tap the Weekly','Guide sign'] : ['Clica el cartel','«Guía semanal»'])
+          : (en ? ['Tap a leaf to see','your entries'] : ['Clica una hoja para','ver tus registros']);
+        // El cuerpo gira solo. El texto se mantiene legible al cambiar de dirección.
+        const lado = vuelta ? 1 : -1;
+        const cartelito = document.createElementNS(svg.namespaceURI,'g');
+        cartelito.innerHTML = `<path d="M${lado*11} 0 l${lado*15} -6 v22 Z" fill="none" stroke="#836544" stroke-width="1.2"/>
+          <g transform="translate(${lado*105} 5)" fill="${color}" font-family="Karla,Arial,sans-serif" font-weight="800" font-size="14" text-anchor="middle">
+            <rect x="-80" y="-20" width="160" height="40" rx="8" fill="#fffdf3" stroke="${color}" stroke-width="1.5"/>
+            <text y="-3">${lineas[0]}</text><text y="13">${lineas[1]}</text>
+          </g>`;
+        abeja.append(cartelito);
+        const y = vuelta ? -21 : vista.height*.49;
+        const inicio = vuelta ? derecha : izquierda, fin = vuelta ? izquierda-190 : derecha+190;
+        const tiempo = {delay:espera,duration:Math.max(8000,Math.abs(fin-inicio)*14)};
+        const vuelo = abeja.animate([inicio,fin].map(x=>({transform:`translate(${x}px,${y}px)`,opacity:1})),tiempo);
+        abeja.firstElementChild.setAttribute('transform',`scale(${lado} 1)`);
+        abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
+          {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
+        vuelo.onfinish = () => {
+          cartelito.remove();
+          abeja.firstElementChild.removeAttribute('transform');
+          if(vuelta) volar(azar(8000,10000));
+          else volar(500,'guia');
+        };
+        return;
+      }
       const altura = y => Math.max(30, Math.min(vista.height-20, y));
       // Combinamos los dos lados de entrada y salida con ambos sentidos entre flores.
       if(!recorridos.length) recorridos.push(0,1,2,3,4,5,6,7);
@@ -17021,7 +17060,10 @@ I’d love for you to try it! ❤️
       abeja.firstElementChild.animate(giros,tiempo);
       abeja.querySelector('.planta-alas').animate([{transform:'scaleY(1)'},{transform:'scaleY(.4)'}],
         {delay:espera,duration:70,iterations:tiempo.duration/70,direction:'alternate'});
-      vuelo.onfinish = () => volar(azar(8000,10000));
+      vuelo.onfinish = () => {
+        const anunciar = bancal && ++visitasCompletas % 2 === 0;
+        volar(azar(8000,10000), anunciar ? 'hoja' : '');
+      };
     }
     volar(2250);
   }
@@ -18763,4 +18805,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V19.00 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.01 · App Amable Meta ==== -->
