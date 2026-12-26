@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.97 · App Amable Meta · Hoja semanal y datos del cielo ==== -->
+<!-- ==== index V18.98 · App Amable Meta · Regadera de Prácti y acceso a la hoja semanal ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1561,7 +1561,11 @@ body.riego-abierto{overflow:hidden}
 .rp-plegable summary::after{content:'';position:absolute;right:15px;top:42%;width:8px;height:8px;border:solid #42683b;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .rp-plegable details[open]>summary::after{transform:rotate(225deg)}
 .rp-plegable .rp-contenido{padding:0 12px 14px}
-.rp-rapido [role=status].rp-completo{display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 8px;margin:0 0 5px;text-align:left;background:#fff;border:1px solid #93bc83}
+.rp-rapido .rp-completo{width:100%;cursor:pointer;color:#285526;border-radius:12px;font:700 14px/1.3 Karla,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 8px;margin:0 0 5px;text-align:left;background:#fff;border:1px solid #93bc83}
+.rp-completo .rp-ver-hoja{display:block;color:#24578a;font-size:14px;text-decoration:underline;text-underline-offset:2px;margin-top:3px}
+.rp-regadera{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));left:50%;margin-left:-72px;width:108px;height:110px;pointer-events:none;z-index:9550}
+.rp-regadera svg{position:absolute;inset:0;width:108px;height:110px;overflow:visible;transform-origin:34px 40px}
+.rp-regadera i{position:absolute;left:79px;top:96px;width:5px;height:8px;border-radius:1px}
 .rp-completo img,.rp-completo .planta-anim{flex:none;width:58px;height:62px;object-fit:contain}
 .rp-completo strong{display:block;font:800 17px/1.2 Nunito,sans-serif}
 .rp-historial{margin-top:5px}
@@ -3503,7 +3507,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.97';
+  const APP_VERSION = 'V18.98';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5154,9 +5158,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
   // Si el domingo no se abrió el registro, recuperar el cierre en la siguiente visita.
   function cierreHojaAnterior(demo=false){
-    const lunes = lunesDe(ahoraRegistro());
-    lunes.setDate(lunes.getDate()-7);
-    if(!demo && (!state.datosOk || !pendienteHoja(lunes) || document.querySelector('.reto-capa'))) return;
+    mostrarHojaRegistro(false,demo);
+  }
+  function mostrarHojaRegistro(actual,demo=false){
+    const hoy = ahoraRegistro(), lunes = lunesDe(hoy);
+    if(!actual) lunes.setDate(lunes.getDate()-7);
+    if(!demo && (document.querySelector('.reto-capa') || (!actual && (!state.datosOk || !pendienteHoja(lunes))))) return;
     const html = hojaSemanal(null,demo?7:0,lunes);
     if(html.includes('data-total="0"')) return;
     if(demo) document.querySelectorAll('.reto-capa').forEach(retirarCapaReto);
@@ -5166,7 +5173,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     activarPracti(capa);
     retoApuntarHist();
     capa.querySelector('.reto-ok').onclick = ()=>retoCerrarCapa(capa);
-    animarHojaSemanal(capa,true,demo);
+    animarHojaSemanal(capa,!actual || hoy.getDay()===0,demo || actual);
+    if(actual) capa.querySelector('.reto-ok').focus({preventScroll:true});
   }
   // ===== Metas sencillas (13-10-2026): un nombre, los días de la semana en que quieres hacerla y su calendario propio.
   // No tocan la planta, la montaña, la guía, la racha ni las insignias. Plan Guías: 1; Plan Guías + Grupo: 2; Plan Libre: ninguna
@@ -5470,6 +5478,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       cerrar(); b.disabled = true;
       try {
         const est = await marcarDiaSencilla(id, b.dataset.iso, e);
+        if(est) regarConfeti(b.closest('.riego-capa'));
         if(est === 'hecho') try { sonidoLogro(); } catch(err){}
         if(alElegir) alElegir(est, b);
       } catch(err){ avisoBreve('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'); }
@@ -6015,7 +6024,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     document.body.appendChild(capa);
     try { activarPracti(capa); } catch(e){}
     animarHojaSemanal(capa,!ejemplo && ahoraRegistro().getDay()===0);
-    try { if(!practiSinMovimiento() && !capa.querySelector('.cierre-hoja')) launchConfetti(); musicaCartel(); } catch(e){}
+    try { musicaCartel(); } catch(e){}
     retoApuntarHist();
     capa.querySelector('.reto-ok').onclick = () => retoCerrarCapa(capa);
   }
@@ -12449,6 +12458,7 @@ lo que haces cada día es lo que vas a ser.`;
         const r7 = resumen7();
         card.querySelector('.dias-msg').textContent = '✓ Guardado' + (r7 ? ' · Práctica en los últimos 7 días: ' + r7 : '');
         if(alCambiar) alCambiar(d, antesN, n);
+        if(n || fallo || libre) regarConfeti(card.closest('.riego-capa'));
         comprobarDiaQuince();
       } catch(e){
         if(nueva){ const i = lista().indexOf(fila); if(i >= 0) lista().splice(i, 1); } else { fila.diasHechos = textoAntes; fila.notasDias = notasAntes; }
@@ -14311,15 +14321,65 @@ lo que haces cada día es lo que vas a ser.`;
       relojRegistro = setTimeout(() => { if(state.view === 'panel' && !document.querySelector('.portada, .riego-capa')) render(); else botonRegistra(); }, siguiente - ahora + 100);
     }
   }
-  function celebrarRegistro(aviso,en){
-    aviso.classList.add('rp-completo');
+  // Misma geometría y color de las cuatro capas visibles de practi-crece.json.
+  function regarConfeti(capa){
+    // Un fallo de animación no debe revertir un registro que ya se guardó.
+    try { animarRegadera(capa); } catch(e){ console.warn('Regadera',e); }
+  }
+  function animarRegadera(capa){
+    if(!capa?.isConnected || !Element.prototype.animate || practiSinMovimiento()) return;
+    const fx = document.createElement('div');
+    fx.className = 'rp-regadera';
+    fx.setAttribute('aria-hidden','true');
+    fx.innerHTML = '<svg viewBox="-10 -10 108 110" fill="#6b2fa0" stroke="#111" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'
+      + '<path d="M-2 14 C-8 -6 24 -10 24 10" stroke-width="5" fill="none"/>'
+      + '<path d="M44 26 L46 40 90 14 88 6Z"/>'
+      + '<rect x="85" y="1.5" width="8" height="17" rx="3" transform="rotate(-30 89 10)"/>'
+      + '<rect x="-1" y="10" width="50" height="40" rx="9"/></svg>';
+    // El efecto queda fuera del historial para que no se recorte al desplazarse.
+    const carril = [0,-1,1].find(n=>!capa.querySelector('.rp-regadera[data-lugar="'+n+'"]')) ?? 0;
+    fx.dataset.lugar = carril;
+    fx.style.transform = 'translateX('+carril*90+'px)';
+    capa.append(fx);
+    setTimeout(()=>fx.remove(),1900);
+    fx.firstChild.animate([
+      {transform:'translateY(-42px) rotate(0deg)',opacity:0},
+      {transform:'rotate(68deg)',opacity:1,offset:.29},
+      {transform:'rotate(68deg)',opacity:1,offset:.70},
+      {transform:'translateY(-42px) rotate(0deg)',opacity:0}
+    ],{duration:1150,easing:'ease-in-out',fill:'both'});
+    const colores = ['#e84054','#ffa81c','#6b2fa0','#2d9c66','#2575d3','#ff6da5'];
+    for(let i=0;i<32;i++){
+      const papel = document.createElement('i');
+      papel.style.background = colores[i%colores.length];
+      fx.append(papel);
+      const x = Math.random()*150-56, y = 110+Math.random()*150;
+      papel.animate([
+        {transform:'translate(0,0) scale(.5)',opacity:1},
+        {transform:'translate('+x*.68+'px,'+y*.28+'px) rotate(165deg) rotateY(145deg)',opacity:1,offset:.45},
+        {transform:'translate('+x+'px,'+y+'px) rotate(430deg) rotateY(335deg)',opacity:0}
+      ],{delay:400+i*11,duration:740+Math.random()*320,fill:'forwards'});
+      papel.style.opacity='0';
+    }
+  }
+
+  function celebrarRegistro(en){
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'rp-completo';
+    boton.setAttribute('aria-haspopup','dialog');
+    boton.onclick = ()=>mostrarHojaRegistro(true);
     const imagen = new Image();
     imagen.alt = '';
     imagen.src = imgRegando(3);
     const texto = document.createElement('span');
     texto.innerHTML = en ? '<strong>All logged!</strong>See you tomorrow!' : '<strong>¡Registros al día!</strong>¡Hasta mañana!';
-    aviso.replaceChildren(imagen,texto);
-    if(!practiSinMovimiento()) animarPlanta(imagen,'practi-crece.json',false);
+    const enlace = document.createElement('span');
+    enlace.className = 'rp-ver-hoja';
+    enlace.textContent = en ? 'Watch my leaf grow' : 'Ver crecer mi hoja';
+    texto.append(enlace);
+    boton.append(imagen,texto);
+    return boton;
   }
 
   function registroRapido(capa, historial){
@@ -14332,7 +14392,7 @@ lo que haces cada día es lo que vas a ser.`;
     const opciones = [['hecho',en?'Yes':'Sí','#35733b'],['fallo','No','#b43229'],['libre',en?'Not due':'No tocaba','#45434a']];
     const pendientes = new Map();
     const editores = new Map();
-    let diaPanel, completo = false;
+    let diaPanel, completo = false, verHoja;
     let cola = Promise.resolve();
     function pintar(){
       const fecha = ahoraRegistro(), iso = isoLocal(fecha);
@@ -14340,6 +14400,7 @@ lo que haces cada día es lo que vas a ser.`;
       titulo.textContent = (en?'Today · ':'Hoy · ') + fecha.toLocaleDateString(en?'en-GB':'es-ES',{weekday:'long',day:'numeric',month:'long'});
       if(diaPanel!==iso){
         diaPanel = iso;
+        verHoja = null;
         aviso.className = '';
         aviso.replaceChildren();
       }
@@ -14371,7 +14432,7 @@ lo que haces cada día es lo que vas a ser.`;
             const faltaba = !completo;
             pendientes.set(clave,estado);
             historial.inert = true;
-            aviso.classList.remove('rp-felicita','rp-completo');
+            aviso.classList.remove('rp-felicita');
             aviso.textContent = en?'Saving…':'Guardando…';
             pintar();
             // Cada meta sencilla guarda la lista completa. Leer la siguiente tras guardar la anterior.
@@ -14381,6 +14442,7 @@ lo que haces cada día es lo que vas a ser.`;
                 if(state.me!==usuario || iso!==hoyISO()) throw Error('registro');
                 if(n){
                   if(await marcarDiaSencilla(id,iso,estado)!==estado) throw Error('meta');
+                  regarConfeti(capa);
                   const bloque = capa.querySelectorAll('.rp-sencillas')[n-1];
                   const dia = bloque?.querySelector('[data-iso="'+iso+'"]');
                   if(dia) pintarDiaSencilla(dia,estado,estado==='hecho'?1:0);
@@ -14399,9 +14461,13 @@ lo que haces cada día es lo que vas a ser.`;
                 pintar();
                 // Contar solo respuestas confirmadas, nunca selecciones en cola ni comentarios.
                 if(guardado && !pendientes.size && iso===diaPanel && usuario===state.me && panel.isConnected){
-                  aviso.classList.add('rp-felicita');
-                  if(completo && faltaba) celebrarRegistro(aviso,en);
-                  else aviso.textContent = en ? '🌱 Well done for logging today!' : '🌱 ¡Bien por mantener el hábito de registrar!';
+                  if(completo){
+                    aviso.textContent = '';
+                    if(faltaba && !practiSinMovimiento()) animarPlanta(verHoja.querySelector('img'),'practi-crece.json',false);
+                  } else {
+                    aviso.classList.add('rp-felicita');
+                    aviso.textContent = en ? '🌱 Well done for logging today!' : '🌱 ¡Bien por mantener el hábito de registrar!';
+                  }
                 }
               }
             });
@@ -14448,7 +14514,7 @@ lo que haces cada día es lo que vas a ser.`;
             const texto = campo.value.trim();
             if(texto===nota){ cancelar.click(); return; }
             panel.inert = historial.inert = true;
-            aviso.classList.remove('rp-felicita','rp-completo');
+            aviso.classList.remove('rp-felicita');
             aviso.textContent = en?'Saving…':'Guardando…';
             try{
               if(n){
@@ -14483,6 +14549,10 @@ lo que haces cada día es lo que vas a ser.`;
         panel.append(vacio);
       }
       panel.append(aviso);
+      if(completo && !pendientes.size){
+        if(!verHoja) verHoja = celebrarRegistro(en);
+        panel.append(verHoja);
+      }
     }
     capa.esperarRegistro = () => cola;
     capa.refrescarHoy = pintar;
@@ -14573,7 +14643,6 @@ lo que haces cada día es lo que vas a ser.`;
         return;
       }
       if(antes || !n) return;
-      try { launchConfetti(); } catch(err){}
       capa.querySelector('.riego-consejo').textContent = 'Hoy has cuidado tu meta. Mañana, otro pequeño riego.';
       // Prácti riega y la planta crece: en el mismo hueco de la animación de antes, o en lugar del dibujo
       const img = capa.querySelector('.riego-img'), caja = capa.querySelector('.riego-escena .planta-anim');
@@ -18604,4 +18673,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.97 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.98 · App Amable Meta ==== -->
