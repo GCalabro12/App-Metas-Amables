@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V18.98 · App Amable Meta · Regadera de Prácti y acceso a la hoja semanal ==== -->
+<!-- ==== index V18.99 · App Amable Meta · Hojas interactivas y cabecera de administrador ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2031,6 +2031,8 @@ header.top.cab-zona{display:block;position:sticky;top:0;z-index:40;background:#f
 .pf-franja{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#fff;color:#2B2B2B;font:800 15px Karla,sans-serif;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.08);position:relative;z-index:2}
 .pf-franja.pf-hoy{gap:8px;padding-inline:clamp(10px,4vw,20px);font-size:clamp(12px,4.2vw,15px);white-space:nowrap;min-height:44px;box-sizing:border-box}
 .pf-franja span{display:flex;align-items:center;gap:8px}
+.pf-franja.pf-hoy span{flex-direction:column;align-items:flex-start;gap:2px;white-space:normal}
+.pf-hoy .pf-titulo{font-size:11px;font-weight:600;color:#595959}
 .mp-franja{margin:0;border-radius:0}
 .practi-bocadillo.latiendo{animation:latidoBocadillo 1.6s ease-in-out infinite;transform-origin:left center}
 @keyframes latidoBocadillo{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
@@ -2215,6 +2217,13 @@ html.ocultar-practi .practi-inicio,html.ocultar-practi .practi-bocadillo,html.oc
 .planta-ley svg{vertical-align:middle}
 .planta-info{background:none;border:0;color:#214E82;padding:6px 2px;font:inherit;text-decoration:underline;cursor:pointer}
 .planta-cartel[role=button]{cursor:pointer}
+.planta-semana{cursor:pointer}
+.planta-semana:focus-visible rect{stroke:#285987;stroke-width:2}
+.detalle-hoja{box-sizing:border-box;width:min(340px,92vw);border:2px solid #6b9465;border-radius:20px;background:#fffdf7;color:#273d25;padding:22px;overflow-wrap:anywhere;font:500 17px/1.35 Karla,sans-serif}
+.detalle-hoja::backdrop{background:#14231980}
+.detalle-hoja h2{color:#32652b;font-size:21px;margin:0 28px 4px 0}
+.detalle-hoja p{margin:12px 0 0}
+.detalle-hoja button{position:absolute;top:6px;right:6px;width:44px;height:44px;background:transparent;color:#345a2c;border:0;font-size:28px;cursor:pointer}
 .planta-cartel:focus-visible rect{stroke:#ffca28;stroke-width:3}
 /* La abeja atraviesa también el margen de la planta, hasta el borde interior de la tarjeta. */
 .planta-dibujo,.planta-compa-svg{margin-inline:-16px;padding-inline:16px;overflow:hidden}
@@ -3507,7 +3516,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V18.98';
+  const APP_VERSION = 'V18.99';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -7667,7 +7676,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const d = state.panelFac && state.panelFac.datos;
     const n = d ? (d.animos || []).length + personasAEscribir(d).length + (d.comunicados || []).length + pausasARecordar(d).length : null;
     const tx = n === null ? 'Cargando tus tareas…' : (n ? (n === 1 ? 'Tienes 1 tarea para hoy' : 'Tienes ' + n + ' tareas para hoy') : 'No tienes tareas para hoy');
-    const f = el('<div class="pf-franja pf-hoy" role="button" tabindex="0" aria-label="' + tx + '. Abrir el panel de control"><span>' + tx + '</span><small class="pf-ver">' + APP_VERSION + '</small></div>').firstElementChild;
+    const f = el('<div class="pf-franja pf-hoy" role="button" tabindex="0" aria-label="Panel de administrador. ' + tx + '. Abrir el panel de control"><span><small class="pf-titulo">Panel de administrador</small>' + tx + '</span><small class="pf-ver">' + APP_VERSION + '</small></div>').firstElementChild;
     f.onclick = abrirPanelFacilitador;
     f.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abrirPanelFacilitador(); } };
     return f;
@@ -16114,7 +16123,7 @@ I’d love for you to try it! ❤️
       const semanas = previas.concat(lunesDelTrimestre(qi)).map(l => {
         const r = sem[isoLocal(l)] || { dias: 0, cumple: false };
         const registros = porSemana.get(isoLocal(l))||0;
-        return { lunes: l, etiqueta: etiquetaSemana(l), dias: Math.max(registros,r.dias), completa:registros===7, cumple: r.cumple, futura: l > lunesHoy, hoy: isoLocal(l) === isoLocal(lunesHoy) };
+        return { lunes: l, etiqueta: etiquetaSemana(l), registros, dias: Math.max(registros,r.dias), completa:registros===7, cumple: r.cumple, futura: l > lunesHoy, hoy: isoLocal(l) === isoLocal(lunesHoy) };
       });
       return { i, qi, semanas, hojas: semanas.filter(s => s.dias > 0).length, flores: semanas.filter(s => s.cumple).length,
         nombre: MESES3[(qi % 4) * 3] + '–' + MESES3[(qi % 4) * 3 + 2] + ' ' + Math.floor(qi / 4) };
@@ -16844,7 +16853,35 @@ I’d love for you to try it! ❤️
       + '</svg>';
     return sencilla ? s.replace(/<!--obj-->[\s\S]*?<!--\/obj-->/g, '') : s;
   }
-  function activarPlanta(raiz, cerrar){
+  function detalleSemanaPlanta(w){
+    const en = IDIOMA === 'en', lunes = w.lunes, domingo = new Date(lunes);
+    domingo.setDate(lunes.getDate()+6);
+    const formato = new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES',{day:'numeric', month:'long'});
+    const rango = formato.formatRange ? formato.formatRange(lunes,domingo) : formato.format(lunes)+' – '+formato.format(domingo);
+    const i = Math.floor((lunes.getDate()-1)/7);
+    const titulo = en ? 'Week '+(i+1)+' of '+lunes.toLocaleString('en',{month:'long'})
+      : ['Primera','Segunda','Tercera','Cuarta','Quinta'][i]+' semana de '+monthNamesEs[lunes.getMonth()];
+    const fin = isoLocal(domingo), inicio = fechaMetaActual();
+    const historica = registrosMetasResumen(lunes.getFullYear(),domingo).pop()?.texto || '';
+    const actual = inicio ? inicio <= fin : w.hoy || (historica && historica === origenResumenHoy());
+    const meta = (actual && nombreMetaTrimestral()) || abreviarParaInicio(resumenLocalMeta(historica),MAX_RESUMEN_TRIMESTRAL);
+    const n = w.registros;
+    const flor = w.completa ? (en ? '🌼 Golden flower for seven days logged.' : '🌼 Flor dorada por siete días de registro.')
+      : w.cumple ? (en ? '🌸 Pink flower for meeting your weekly commitment.' : '🌸 Flor rosa por cumplir tu compromiso semanal.') : '';
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'detalle-hoja';
+    dialogo.setAttribute('aria-label',titulo);
+    dialogo.innerHTML = `<button type="button" aria-label="${en?'Close':'Cerrar'}">×</button>
+      <h2>${titulo}</h2><small>${rango}</small>
+      <p><b>${n} ${en ? (n===1?'entry':'entries') : (n===1?'registro':'registros')}</b></p>
+      <p><b>${en?'Goal':'Meta'}:</b> ${escapeAttr(meta || (en?'No saved summary':'Sin resumen guardado'))}</p>
+      ${flor ? '<p>'+flor+'</p>' : ''}`;
+    dialogo.querySelector('button').onclick = () => dialogo.close();
+    dialogo.onclose = () => dialogo.remove();
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+  }
+  function activarPlanta(raiz, cerrar, bancal){
     const cartel = raiz.querySelector('.planta-cartel');
     if(!cartel) return;
     const svg = cartel.ownerSVGElement;
@@ -16863,6 +16900,14 @@ I’d love for you to try it! ❤️
     cartel.onkeydown = e => {
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abrirGuia(); }
     };
+    // Solo la planta personal de Progreso recibe el bancal con los registros.
+    if(bancal) svg.querySelectorAll('.planta-semana').forEach(zona => {
+      const w = bancal.semanas[Number(zona.dataset.semana)];
+      zona.onclick = () => detalleSemanaPlanta(w);
+      zona.onkeydown = e => {
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); zona.onclick(); }
+      };
+    });
     // Las flores se dibujan en el orden de las semanas, de abajo arriba.
     const flores = Array.from(svg.querySelectorAll('.planta-flor'));
     if(!flores.length || !svg.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -16949,7 +16994,7 @@ I’d love for you to try it! ❤️
     volar(2250);
   }
 
-  function plantaSVG(b, paso, etiquetas, semanasMostrar = 0){
+  function plantaSVG(b, paso, etiquetas, semanasMostrar = 0, interactiva = false){
     // En Inicio (sin etiquetas) solo se dibuja hasta la semana de ahora y dos más, para que la planta no quede con un palo vacío
     if(!etiquetas && !semanasMostrar){ const hasta = b.semanas.reduce((m, s, j) => (s.dias > 0 || s.hoy) ? j : m, 0); b = Object.assign({}, b, { semanas: b.semanas.slice(0, Math.min(b.semanas.length, hasta + 3)) }); }
     // La planta trepa por una guía de madera (en Progreso, ancha y con los meses escritos) y crece en una maceta de barro
@@ -17044,6 +17089,18 @@ I’d love for you to try it! ❤️
           s += '<g data-flor="'+j+'" class="planta-flor flor-dorada" transform="translate('+x+' '+yy+')">'
             + [0,60,120,180,240,300].map(g=>'<ellipse cy="'+(-r*.64)+'" rx="'+r*.42+'" ry="'+r*.66+'" fill="#ffcf44" stroke="#dc900c" stroke-width=".5" transform="rotate('+g+')"/>').join('')
             + '<circle r="'+r*.42+'" fill="#9b5214"/></g>';
+        }
+        if(interactiva){
+          const x = lado > 0 ? sx-3 : px-11, medio = (y+py)/2;
+          const en = IDIOMA === 'en';
+          s += `<g class="planta-semana" data-semana="${j}" role="button" tabindex="0" aria-label="${en?'Week of':'Semana del'} ${w.lunes.toLocaleDateString(en?'en-GB':'es-ES',{day:'numeric',month:'long'})}">
+            <rect x="${x}" y="${medio-20}" width="${Math.abs(px-sx)+14}" height="40" rx="10" fill="transparent"/>`;
+          if(w.hoy){
+            const tx = cx+lado*85, punta = px+lado*(w.completa || w.cumple ? 13 : 6);
+            s += `<text x="${tx}" y="${medio-19}" text-anchor="middle" font-family="Karla,Arial,sans-serif" font-size="12" font-weight="800" fill="#285b24" stroke="white" stroke-width="3" paint-order="stroke">${en?'This week':'Esta semana'}</text>
+              <path d="M${tx} ${medio-15} Q${tx} ${py+4} ${punta} ${py+4} m${lado*5} -4 l${-lado*5} 4 l${lado*5} 4" stroke="#285b24" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+          }
+          s += '</g>';
         }
       } else if(w.hoy){
         s += '<circle cx="' + sx.toFixed(1) + '" cy="' + y + '" r="' + (5 * esc + 2) + '" fill="#FFFFFF" stroke="#D99A1E" stroke-width="2"/>';
@@ -17418,6 +17475,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       ? 'Your first badge change requires two quarters of use. For a quarter to appear on your mountain, log an entry in five different weeks. They don’t have to be consecutive.'
       : 'Para el primer cambio de insignia necesitas dos trimestres de uso. Para que un trimestre cuente en tu montaña, basta con registrar en cinco semanas distintas, aunque no sean consecutivas.';
     let dm = null; try { dm = datosMontana(); } catch(e){ console.error('Montaña:', e); }
+    const plantaActual = dm && dm.bancal(dm.actual);
     const caja = el('<div class="progreso"><div class="prog-cab"><h1 class="viaje-titulo">Progreso</h1>'
       + (dm ? '<div class="prog-vol"><button type="button" id="volMenos" aria-label="Bajar la música">−</button><input type="range" id="montVol" min="0" max="100" step="5" value="' + Math.round(volumenMontana() * 100) + '" aria-label="Volumen de la música de la montaña (a cero, sin música)"><button type="button" id="volMas" aria-label="Subir la música">+</button></div>' : '') + '</div>'
       + (dm ? BOTON_CUENTO : '')   // el cuento, arriba del todo (6-12-2026, Gustavo)
@@ -17425,7 +17483,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
         + '<div class="card mont-card planta-fondo">' + escenaPlanta(dm.nivel) + '<h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu planta de este trimestre</h2><p class="mont-sub" style="margin:2px 0 8px"><b>Tu meta del trimestre:</b> ' + (metaTrimestralTexto() ? '«' + escapeAttr(metaTrimestralTexto()) + '»' : 'aún sin definir') + '</p>'
         + '<p class="planta-ley"><span>' + (IDIOMA === 'en' ? 'Each' : 'Cada') + ' <svg width="20" height="14" viewBox="0 0 20 14" role="img" aria-label="hoja"><g transform="rotate(-20 1 9)"><path d="M1 9 C5 2.5 14 3 19 9 C14 15 5 15.5 1 9 Z" fill="#639922"/><path d="M1 9 L16 9" stroke="#8FC35A" stroke-width="1"/></g></svg></span> '
         + (IDIOMA === 'en' ? 'represents one week.' : 'representa una semana.') + ' <button type="button" class="planta-info">' + (IDIOMA === 'en' ? '(More info)' : '(Más info)') + '</button></p>'
-        + '<div class="planta-dibujo">' + plantaSVG(dm.bancal(dm.actual), 30, true) + '</div></div>'
+        + '<div class="planta-dibujo">' + plantaSVG(plantaActual, 30, true, 0, true) + '</div></div>'
         + '<div class="card mont-card"><h2 style="white-space:nowrap;font-size:clamp(15px,5vw,22px)">Tu montaña de progreso interior</h2><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px"><p class="mont-sub" style="margin:0;font-size:13px">Estás en el nivel ' + (dm.nivel + 1) + ', por ello tienes la insignia del ' + BADGE_SCALE[dm.nivel].label + ' <span style="display:inline-block;font-size:1.5em;vertical-align:-0.35em;line-height:1">' + escudoInsignia(dm.nivel) + '</span>' + (dm.nivel === 0 ? ' (un fuego rojo)' : '') + ' en tu perfil.</p>' + infoBoton('<ul class="info-lista" style="margin:0;padding-left:22px"><li style="margin:0 0 10px">Cada año tienes 4 plantas que sembrar, una por trimestre natural.</li><li style="margin:0">Estas plantas son las que te ayudarán a escalar tu montaña interior.</li><li style="margin-top:10px">' + infoTrimestres + '</li></ul>') + '</div><p class="mont-sub" style="margin:0 0 6px;font-size:13px">' + (dm.nivel < 4 ? 'Pasarás al nivel ' + (dm.nivel + 2) + ', el ' + BADGE_SCALE[dm.nivel + 1].label + ', el 1 de ' + monthNamesEs[0] + ' de ' + dm.anos[dm.nivel + 1] + '.' : 'Estás en el último nivel de tu montaña.') + '</p>'
         + (dm.nivel < 4 ? '<p class="mont-sub" style="font-size:13px">' + (IDIOMA === 'en' ? 'Badges change on January 1. ' : 'Las insignias cambian el 1 de enero. ') + infoTrimestres + '</p>' : '') + montanaConHistoria(dm, true, true) + '</div>' : '')
       + '<div class="progreso-grid">'
@@ -17494,7 +17552,7 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
       if(!montanaSinMusica() && !otraMusica) sonarMontana();
     }
     app.appendChild(caja);
-    if(dm) activarPlanta(caja);
+    if(dm) activarPlanta(caja, null, plantaActual);
   }
   // ===== Barra de abajo: Inicio · Viaje · Progreso · Descubre =====
   // En lugar de «☰ Menú»: un círculo con la persona (su avatar o sus iniciales, p. ej. «GC»)
@@ -18673,4 +18731,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V18.98 · App Amable Meta ==== -->
+<!-- ==== Fin del index V18.99 · App Amable Meta ==== -->
