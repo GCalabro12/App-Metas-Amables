@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V19.05 · App Amable Meta · Hoja y planta intercambiables, riego repetible ==== -->
+<!-- ==== index V19.06 · App Amable Meta · Ver mi hoja desde la planta ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3536,7 +3536,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V19.05';
+  const APP_VERSION = 'V19.06';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5205,7 +5205,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       const texto = document.createElement('span');
       texto.className = 'hoja-logro';
       texto.textContent = zona.dataset.total==='7'?'¡Siete días y una flor!':automatico?'¡Una hoja más en tu planta!':'Así va tu planta';
-      resumen.append(texto);
+      pista.textContent = IDIOMA==='en'?'See my leaf':'Ver mi hoja';
+      pista.onclick = destino.onclick;
+      resumen.append(texto,pista);
     };
     const recordar = ()=>{ if(automatico && !ejemplo) try{localStorage.setItem(clave,zona.dataset.lunes);}catch(e){} };
     const usuario = state.me;
@@ -5247,7 +5249,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       vuelo.onfinish = ()=>{if(zona.isConnected){ celebrar(); recordar(); }};
     };
     destino.onclick = ()=>{
-      const teclado = destino.matches(':focus-visible');
+      const teclado = destino.matches(':focus-visible') || pista.matches(':focus-visible');
       for(const nodo of [hoja,destino]){
         nodo.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName) a.cancel();});
       }
@@ -5256,6 +5258,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       zona.classList.remove('en-planta','cierre-hoja');
       hoja.style.pointerEvents = hoja.style.transformOrigin = hoja.style.zIndex = '';
       hoja.onclick = mostrar;
+      pista.textContent = IDIOMA==='en'?'See my plant':'Ver mi planta';
+      pista.onclick = mostrar;
       zona.querySelector('.hoja-resumen').append(pista);
       if(teclado) pista.focus({preventScroll:true});
     };
@@ -18895,4 +18899,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V19.05 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.06 · App Amable Meta ==== -->
