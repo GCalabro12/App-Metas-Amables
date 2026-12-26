@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ==== index V19.04 · App Amable Meta · Ordinal elevado en el detalle semanal ==== -->
+<!-- ==== index V19.05 · App Amable Meta · Hoja y planta intercambiables, riego repetible ==== -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1505,7 +1505,9 @@ body.riego-abierto{overflow:hidden}
 .hoja-resumen{width:39%;display:grid;justify-items:center;gap:2px;text-align:center;font:700 14px/1.18 Karla,sans-serif}
 .hoja-resumen b{font:900 23px/1.1 Nunito,sans-serif;color:#25613b}
 .hoja-resumen{grid-template-columns:100%;position:relative;z-index:1}
-.practi-riega-hoja{width:100%;overflow:visible;pointer-events:none}
+.hoja-regar,.hoja-planta{background:transparent;border:0;padding:0;cursor:pointer}
+.hoja-regar{width:100%;display:block}
+.practi-riega-hoja{display:block;width:100%;overflow:visible;pointer-events:none}
 .hoja-ver{border:0;background:transparent;color:#275988;font:700 14px Karla,sans-serif;text-decoration:underline;padding:8px 0;cursor:pointer}
 .gota-hoja{opacity:0}
 .hoja-con-mov .brazo-riego{transform-origin:113px 125px;animation:regarBrazo 2.1s ease-in-out both}
@@ -1524,8 +1526,8 @@ body.riego-abierto{overflow:hidden}
 @keyframes apareceDia{0%,55%{opacity:0}100%{opacity:1}}
 @keyframes abreFlor{0%,66%{transform:scale(0)}88%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes luzHoja{0%,100%{opacity:0}40%{opacity:1;stroke-dashoffset:-18;filter:drop-shadow(0 0 4px #ffbd23)}85%{stroke-dashoffset:-48}}
-.hoja-planta{position:absolute!important;inset:3px 0 3px 35%;display:grid;place-items:center;pointer-events:none}
-.hoja-planta>svg{height:100%;width:100%;position:absolute}
+.hoja-planta{position:absolute!important;inset:3px 0 3px 35%;display:grid;place-items:center;width:65%;height:calc(100% - 6px)}
+.hoja-planta>svg{height:100%;width:100%;position:absolute;inset:0;pointer-events:none}
 .hoja-planta .planta-cartel{pointer-events:none}
 .hoja-semana.cierre-hoja{min-height:min(314px,46vh)}
 .hoja-semana.en-planta .hoja-dias{visibility:hidden}
@@ -3534,7 +3536,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
   }
 
 
-  const APP_VERSION = 'V19.04';
+  const APP_VERSION = 'V19.05';
   // ===== Pantalla de inicio: versión, sonido corto y salida (5-11-2026) =====
   (function(){
     const sp = document.getElementById('inicioSplash'); if(!sp) return;
@@ -5082,12 +5084,12 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       <g class="brazo-riego">
         <rect transform="translate(113 125) rotate(-23)" x="-8" y="-7" width="16" height="51" rx="8"/>
         <rect transform="translate(130 165) rotate(-70)" x="-7" y="-6" width="14" height="48" rx="7"/>
-        <g transform="translate(169 179)">
-          <g class="muneca-riego"><g fill="#6b2fa0" transform="translate(-7 -1)">${regaderaPractiSVG()}</g></g>
-          <ellipse rx="12.5" ry="7.5" transform="rotate(15)"/>
+        <g transform="translate(179 183)">
+          <g class="muneca-riego"><g fill="#6b2fa0" transform="translate(5 -4)">${regaderaPractiSVG()}</g></g>
+          <ellipse rx="12.5" ry="7.5" transform="rotate(20)"/>
         </g>
       </g>
-      <g fill="#299dea" stroke="none">${[0,1,2,3,4,5].map(i=>`<path class="gota-hoja" style="--dx:${95+i%3*19}px;animation-delay:${.65+i*.12}s" d="M238 181q-10 14 0 14t0-14"/>`).join('')}</g>
+      <g fill="#299dea" stroke="none">${[0,1,2,3,4,5].map(i=>`<path class="gota-hoja" style="--dx:${80+i%3*19}px;animation-delay:${.65+i*.12}s" d="M257 186q-10 14 0 14t0-14"/>`).join('')}</g>
       <g class="brazo-bien">
         <rect transform="translate(66 125) rotate(68)" x="-8" y="-7" width="16" height="50" rx="8"/>
         <rect transform="translate(27 140) rotate(165)" x="-7" y="-6" width="14" height="48" rx="7"/>
@@ -5140,7 +5142,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     }).join('');
     const flor = total===7 ? '<g class="hoja-flor">'+[0,60,120,180,240,300].map(g=>'<ellipse cx="132" cy="1" rx="6" ry="10" transform="rotate('+g+' 132 10)" fill="#ffcf44" stroke="#dc900c"/>').join('')+'<circle cx="132" cy="10" r="6" fill="#9b5214"/></g>' : '';
     return '<div class="reto-cab hoja-semana'+(animar?' hoja-viva':'')+'" data-lunes="'+isoLocal(lunes)+'" data-total="'+total+'">'
-      + '<div class="hoja-resumen">'+practiRiegaHoja()
+      + '<div class="hoja-resumen"><button class="hoja-regar" type="button" aria-label="'+(IDIOMA==='en'?'Water again':'Volver a regar')+'">'+practiRiegaHoja()+'</button>'
       + '<b>'+total+' de 7</b><span>'+(isoLocal(lunes)===isoLocal(lunesDe(ahoraRegistro()))?'Esta semana':'Semana pasada')+'</span></div>'
       + '<svg class="hoja-dias" viewBox="0 -12 184 230" role="img" aria-label="Días registrados: '+(lista||'ninguno')+'">'
       + '<path d="M17 215 Q30 211 38 202" stroke="#467838" stroke-width="6" stroke-linecap="round" fill="none"/>'
@@ -5156,6 +5158,14 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const zona = capa.querySelector('.hoja-semana'), forma = zona.querySelector('.hoja-forma');
     const mover = !practiSinMovimiento() && !!forma.animate;
     zona.classList.toggle('hoja-con-mov',mover);
+    const regar = zona.querySelector('.hoja-regar');
+    regar.disabled = !mover;
+    regar.onclick = ()=>{
+      for(const anim of regar.getAnimations({subtree:true})){
+        anim.currentTime = 0;
+        anim.play();
+      }
+    };
     if(mover && zona.classList.contains('hoja-viva')){
       const ritmo = {duration:1350,easing:'ease-in-out'};
       forma.animate([{transform:forma.dataset.inicio},{transform:forma.style.transform}],ritmo);
@@ -5179,7 +5189,9 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       b.semanas[j].completa = b.semanas[j].dias===7;
       b.hojas = b.semanas.filter(s=>s.dias).length;
     }
-    const destino = document.createElement('div');
+    const destino = document.createElement('button');
+    destino.type = 'button';
+    destino.setAttribute('aria-label',IDIOMA==='en'?'Back to my weekly leaf':'Volver a mi hoja de la semana');
     destino.className = 'hoja-planta';
     destino.innerHTML = plantaSVG(b,30,true);
     const final = destino.querySelector('[data-hoja="'+j+'"]');
@@ -5187,6 +5199,8 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const flores = destino.querySelectorAll('[data-flor="'+j+'"]');
     if(automatico) zona.classList.add('cierre-hoja');
     const celebrar = ()=>{
+      zona.classList.add('en-planta');
+      destino.disabled = false;
       const resumen = zona.querySelector('.hoja-resumen');
       const texto = document.createElement('span');
       texto.className = 'hoja-logro';
@@ -5199,6 +5213,7 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
     const mostrar = ()=>{
       if(!zona.isConnected || usuario!==state.me || destino.parentNode) return;
       clearTimeout(temporizador);
+      destino.disabled = true;
       pista.remove();
       hoja.onclick = null;
       hoja.style.pointerEvents = 'none';
@@ -5230,6 +5245,19 @@ body .acerca .ver-btn{display:block;margin:0 0 10px;padding:0;font-size:12px;fon
       final.animate([{opacity:0},{opacity:1}],{delay:1440,duration:280,fill:'both'});
       flores.forEach(f=>f.animate([{opacity:0},{opacity:1}],{delay:1700,duration:450,fill:'both'}));
       vuelo.onfinish = ()=>{if(zona.isConnected){ celebrar(); recordar(); }};
+    };
+    destino.onclick = ()=>{
+      const teclado = destino.matches(':focus-visible');
+      for(const nodo of [hoja,destino]){
+        nodo.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName) a.cancel();});
+      }
+      destino.remove();
+      zona.querySelector('.hoja-logro')?.remove();
+      zona.classList.remove('en-planta','cierre-hoja');
+      hoja.style.pointerEvents = hoja.style.transformOrigin = hoja.style.zIndex = '';
+      hoja.onclick = mostrar;
+      zona.querySelector('.hoja-resumen').append(pista);
+      if(teclado) pista.focus({preventScroll:true});
     };
     pista.onclick = hoja.onclick = mostrar;
     if(automatico) temporizador = setTimeout(mostrar,mover ? 2400 : 0);
@@ -18867,4 +18895,4 @@ const sg = diapos[i + 1]; if(sg && sg.video){ try { const pv = document.createEl
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="metas-amables" data-nombre="Amable Meta" defer></script>
 </body>
 </html>
-<!-- ==== Fin del index V19.04 · App Amable Meta ==== -->
+<!-- ==== Fin del index V19.05 · App Amable Meta ==== -->
